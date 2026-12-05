@@ -306,27 +306,44 @@
       }
     }
 
-    // 5. Setup Gallery Grid Lightbox Modal
-    const galleryTiles = document.querySelectorAll(".gallery-tile");
+    // 5. Setup Gallery Grid Lightbox Modal with Prev/Next Navigation
+    const galleryTiles = Array.from(document.querySelectorAll(".gallery-tile"));
     const lightboxModalEl = document.getElementById("galleryLightboxModal");
     if (galleryTiles.length > 0 && lightboxModalEl && typeof bootstrap !== "undefined") {
       const lightboxModal = new bootstrap.Modal(lightboxModalEl);
       const modalImg = document.getElementById("lightboxModalImg");
       const modalTitle = document.getElementById("lightboxModalTitle");
       const modalCategory = document.getElementById("lightboxModalCategory");
+      const prevBtn = document.getElementById("lightboxPrevBtn");
+      const nextBtn = document.getElementById("lightboxNextBtn");
+      let currentIdx = 0;
 
-      galleryTiles.forEach((tile) => {
+      const showTileAt = (idx) => {
+        currentIdx = (idx + galleryTiles.length) % galleryTiles.length;
+        const tile = galleryTiles[currentIdx];
+        if (modalImg) modalImg.src = tile.getAttribute("data-img") || "";
+        if (modalTitle) modalTitle.textContent = tile.getAttribute("data-title") || "";
+        if (modalCategory) modalCategory.textContent = tile.getAttribute("data-category") || "Recent Group";
+      };
+
+      galleryTiles.forEach((tile, idx) => {
         tile.addEventListener("click", () => {
-          const imgSrc = tile.getAttribute("data-img");
-          const title = tile.getAttribute("data-title");
-          const category = tile.getAttribute("data-category");
-
-          if (modalImg) modalImg.src = imgSrc;
-          if (modalTitle) modalTitle.textContent = title || "";
-          if (modalCategory) modalCategory.textContent = category || "Recent Group";
-
+          showTileAt(idx);
           lightboxModal.show();
         });
+      });
+
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => showTileAt(currentIdx - 1));
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => showTileAt(currentIdx + 1));
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (!lightboxModalEl.classList.contains("show")) return;
+        if (e.key === "ArrowLeft") showTileAt(currentIdx - 1);
+        if (e.key === "ArrowRight") showTileAt(currentIdx + 1);
       });
     }
 
@@ -367,6 +384,80 @@
         card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
       }, { passive: true });
     });
+
+    // 8. Homepage Category Quick-Filter Pills
+    const homeCatPills = document.querySelectorAll(".home-cat-pill");
+    const homeProjectCols = document.querySelectorAll(".home-project-col");
+    if (homeCatPills.length > 0 && homeProjectCols.length > 0) {
+      homeCatPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          homeCatPills.forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          const filter = pill.getAttribute("data-filter");
+
+          homeProjectCols.forEach((col) => {
+            const cat = col.getAttribute("data-category") || "Residential";
+            if (filter === "all" || cat.toLowerCase() === filter.toLowerCase()) {
+              col.classList.remove("d-none");
+              col.style.animation = "fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+            } else {
+              col.classList.add("d-none");
+            }
+          });
+        });
+      });
+    }
+
+    // 9. Animated Portfolio Counters on Scroll
+    const statCounters = document.querySelectorAll(".stat-counter");
+    if (statCounters.length > 0 && "IntersectionObserver" in window) {
+      const counterObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          const target = parseInt(el.getAttribute("data-target") || el.textContent || "0", 10);
+          if (isNaN(target) || target <= 0) return;
+
+          let current = 0;
+          const duration = 800;
+          const stepTime = Math.max(25, Math.floor(duration / target));
+          const timer = setInterval(() => {
+            current += 1;
+            el.textContent = current;
+            if (current >= target) {
+              el.textContent = target;
+              clearInterval(timer);
+            }
+          }, stepTime);
+          obs.unobserve(el);
+        });
+      }, { threshold: 0.4 });
+
+      statCounters.forEach((el) => counterObserver.observe(el));
+    }
+
+    // 10. Share Project Link Button (Details Page)
+    const shareBtn = document.getElementById("shareProjectBtn");
+    const shareText = document.getElementById("shareProjectText");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard) {
+            await navigator.clipboard.writeText(window.location.href);
+          }
+          if (shareText) shareText.textContent = "Copied!";
+          shareBtn.classList.add("btn-success", "text-white");
+          shareBtn.classList.remove("btn-outline-secondary");
+          setTimeout(() => {
+            if (shareText) shareText.textContent = "Share";
+            shareBtn.classList.remove("btn-success", "text-white");
+            shareBtn.classList.add("btn-outline-secondary");
+          }, 2000);
+        } catch {
+          if (shareText) shareText.textContent = "Copied!";
+        }
+      });
+    }
 
   });
 })();

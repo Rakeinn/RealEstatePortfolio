@@ -151,13 +151,14 @@
                 </div>
             </div>
         </div>
+
     </div>
 </section>
 
 <!-- Recent Projects Section -->
 <section class="py-5" id="recent-projects">
     <div class="container py-lg-4">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5" data-aos="fade-up">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4" data-aos="fade-up">
             <div>
                 <span class="badge-editorial d-inline-block mb-2">Portfolio Showcase</span>
                 <h2 class="display-5 fw-bold mb-2 font-serif">Recent Projects</h2>
@@ -170,10 +171,18 @@
             </div>
         </div>
 
-        <div class="row g-4">
+        <!-- Interactive Category Quick-Filter Pills -->
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4" data-aos="fade-up" data-aos-delay="50">
+            <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold home-cat-pill active" data-filter="all">All Developments</button>
+            <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold home-cat-pill" data-filter="Residential">Residential</button>
+            <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold home-cat-pill" data-filter="Commercial">Commercial</button>
+            <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold home-cat-pill" data-filter="Mix">Mix (Commercial + Residential)</button>
+        </div>
+
+        <div class="row g-4" id="homeRecentProjectsGrid">
             @foreach (var p in (Model.RecentProjects != null && Model.RecentProjects.Any() ? Model.RecentProjects : Model.FeaturedProjects))
             {
-                <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-duration="800">
+                <div class="col-md-6 col-lg-4 home-project-col" data-category="@(p.PropertyType ?? "Residential")" data-aos="fade-up" data-aos-duration="800">
                     <div class="card h-100 glass-card glass-card-hover overflow-hidden d-flex flex-column project-card-modern">
                         <!-- Project Image Container with Aspect Preservation (No Awkward Crops) -->
                         <div class="project-card-image-wrap position-relative overflow-hidden">
@@ -225,6 +234,34 @@
                     </div>
                 </div>
             }
+        </div>
+
+        <!-- Animated Portfolio Metrics Strip -->
+        <div class="row g-3 mt-4 pt-2" data-aos="fade-up" data-aos-delay="100">
+            <div class="col-6 col-md-3">
+                <div class="glass-card p-3 text-center">
+                    <div class="display-6 fw-bold font-serif text-primary stat-counter" data-target="@Model.TotalProjectsCount">@Model.TotalProjectsCount</div>
+                    <small class="text-muted text-uppercase tracking-wider fw-semibold" style="font-size: 11px;">Total Landmarks</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="glass-card p-3 text-center">
+                    <div class="display-6 fw-bold font-serif text-success stat-counter" data-target="@Model.CompletedProjectsCount">@Model.CompletedProjectsCount</div>
+                    <small class="text-muted text-uppercase tracking-wider fw-semibold" style="font-size: 11px;">Completed</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="glass-card p-3 text-center">
+                    <div class="display-6 fw-bold font-serif text-info stat-counter" data-target="@Model.OngoingProjectsCount">@Model.OngoingProjectsCount</div>
+                    <small class="text-muted text-uppercase tracking-wider fw-semibold" style="font-size: 11px;">Ongoing</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="glass-card p-3 text-center">
+                    <div class="display-6 fw-bold font-serif text-warning stat-counter" data-target="@Model.UpcomingProjectsCount">@Model.UpcomingProjectsCount</div>
+                    <small class="text-muted text-uppercase tracking-wider fw-semibold" style="font-size: 11px;">Upcoming</small>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -345,6 +382,7 @@
                 </div>
             </div>
         </div>
+
     </div>
 </section>
 
@@ -356,7 +394,13 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-0 text-center position-relative" style="background-color: #050811;">
+                <button type="button" id="lightboxPrevBtn" class="hero-carousel-nav hero-carousel-prev" aria-label="Previous Image" title="Previous">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
                 <img id="lightboxModalImg" src="" alt="Gallery Image" class="img-fluid" style="max-height: 80vh; width: 100%; object-fit: contain;" />
+                <button type="button" id="lightboxNextBtn" class="hero-carousel-nav hero-carousel-next" aria-label="Next Image" title="Next">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
                 <div class="p-3 text-start bg-black bg-opacity-75 backdrop-blur border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
                     <div>
                         <span id="lightboxModalCategory" class="badge bg-primary rounded-pill px-3 py-1 small mb-1"></span>
@@ -436,5 +480,6 @@
                 </div>
             </div>
         </div>
+
     </div>
 </section>

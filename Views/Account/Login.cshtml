@@ -35,7 +35,10 @@
                             <label asp-for="Password" class="form-label small fw-semibold">Password</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-body text-muted"><i class="bi bi-key"></i></span>
-                                <input asp-for="Password" type="password" class="form-control rounded-end-3" placeholder="••••••••" required />
+                                <input asp-for="Password" id="loginPasswordInput" type="password" class="form-control" placeholder="••••••••" required />
+                                <button type="button" class="btn btn-outline-secondary" id="togglePasswordBtn" title="Show/Hide Password" aria-label="Toggle Password Visibility">
+                                    <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                                </button>
                             </div>
                             <span asp-validation-for="Password" class="text-danger small"></span>
                         </div>
@@ -51,12 +54,6 @@
                             <i class="bi bi-box-arrow-in-right me-2"></i> Sign In to Dashboard
                         </button>
                     </form>
-
-                    <div class="mt-4 pt-3 border-top text-center text-muted small">
-                        <p class="mb-1 fw-semibold text-body">Demo Seed Credentials:</p>
-                        <div>Admin: <code>admin@realestate.com</code> / <code>Admin@123456!</code></div>
-                        <div>Editor: <code>editor@realestate.com</code> / <code>Editor@123456!</code></div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -65,4 +62,18 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.getElementById('togglePasswordBtn');
+            const pwdInput = document.getElementById('loginPasswordInput');
+            const icon = document.getElementById('togglePasswordIcon');
+            if (toggleBtn && pwdInput && icon) {
+                toggleBtn.addEventListener('click', () => {
+                    const isPwd = pwdInput.type === 'password';
+                    pwdInput.type = isPwd ? 'text' : 'password';
+                    icon.className = isPwd ? 'bi bi-eye-slash' : 'bi bi-eye';
+                });
+            }
+        });
+    </script>
 }
