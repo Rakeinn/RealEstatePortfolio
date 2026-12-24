@@ -18,13 +18,96 @@ namespace RealEstatePortfolio.Data
 
             await SeedRolesAndUsersAsync(userManager, roleManager);
             GeneratePlaceholderAssets(env.WebRootPath);
+
+            if (context.Database.IsNpgsql())
+            {
+                await MigrateFromLocalSqliteToNeonAsync(context, env.ContentRootPath);
+            }
+
             await SeedPageContentsAsync(context);
             await SeedBuildingsAsync(context);
             await SeedContactLeadsAsync(context);
         }
 
+        private static async Task MigrateFromLocalSqliteToNeonAsync(ApplicationDbContext neonContext, string contentRootPath)
+        {
+            if (await neonContext.Buildings.AnyAsync())
+                return;
+
+            var sqlitePath = Path.Combine(contentRootPath, "RealEstatePortfolio.db");
+            if (!File.Exists(sqlitePath))
+                return;
+
+            var sqliteOptions = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseSqlite($"Data Source={sqlitePath}")
+                .Options;
+
+            using var sqliteContext = new ApplicationDbContext(sqliteOptions);
+            var sqliteBuildings = await sqliteContext.Buildings
+                .Include(b => b.Images)
+                .Include(b => b.Reviews)
+                .AsNoTracking()
+                .OrderBy(b => b.Id)
+                .ToListAsync();
+
+            if (!sqliteBuildings.Any())
+                return;
+
+            foreach (var src in sqliteBuildings)
+            {
+                var building = new Building
+                {
+                    Name = src.Name,
+                    Slug = src.Slug,
+                    Address = src.Address,
+                    Latitude = src.Latitude,
+                    Longitude = src.Longitude,
+                    Status = src.Status,
+                    CompletionYear = src.CompletionYear,
+                    StructuralFeatures = src.StructuralFeatures,
+                    LongDescription = src.LongDescription,
+                    BrochurePdfPath = src.BrochurePdfPath,
+                    SeoTitle = src.SeoTitle,
+                    SeoDescription = src.SeoDescription,
+                    SisterConcern = src.SisterConcern,
+                    PropertyType = src.PropertyType,
+                    PriceStartingFrom = src.PriceStartingFrom,
+                    TotalUnits = src.TotalUnits,
+                    HandoverDate = src.HandoverDate,
+                    Facing = src.Facing,
+                    Storied = src.Storied,
+                    ApartmentSize = src.ApartmentSize,
+                    LandSize = src.LandSize,
+                    ApartmentContains = src.ApartmentContains,
+                    NeighborhoodSchools = src.NeighborhoodSchools,
+                    NeighborhoodHospitals = src.NeighborhoodHospitals,
+                    NeighborhoodTransit = src.NeighborhoodTransit,
+                    CreatedAt = DateTime.SpecifyKind(src.CreatedAt, DateTimeKind.Utc),
+                    Images = src.Images.OrderBy(i => i.DisplayOrder).Select(i => new BuildingImage
+                    {
+                        ImagePath = i.ImagePath,
+                        Caption = i.Caption,
+                        IsPrimary = i.IsPrimary,
+                        DisplayOrder = i.DisplayOrder
+                    }).ToList(),
+                    Reviews = src.Reviews.Select(r => new Review
+                    {
+                        AuthorName = r.AuthorName,
+                        Comment = r.Comment,
+                        Rating = r.Rating,
+                        CreatedAt = DateTime.SpecifyKind(r.CreatedAt, DateTimeKind.Utc)
+                    }).ToList()
+                };
+
+                neonContext.Buildings.Add(building);
+            }
+
+            await neonContext.SaveChangesAsync();
+        }
+
         private static async Task EnsureBuildingColumnsAsync(ApplicationDbContext context)
         {
+            var isNpgsql = context.Database.IsNpgsql();
             var conn = context.Database.GetDbConnection();
             if (conn.State != System.Data.ConnectionState.Open)
                 await conn.OpenAsync();
@@ -32,11 +115,23 @@ namespace RealEstatePortfolio.Data
             var existingCols = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText = "PRAGMA table_info('Buildings');";
-                using var reader = await cmd.ExecuteReaderAsync();
-                while (await reader.ReadAsync())
+                if (isNpgsql)
                 {
-                    existingCols.Add(reader.GetString(1));
+                    cmd.CommandText = "SELECT column_name FROM information_schema.columns WHERE table_name = 'Buildings';";
+                    using var reader = await cmd.ExecuteReaderAsync();
+                    while (await reader.ReadAsync())
+                    {
+                        existingCols.Add(reader.GetString(0));
+                    }
+                }
+                else
+                {
+                    cmd.CommandText = "PRAGMA table_info('Buildings');";
+                    using var reader = await cmd.ExecuteReaderAsync();
+                    while (await reader.ReadAsync())
+                    {
+                        existingCols.Add(reader.GetString(1));
+                    }
                 }
             }
 
@@ -58,7 +153,9 @@ namespace RealEstatePortfolio.Data
                 if (!existingCols.Contains(col))
                 {
                     using var alterCmd = conn.CreateCommand();
-                    alterCmd.CommandText = $"ALTER TABLE Buildings ADD COLUMN {col} TEXT NULL;";
+                    alterCmd.CommandText = isNpgsql
+                        ? $"ALTER TABLE \"Buildings\" ADD COLUMN IF NOT EXISTS \"{col}\" TEXT NULL;"
+                        : $"ALTER TABLE Buildings ADD COLUMN {col} TEXT NULL;";
                     await alterCmd.ExecuteNonQueryAsync();
                 }
             }

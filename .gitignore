@@ -23,3 +23,8 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 .DS_Store
+.neon
+node_modules/
+clientapp/node_modules/
+.env.local
+.env

@@ -1,0 +1,211 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { api } from '../api/client';
+
+export default function ContactPage() {
+  const [form, setForm] = useState({
+    targetedConcern: 'Recent Group Corporate',
+    clientName: '',
+    emailAddress: '',
+    phoneNumber: '',
+    subject: '',
+    message: '',
+  });
+  const [status, setStatus] = useState({ loading: false, type: '', text: '' });
+  const mapRef = useRef(null);
+
+  useEffect(() => {
+    if (!mapRef.current || !window.L) return;
+    const map = window.L.map(mapRef.current).setView([23.7937, 90.4066], 15);
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(map);
+    const marker = window.L.marker([23.7937, 90.4066]).addTo(map);
+    marker.bindPopup('<b>Recent Group Corporate Tower</b><br>Road 11, Banani / Gulshan, Dhaka 1213, Bangladesh').openPopup();
+
+    return () => map.remove();
+  }, []);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus({ loading: true, type: '', text: '' });
+    try {
+      const res = await api.submitContact(form);
+      setStatus({ loading: false, type: 'success', text: res.message });
+      setForm({
+        targetedConcern: 'Recent Group Corporate',
+        clientName: '',
+        emailAddress: '',
+        phoneNumber: '',
+        subject: '',
+        message: '',
+      });
+    } catch (err) {
+      setStatus({ loading: false, type: 'danger', text: err.message || 'Failed to send inquiry.' });
+    }
+  };
+
+  return (
+    <>
+      <section className="py-5 border-bottom">
+        <div className="container py-lg-4 text-center">
+          <span className="badge-editorial d-inline-block mb-3" data-aos="fade-down">
+            Advisory &amp; Inquiries
+          </span>
+          <h1 className="display-4 fw-bold mb-3 font-serif" data-aos="fade-up">
+            Contact Recent Group
+          </h1>
+          <p className="lead text-muted max-w-700 mx-auto" data-aos="fade-up" data-aos-delay="100">
+            Connect with Recent Group corporate headquarters or direct your inquiry to our specialized sister concerns: Recent Properties Ltd, Recent Living Ltd, or Recent Living Interior.
+          </p>
+        </div>
+      </section>
+
+      <section className="py-5">
+        <div className="container">
+          <div className="row g-5">
+            <div className="col-lg-5" data-aos="fade-right">
+              <div className="glass-card p-4 p-lg-5 h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <span className="badge-editorial d-inline-block mb-3">Corporate Office</span>
+                  <h3 className="fw-bold mb-4 font-serif">Recent Group Tower</h3>
+
+                  <div className="d-flex flex-column gap-4 text-muted">
+                    <div className="d-flex gap-3">
+                      <div className="p-3 rounded-circle bg-primary bg-opacity-10 text-primary fs-5">
+                        <i className="bi bi-geo-alt-fill" />
+                      </div>
+                      <div>
+                        <h6 className="fw-bold text-body mb-1">Corporate Address</h6>
+                        <p className="mb-0 small">Recent Group Corporate Tower, Road 11, Banani / Gulshan, Dhaka 1213, Bangladesh</p>
+                      </div>
+                    </div>
+
+                    <div className="d-flex gap-3">
+                      <div className="p-3 rounded-circle bg-primary bg-opacity-10 text-primary fs-5">
+                        <i className="bi bi-telephone-fill" />
+                      </div>
+                      <div>
+                        <h6 className="fw-bold text-body mb-1">Telephone Enquiries</h6>
+                        <p className="mb-0 small">+880 2 9876543 / +880 1711 000000</p>
+                      </div>
+                    </div>
+
+                    <div className="d-flex gap-3">
+                      <div className="p-3 rounded-circle bg-primary bg-opacity-10 text-primary fs-5">
+                        <i className="bi bi-envelope-fill" />
+                      </div>
+                      <div>
+                        <h6 className="fw-bold text-body mb-1">General Email</h6>
+                        <p className="mb-0 small">info@recentgroup.com</p>
+                      </div>
+                    </div>
+
+                    <div className="d-flex gap-3">
+                      <div className="p-3 rounded-circle bg-primary bg-opacity-10 text-primary fs-5">
+                        <i className="bi bi-clock-fill" />
+                      </div>
+                      <div>
+                        <h6 className="fw-bold text-body mb-1">Business Hours</h6>
+                        <p className="mb-0 small">Saturday - Thursday: 09:30 AM - 07:00 PM BST</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="col-lg-7" data-aos="fade-left">
+              <div className="glass-card p-4 p-lg-5">
+                <h3 className="fw-bold mb-2 font-serif">Send an Inquiry</h3>
+                <p className="text-muted mb-4 small">Select the relevant sister concern or submit to Recent Group corporate.</p>
+
+                <form onSubmit={handleSubmit}>
+                  <div className="row g-3">
+                    <div className="col-12">
+                      <label className="form-label small fw-semibold">Target Concern / Subsidiary</label>
+                      <select
+                        className="form-select rounded-3 py-2"
+                        value={form.targetedConcern}
+                        onChange={(e) => setForm({ ...form, targetedConcern: e.target.value })}
+                      >
+                        <option value="Recent Group Corporate">Recent Group Corporate (General Inquiries)</option>
+                        <option value="Recent Properties Ltd">Recent Properties Ltd (Land &amp; Commercial)</option>
+                        <option value="Recent Living Ltd">Recent Living Ltd (Residential &amp; JV)</option>
+                        <option value="Recent Living Interior">Recent Living Interior (Interiors)</option>
+                      </select>
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label small fw-semibold">Full Name *</label>
+                      <input
+                        type="text"
+                        className="form-control rounded-3 py-2"
+                        placeholder="Full Name"
+                        value={form.clientName}
+                        onChange={(e) => setForm({ ...form, clientName: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label small fw-semibold">Email Address *</label>
+                      <input
+                        type="email"
+                        className="form-control rounded-3 py-2"
+                        placeholder="name@email.com"
+                        value={form.emailAddress}
+                        onChange={(e) => setForm({ ...form, emailAddress: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label small fw-semibold">Phone Number</label>
+                      <input
+                        type="tel"
+                        className="form-control rounded-3 py-2"
+                        placeholder="+880 1711 000000"
+                        value={form.phoneNumber}
+                        onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label small fw-semibold">Subject *</label>
+                      <input
+                        type="text"
+                        className="form-control rounded-3 py-2"
+                        placeholder="Property Inquiry / Viewing Request"
+                        value={form.subject}
+                        onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div className="col-12">
+                      <label className="form-label small fw-semibold">Message *</label>
+                      <textarea
+                        rows="5"
+                        className="form-control rounded-3"
+                        placeholder="Please describe your requirements..."
+                        value={form.message}
+                        onChange={(e) => setForm({ ...form, message: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div className="col-12 mt-4">
+                      <button type="submit" disabled={status.loading} className="btn btn-primary rounded-pill px-5 py-3 w-100 fw-bold shadow-sm">
+                        <i className="bi bi-send-fill me-2" />
+                        {status.loading ? 'Submitting...' : 'Submit Inquiry'}
+                      </button>
+                      {status.text && <div className={`alert alert-${status.type} mt-3`}>{status.text}</div>}
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 glass-card p-2" data-aos="zoom-in">
+            <div ref={mapRef} className="map-container rounded-4" />
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

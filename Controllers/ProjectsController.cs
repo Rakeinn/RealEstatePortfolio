@@ -193,7 +193,7 @@ namespace RealEstatePortfolio.Controllers
 
         // SEO Routing: /projects/{slug}
         [HttpGet]
-        [Route("projects/{slug}")]
+        // SPA handles /projects/{slug}
         public async Task<IActionResult> Details(string slug)
         {
             if (string.IsNullOrWhiteSpace(slug))
