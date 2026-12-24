@@ -16,6 +16,8 @@ namespace RealEstatePortfolio.Data
         public DbSet<ContactLead> ContactLeads => Set<ContactLead>();
         public DbSet<PageContent> PageContents => Set<PageContent>();
         public DbSet<Review> Reviews => Set<Review>();
+        public DbSet<FlatUnit> FlatUnits => Set<FlatUnit>();
+        public DbSet<BuildingMaterial> BuildingMaterials => Set<BuildingMaterial>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -59,6 +61,29 @@ namespace RealEstatePortfolio.Data
             builder.Entity<PageContent>(entity =>
             {
                 entity.HasIndex(c => new { c.PageName, c.SectionKey }).IsUnique();
+            });
+
+            // FlatUnit configuration
+            builder.Entity<FlatUnit>(entity =>
+            {
+                entity.HasIndex(f => new { f.BuildingId, f.UnitNumber });
+                entity.HasIndex(f => f.AvailabilityStatus);
+                entity.HasOne(f => f.Building)
+                      .WithMany(b => b.Flats)
+                      .HasForeignKey(f => f.BuildingId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // BuildingMaterial configuration
+            builder.Entity<BuildingMaterial>(entity =>
+            {
+                entity.HasIndex(m => m.Category);
+                entity.Property(m => m.QuantityInStock).HasColumnType("decimal(18,2)");
+                entity.Property(m => m.ReorderLevel).HasColumnType("decimal(18,2)");
+                entity.HasOne(m => m.Building)
+                      .WithMany(b => b.Materials)
+                      .HasForeignKey(m => m.BuildingId)
+                      .OnDelete(DeleteBehavior.SetNull);
             });
         }
     }

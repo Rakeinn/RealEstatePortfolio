@@ -66,6 +66,8 @@ namespace RealEstatePortfolio.Models.Entities
 
         public virtual ICollection<BuildingImage> Images { get; set; } = new List<BuildingImage>();
         public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
+        public virtual ICollection<FlatUnit> Flats { get; set; } = new List<FlatUnit>();
+        public virtual ICollection<BuildingMaterial> Materials { get; set; } = new List<BuildingMaterial>();
 
         [NotMapped]
         public BuildingImage? PrimaryImage => Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault(i => i.IsPrimary) ?? Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault();

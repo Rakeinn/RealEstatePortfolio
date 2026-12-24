@@ -15,6 +15,7 @@ namespace RealEstatePortfolio.Data
         {
             await context.Database.EnsureCreatedAsync();
             await EnsureBuildingColumnsAsync(context);
+            await EnsureInventoryTablesAsync(context);
 
             await SeedRolesAndUsersAsync(userManager, roleManager);
             GeneratePlaceholderAssets(env.WebRootPath);
@@ -31,6 +32,7 @@ namespace RealEstatePortfolio.Data
             await EnsureRecentBurichongParkAsync(context);
             await EnsureRecentJahanaraGardenAsync(context);
             await SeedContactLeadsAsync(context);
+            await SeedInventoryAsync(context);
         }
 
         private static async Task MigrateFromLocalSqliteToNeonAsync(ApplicationDbContext neonContext, string contentRootPath)

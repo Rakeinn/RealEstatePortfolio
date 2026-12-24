@@ -241,6 +241,14 @@ select.form-select {
   overflow: hidden;
 }
 
+select.form-select.form-select-sm {
+  height: 34px;
+  min-height: 34px;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  font-size: 0.825rem;
+}
+
 select.form-select::picker-icon {
   display: none !important;
   content: none !important;

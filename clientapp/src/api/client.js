@@ -72,4 +72,61 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contentValue }),
     }),
+
+  // Inventory Management (Buildings, Flats, Materials)
+  getInventorySummary: () => request('/api/admin/inventory/summary'),
+  getFlats: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, v);
+    });
+    const query = qs.toString();
+    return request(`/api/admin/inventory/flats${query ? `?${query}` : ''}`);
+  },
+  createFlat: (payload) =>
+    request('/api/admin/inventory/flats', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  updateFlat: (id, payload) =>
+    request(`/api/admin/inventory/flats/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  updateFlatStatus: (id, payload) =>
+    request(`/api/admin/inventory/flats/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  deleteFlat: (id) => request(`/api/admin/inventory/flats/${id}`, { method: 'DELETE' }),
+  getMaterials: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '' && v !== false) qs.set(k, v);
+    });
+    const query = qs.toString();
+    return request(`/api/admin/inventory/materials${query ? `?${query}` : ''}`);
+  },
+  createMaterial: (payload) =>
+    request('/api/admin/inventory/materials', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  updateMaterial: (id, payload) =>
+    request(`/api/admin/inventory/materials/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  adjustMaterialStock: (id, payload) =>
+    request(`/api/admin/inventory/materials/${id}/adjust`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  deleteMaterial: (id) => request(`/api/admin/inventory/materials/${id}`, { method: 'DELETE' }),
 };
