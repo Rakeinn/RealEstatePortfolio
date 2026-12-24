@@ -36,11 +36,11 @@ const GALLERY_ITEMS = [
     imgStyle: { objectPosition: 'center 20%' },
   },
   {
-    img: '/images/properties/ee4dd91d78dc463ebbf64690d524b4a7.jpg',
+    img: '/images/properties/recent-jahanara-garden.jpg',
     title: 'Recent Jahanara Garden',
-    category: 'Recent Properties Ltd',
+    category: 'Recent Living Ltd',
     badgeClass: 'bg-success bg-opacity-90 text-white',
-    desc: 'Modern residential apartments with open balconies.',
+    desc: '6.5-Katha South-Facing G+09 Floors on KC School Road, Uttara.',
   },
   {
     img: '/images/properties/takowa-recent-park.jpg',

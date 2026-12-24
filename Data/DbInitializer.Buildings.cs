@@ -469,5 +469,91 @@ namespace RealEstatePortfolio.Data
 
             await context.SaveChangesAsync();
         }
+
+        private static async Task EnsureRecentJahanaraGardenAsync(ApplicationDbContext context)
+        {
+            var jahanara = await context.Buildings
+                .Include(b => b.Images)
+                .FirstOrDefaultAsync(b => b.Slug == "recent-jahanara-garden");
+
+            if (jahanara == null)
+            {
+                jahanara = new Building
+                {
+                    Slug = "recent-jahanara-garden",
+                    CreatedAt = DateTime.UtcNow
+                };
+                context.Buildings.Add(jahanara);
+            }
+
+            jahanara.Name = "Recent Jahanara Garden";
+            jahanara.Address = "KC School Road, Dakshingawair, Dakshinkhan, Uttara, Dhaka-1230 (VC47+HGW, Israfil mosjid road, Dhaka 1230)";
+            jahanara.Latitude = 23.8564;
+            jahanara.Longitude = 90.4138;
+            jahanara.Status = ProjectStatus.Ongoing;
+            jahanara.CompletionYear = null;
+            jahanara.SisterConcern = "Recent Living Ltd";
+            jahanara.PropertyType = "Residential";
+            jahanara.TotalUnits = 27;
+            jahanara.HandoverDate = "On Going";
+            jahanara.Facing = "South Facing";
+            jahanara.Storied = "G+ 09 Floors";
+            jahanara.ApartmentSize = "1444 Sq. Ft. | 1438 Sq. Ft. | 1407 Sq. Ft.";
+            jahanara.LandSize = "6.5 Katha";
+            jahanara.ApartmentContains = "03 Beds, 02 Bath (Attached) & 1 Common, 03 Balconies, Living, Dining, Kitchen";
+            jahanara.StructuralFeatures = "Guard post, Generator Room, Community Space, G+ 09 Floors, Plantation, Residential Property, Machine Room at Roof-Top, Generator, Substation";
+            jahanara.LongDescription = "<p><strong>Recent Living Ltd</strong> offers <strong>Recent Jahanara Garden</strong>, an attractive residential property for sale in the Hazi Camp Area (KC School Road, Dakshingawair, Dakshinkhan, Uttara, Dhaka-1230; VC47+HGW, Israfil Mosjid Road). Built on 6.5 Katha with South Facing G+09 Floors, this ongoing development offers spacious 1444 Sq. Ft., 1438 Sq. Ft., and 1407 Sq. Ft. 3-bedroom residences with 3 baths (2 attached &amp; 1 common), 3 balconies, living, dining, and kitchen—a very suitable dream home for you.</p>";
+            jahanara.NeighborhoodSchools = string.Join("\n", new[]
+            {
+                "K C Model School and College, (275, Prembagan, Dakshinkhan, Uttara, Dhaka-1230) ~0.1KM",
+                "Armed Police Battalion School & College, (Shayesta Khan Ave, Sector -02, Dhaka 1230) ~1.5KM",
+                "Northern University Bangladesh, (Ashiyan City Rd, Dhaka 1230) ~1.0KM"
+            });
+            jahanara.NeighborhoodHospitals = string.Join("\n", new[]
+            {
+                "Ar-Raha Hospital & Diagnostics Ltd. (Hajicamp, Ashiyan City Rd, Dhaka 1230) ~0.5 km",
+                "KC Hospital & Diagnostic Center, (KC Plaza, 2620 Shahid Latif Rd, Dhaka 1230) ~1.0 km",
+                "Popular Diagnostic Centre Ltd., (Jashimuddin, Road-07, Sector-04, Dhaka 1230) ~1.2KM",
+                "Holy Lab Diagnostic Complex, (House-03 Shayesta Khan Ave, Dhaka 1230) ~1.1KM"
+            });
+            jahanara.NeighborhoodTransit = string.Join("\n", new[]
+            {
+                "Haji Camp ~0.2 km",
+                "Airport Main Road Bus Stop ~0.5 km",
+                "Jashimuddin Bus Stop ~1.1 km",
+                "BimanBandar Railway Station ~0.5 km",
+                "Hazarat Sahajalal International Airport ~0.8 km"
+            });
+            jahanara.SeoTitle = "Recent Jahanara Garden | Residential Apartments Dakshinkhan";
+            jahanara.SeoDescription = "Recent Living Ltd presents Recent Jahanara Garden on KC School Road, Dakshingawair, Dakshinkhan, Uttara, Dhaka-1230 (On Going).";
+
+            const string targetImagePath = "/images/properties/recent-jahanara-garden.jpg";
+            foreach (var img in jahanara.Images.Where(i => i.ImagePath != targetImagePath))
+            {
+                img.IsPrimary = false;
+                if (img.DisplayOrder <= 1)
+                    img.DisplayOrder = 2;
+            }
+
+            var primaryImg = jahanara.Images.FirstOrDefault(i => i.ImagePath == targetImagePath);
+            if (primaryImg == null)
+            {
+                jahanara.Images.Add(new BuildingImage
+                {
+                    ImagePath = targetImagePath,
+                    IsPrimary = true,
+                    DisplayOrder = 1,
+                    Caption = "Recent Jahanara Garden - Exterior Architectural Elevation"
+                });
+            }
+            else
+            {
+                primaryImg.IsPrimary = true;
+                primaryImg.DisplayOrder = 1;
+                primaryImg.Caption = "Recent Jahanara Garden - Exterior Architectural Elevation";
+            }
+
+            await context.SaveChangesAsync();
+        }
     }
 }
