@@ -1,9 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import CommandPaletteModal from './CommandPaletteModal';
+import QuickViewModal from './QuickViewModal';
+import ShortlistDrawer from './ShortlistDrawer';
 
 export default function Layout({ children }) {
-  const { theme, toggleTheme, user, logout } = useApp();
+  const {
+    theme,
+    toggleTheme,
+    user,
+    logout,
+    toasts,
+    savedProjects,
+    setCmdOpen,
+    setShortlistOpen,
+  } = useApp();
   const [scrolled, setScrolled] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
   const [showBackTop, setShowBackTop] = useState(false);
@@ -38,17 +50,33 @@ export default function Layout({ children }) {
 
   return (
     <>
-      {/* Top Scroll Progress Indicator */}
       <div id="scrollProgressBar" className="scroll-progress-bar" style={{ width: `${scrollPct}%` }} aria-hidden="true" />
 
-      {/* Unified Animated Aurora Ambient Canvas */}
       <div className="ambient-aurora-bg" aria-hidden="true">
         <div className="aurora-orb aurora-orb-1" />
         <div className="aurora-orb aurora-orb-2" />
         <div className="aurora-orb aurora-orb-3" />
       </div>
 
-      {/* Main Header & Navigation */}
+      {/* Global Toast Notifications */}
+      <div className="toast-glass-container" aria-live="polite">
+        {toasts.map((t) => (
+          <div key={t.id} className={`toast-glass-item glass-card border-${t.type === 'danger' ? 'danger' : 'primary'}`}>
+            <i
+              className={`bi ${
+                t.type === 'success'
+                  ? 'bi-check-circle-fill text-success'
+                  : t.type === 'danger'
+                  ? 'bi-exclamation-triangle-fill text-danger'
+                  : 'bi-info-circle-fill text-primary'
+              } fs-5`}
+            />
+            <span className="small fw-semibold">{t.message}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Navbar */}
       <nav className={`navbar navbar-expand-lg glass-nav sticky-top py-3 ${scrolled ? 'navbar-scrolled' : ''}`}>
         <div className="container">
           <Link className="navbar-brand d-flex align-items-center gap-2 text-decoration-none text-body" to="/">
@@ -105,7 +133,41 @@ export default function Layout({ children }) {
               </li>
             </ul>
 
-            <div className="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+            <div className="d-flex align-items-center gap-2 mt-3 mt-lg-0 flex-wrap">
+              {/* Quick Finder Command Palette Trigger */}
+              <button
+                type="button"
+                id="cmdPaletteBtn"
+                onClick={() => setCmdOpen(true)}
+                className="btn btn-outline-secondary rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2 small"
+                title="Quick Search (Ctrl+K)"
+              >
+                <i className="bi bi-search" />
+                <span className="d-none d-xl-inline">Search</span>
+                <kbd className="cmd-kbd d-none d-xl-inline">Ctrl K</kbd>
+              </button>
+
+              {/* Saved Shortlist Button */}
+              <button
+                type="button"
+                id="shortlistTriggerBtn"
+                onClick={() => setShortlistOpen(true)}
+                className="btn btn-outline-secondary rounded-circle position-relative d-flex align-items-center justify-content-center"
+                title="Saved Properties Shortlist"
+                style={{ width: '40px', height: '40px', padding: 0 }}
+              >
+                <i className={`bi ${savedProjects.length > 0 ? 'bi-heart-fill text-danger' : 'bi-heart'}`} />
+                {savedProjects.length > 0 && (
+                  <span
+                    className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                    style={{ fontSize: '10px' }}
+                  >
+                    {savedProjects.length}
+                  </span>
+                )}
+              </button>
+
+              {/* Dark / Light Mode Toggle */}
               <button
                 id="themeToggleBtn"
                 onClick={toggleTheme}
@@ -157,7 +219,6 @@ export default function Layout({ children }) {
         </div>
       </nav>
 
-      {/* Main Content */}
       <main role="main" className="flex-grow-1">
         {children}
       </main>
@@ -259,7 +320,6 @@ export default function Layout({ children }) {
         </div>
       </footer>
 
-      {/* Floating Back-to-Top Glass Pill */}
       <button
         type="button"
         id="backToTopBtn"
@@ -270,6 +330,11 @@ export default function Layout({ children }) {
       >
         <i className="bi bi-arrow-up" />
       </button>
+
+      {/* Global Interactive Modals */}
+      <CommandPaletteModal />
+      <QuickViewModal />
+      <ShortlistDrawer />
     </>
   );
 }

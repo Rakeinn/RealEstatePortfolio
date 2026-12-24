@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
+import { useApp } from '../context/AppContext';
 import ProjectCard from '../components/ProjectCard';
+import AnimatedCounter from '../components/AnimatedCounter';
 
 const GALLERY_ITEMS = [
   {
@@ -50,6 +52,7 @@ const GALLERY_ITEMS = [
 ];
 
 export default function HomePage() {
+  const { notify } = useApp();
   const [homeData, setHomeData] = useState({
     recentProjects: [],
     totalProjectsCount: 0,
@@ -180,6 +183,7 @@ export default function HomePage() {
     try {
       const res = await api.submitContact(jvForm);
       setJvStatus({ type: 'success', text: res.message, loading: false });
+      notify('Joint Venture inquiry sent! Our team will reach out soon.', 'success');
       setJvForm({
         targetedConcern: 'Recent Living Ltd',
         clientName: '',
@@ -439,7 +443,9 @@ export default function HomePage() {
           <div className="row g-3 mt-4 pt-2" data-aos="fade-up" data-aos-delay="100">
             <div className="col-6 col-md-3">
               <div className="glass-card p-3 text-center">
-                <div className="display-6 fw-bold font-serif text-primary">{homeData.totalProjectsCount}</div>
+                <div className="display-6 fw-bold font-serif text-primary">
+                  <AnimatedCounter target={homeData.totalProjectsCount} />
+                </div>
                 <small className="text-muted text-uppercase tracking-wider fw-semibold" style={{ fontSize: '11px' }}>
                   Total Landmarks
                 </small>
@@ -447,7 +453,9 @@ export default function HomePage() {
             </div>
             <div className="col-6 col-md-3">
               <div className="glass-card p-3 text-center">
-                <div className="display-6 fw-bold font-serif text-success">{homeData.completedProjectsCount}</div>
+                <div className="display-6 fw-bold font-serif text-success">
+                  <AnimatedCounter target={homeData.completedProjectsCount} />
+                </div>
                 <small className="text-muted text-uppercase tracking-wider fw-semibold" style={{ fontSize: '11px' }}>
                   Completed
                 </small>
@@ -455,7 +463,9 @@ export default function HomePage() {
             </div>
             <div className="col-6 col-md-3">
               <div className="glass-card p-3 text-center">
-                <div className="display-6 fw-bold font-serif text-info">{homeData.ongoingProjectsCount}</div>
+                <div className="display-6 fw-bold font-serif text-info">
+                  <AnimatedCounter target={homeData.ongoingProjectsCount} />
+                </div>
                 <small className="text-muted text-uppercase tracking-wider fw-semibold" style={{ fontSize: '11px' }}>
                   Ongoing
                 </small>
@@ -463,7 +473,9 @@ export default function HomePage() {
             </div>
             <div className="col-6 col-md-3">
               <div className="glass-card p-3 text-center">
-                <div className="display-6 fw-bold font-serif text-warning">{homeData.upcomingProjectsCount}</div>
+                <div className="display-6 fw-bold font-serif text-warning">
+                  <AnimatedCounter target={homeData.upcomingProjectsCount} />
+                </div>
                 <small className="text-muted text-uppercase tracking-wider fw-semibold" style={{ fontSize: '11px' }}>
                   Upcoming
                 </small>

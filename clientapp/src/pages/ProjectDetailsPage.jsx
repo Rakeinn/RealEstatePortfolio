@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
+import { useApp } from '../context/AppContext';
 import ProjectCard from '../components/ProjectCard';
 
 export default function ProjectDetailsPage() {
   const { slug } = useParams();
+  const { notify, isSaved, toggleSaveProject } = useApp();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -54,6 +56,7 @@ export default function ProjectDetailsPage() {
     try {
       if (navigator.clipboard) await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
+      notify('Project link copied to clipboard!', 'success');
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(true);
@@ -75,6 +78,7 @@ export default function ProjectDetailsPage() {
         targetedConcern: b.sisterConcern,
       });
       setSubmitState({ loading: false, type: 'success', text: res.message });
+      notify(`Inquiry sent regarding ${b.name}!`, 'success');
       setForm({ clientName: '', emailAddress: '', phoneNumber: '', message: '' });
     } catch (err) {
       setSubmitState({ loading: false, type: 'danger', text: err.message || 'Failed to submit.' });
@@ -159,6 +163,28 @@ export default function ProjectDetailsPage() {
             </div>
 
             <div className="d-flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  toggleSaveProject({
+                    id: b.id,
+                    name: b.name,
+                    slug: b.slug,
+                    address: b.address,
+                    statusText: b.statusText,
+                    propertyType: b.propertyType,
+                    sisterConcern: b.sisterConcern,
+                    primaryImage: b.images?.[0]?.imagePath || '/images/properties/lumina-1.svg',
+                    handoverDate: b.handoverDate,
+                    facing: b.facing,
+                    storied: b.storied,
+                  })
+                }
+                className={`btn ${isSaved(b.slug) ? 'btn-danger text-white' : 'btn-outline-secondary'} rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2`}
+              >
+                <i className={`bi ${isSaved(b.slug) ? 'bi-heart-fill' : 'bi-heart'}`} />
+                <span>{isSaved(b.slug) ? 'Saved' : 'Save'}</span>
+              </button>
               <button
                 type="button"
                 id="shareProjectBtn"
