@@ -1,11 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
 
 export default function ProjectCard({ project, accent = 'primary', delay = 0 }) {
-  const { isSaved, toggleSaveProject, setQuickViewSlug } = useApp();
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
-
   const statusClass = (project.statusText || 'Ongoing').toLowerCase();
   const features = (project.structuralFeatures || '')
     .split(/[,;|]/)
@@ -13,41 +9,12 @@ export default function ProjectCard({ project, accent = 'primary', delay = 0 }) 
     .filter(Boolean)
     .slice(0, 3);
 
-  const saved = isSaved(project.slug);
-
-  const handleMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    e.currentTarget.style.setProperty('--mouse-x', `${x}px`);
-    e.currentTarget.style.setProperty('--mouse-y', `${y}px`);
-
-    // Subtle 3D magnetic tilt (+/- 4 degrees)
-    const ry = ((x / rect.width) - 0.5) * 8;
-    const rx = ((y / rect.height) - 0.5) * -8;
-    setTilt({ rx, ry });
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({ rx: 0, ry: 0 });
-  };
-
   return (
-    <div className="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay={delay}>
-      <div
-        className="card h-100 glass-card glass-card-hover overflow-hidden d-flex flex-column project-card-modern project-card-3d"
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          transform:
-            tilt.rx === 0 && tilt.ry === 0
-              ? undefined
-              : `perspective(1000px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) translateY(-6px)`,
-        }}
-      >
+    <div className="col-md-6 col-lg-4 project-card-fade" style={{ animationDelay: `${Math.min(delay, 240)}ms` }}>
+      <div className="card h-100 glass-card glass-card-hover overflow-hidden d-flex flex-column project-card-modern">
         <div className="project-card-image-wrap position-relative overflow-hidden">
           <img
-            src={project.primaryImage || '/images/properties/lumina-1.svg'}
+            src={project.primaryImage || '/images/hero/slide-1.jpg'}
             alt={project.name}
             className="w-100 h-100 project-card-img"
             loading="lazy"
@@ -60,36 +27,6 @@ export default function ProjectCard({ project, accent = 'primary', delay = 0 }) 
               {project.propertyType || 'Residential'}
             </span>
           </div>
-
-          {/* Interactive Quick Preview & Save Buttons */}
-          <div className="position-absolute bottom-0 end-0 m-3 d-flex gap-2" style={{ zIndex: 4 }}>
-            <button
-              type="button"
-              className="card-action-glass-btn"
-              title="Quick Preview"
-              aria-label="Quick Preview"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setQuickViewSlug(project.slug);
-              }}
-            >
-              <i className="bi bi-eye-fill" />
-            </button>
-            <button
-              type="button"
-              className={`card-action-glass-btn ${saved ? 'active-saved' : ''}`}
-              title={saved ? 'Remove from Shortlist' : 'Save to Shortlist'}
-              aria-label="Save to Shortlist"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                toggleSaveProject(project);
-              }}
-            >
-              <i className={`bi ${saved ? 'bi-heart-fill text-danger' : 'bi-heart'}`} />
-            </button>
-          </div>
         </div>
 
         <div className="card-body p-4 d-flex flex-column">
@@ -97,9 +34,10 @@ export default function ProjectCard({ project, accent = 'primary', delay = 0 }) 
             <span className="badge bg-secondary bg-opacity-10 text-body border small">
               {project.sisterConcern || 'Recent Properties Ltd'}
             </span>
-            {project.completionYear && (
+            {project.handoverDate && (
               <span className="text-muted small">
-                <i className="bi bi-calendar3 me-1" />Est. {project.completionYear}
+                <i className="bi bi-calendar-check me-1" />
+                {project.handoverDate}
               </span>
             )}
           </div>

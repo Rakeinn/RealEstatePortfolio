@@ -94,9 +94,12 @@ namespace RealEstatePortfolio.Controllers.Api
                 .OrderBy(s => s)
                 .ToListAsync();
 
+            var totalCount = await _db.Buildings.AsNoTracking().CountAsync();
+
             return Ok(new
             {
                 count = projects.Count,
+                totalCount,
                 projects,
                 availableSisterConcerns = concerns
             });

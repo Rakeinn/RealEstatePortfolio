@@ -171,12 +171,6 @@ export default function HomePage() {
     }
   };
 
-  const handleCardMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-  };
-
   const handleJvSubmit = async (e) => {
     e.preventDefault();
     setJvStatus({ type: '', text: '', loading: true });
@@ -339,7 +333,6 @@ export default function HomePage() {
             <div className="col-md-4" data-aos="fade-up" data-aos-delay="50">
               <div
                 className="glass-card glass-card-hover sister-card sister-card-blue p-4 h-100 d-flex align-items-center gap-3"
-                onMouseMove={handleCardMouseMove}
               >
                 <span className="sister-icon-orb sister-orb-blue flex-shrink-0">
                   <i className="bi bi-building" />
@@ -358,7 +351,6 @@ export default function HomePage() {
             <div className="col-md-4" data-aos="fade-up" data-aos-delay="150">
               <div
                 className="glass-card glass-card-hover sister-card sister-card-green p-4 h-100 d-flex align-items-center gap-3"
-                onMouseMove={handleCardMouseMove}
               >
                 <span className="sister-icon-orb sister-orb-green flex-shrink-0">
                   <i className="bi bi-houses" />
@@ -377,7 +369,6 @@ export default function HomePage() {
             <div className="col-md-4" data-aos="fade-up" data-aos-delay="250">
               <div
                 className="glass-card glass-card-hover sister-card sister-card-gold p-4 h-100 d-flex align-items-center gap-3"
-                onMouseMove={handleCardMouseMove}
               >
                 <span className="sister-icon-orb sister-orb-gold flex-shrink-0">
                   <i className="bi bi-palette" />
@@ -434,24 +425,33 @@ export default function HomePage() {
           </div>
 
           <div className="row g-4" id="homeRecentProjectsGrid">
-            {filteredProjects.map((p, idx) => (
-              <ProjectCard key={p.id} project={p} delay={idx * 60} />
-            ))}
+            {filteredProjects.length > 0 ? (
+              filteredProjects.map((p, idx) => <ProjectCard key={p.id} project={p} delay={idx * 60} />)
+            ) : (
+              <div className="col-12">
+                <div className="glass-card p-4 text-center">
+                  <p className="text-muted mb-3">No developments currently listed under {catFilter}.</p>
+                  <button type="button" onClick={() => setCatFilter('all')} className="btn btn-primary btn-sm rounded-pill px-4">
+                    Show All Developments
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Portfolio Metrics Strip */}
           <div className="row g-3 mt-4 pt-2" data-aos="fade-up" data-aos-delay="100">
-            <div className="col-6 col-md-3">
+            <div className={homeData.upcomingProjectsCount > 0 ? 'col-6 col-md-3' : 'col-4'}>
               <div className="glass-card p-3 text-center">
                 <div className="display-6 fw-bold font-serif text-primary">
                   <AnimatedCounter target={homeData.totalProjectsCount} />
                 </div>
                 <small className="text-muted text-uppercase tracking-wider fw-semibold" style={{ fontSize: '11px' }}>
-                  Total Landmarks
+                  Total Projects
                 </small>
               </div>
             </div>
-            <div className="col-6 col-md-3">
+            <div className={homeData.upcomingProjectsCount > 0 ? 'col-6 col-md-3' : 'col-4'}>
               <div className="glass-card p-3 text-center">
                 <div className="display-6 fw-bold font-serif text-success">
                   <AnimatedCounter target={homeData.completedProjectsCount} />
@@ -461,7 +461,7 @@ export default function HomePage() {
                 </small>
               </div>
             </div>
-            <div className="col-6 col-md-3">
+            <div className={homeData.upcomingProjectsCount > 0 ? 'col-6 col-md-3' : 'col-4'}>
               <div className="glass-card p-3 text-center">
                 <div className="display-6 fw-bold font-serif text-info">
                   <AnimatedCounter target={homeData.ongoingProjectsCount} />
@@ -471,16 +471,18 @@ export default function HomePage() {
                 </small>
               </div>
             </div>
-            <div className="col-6 col-md-3">
-              <div className="glass-card p-3 text-center">
-                <div className="display-6 fw-bold font-serif text-warning">
-                  <AnimatedCounter target={homeData.upcomingProjectsCount} />
+            {homeData.upcomingProjectsCount > 0 && (
+              <div className="col-6 col-md-3">
+                <div className="glass-card p-3 text-center">
+                  <div className="display-6 fw-bold font-serif text-warning">
+                    <AnimatedCounter target={homeData.upcomingProjectsCount} />
+                  </div>
+                  <small className="text-muted text-uppercase tracking-wider fw-semibold" style={{ fontSize: '11px' }}>
+                    Upcoming
+                  </small>
                 </div>
-                <small className="text-muted text-uppercase tracking-wider fw-semibold" style={{ fontSize: '11px' }}>
-                  Upcoming
-                </small>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
@@ -509,7 +511,6 @@ export default function HomePage() {
               <div
                 className="gallery-tile gallery-tile-lg position-relative overflow-hidden rounded-4 shadow-sm"
                 onClick={() => setLightboxIdx(0)}
-                onMouseMove={handleCardMouseMove}
               >
                 <img src={GALLERY_ITEMS[0].img} alt={GALLERY_ITEMS[0].title} className="gallery-tile-img w-100 h-100" loading="lazy" />
                 <div className="gallery-tile-overlay" />
@@ -533,7 +534,6 @@ export default function HomePage() {
                     <div
                       className="gallery-tile gallery-tile-sm position-relative overflow-hidden rounded-4 shadow-sm"
                       onClick={() => setLightboxIdx(i)}
-                      onMouseMove={handleCardMouseMove}
                     >
                       <img src={GALLERY_ITEMS[i].img} alt={GALLERY_ITEMS[i].title} className="gallery-tile-img w-100 h-100" loading="lazy" />
                       <div className="gallery-tile-overlay" />
@@ -558,7 +558,6 @@ export default function HomePage() {
                 <div
                   className="gallery-tile gallery-tile-sm position-relative overflow-hidden rounded-4 shadow-sm"
                   onClick={() => setLightboxIdx(i)}
-                  onMouseMove={handleCardMouseMove}
                 >
                   <img
                     src={GALLERY_ITEMS[i].img}

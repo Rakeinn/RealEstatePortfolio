@@ -6,7 +6,7 @@ import ProjectCard from '../components/ProjectCard';
 
 export default function ProjectDetailsPage() {
   const { slug } = useParams();
-  const { notify, isSaved, toggleSaveProject } = useApp();
+  const { notify } = useApp();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -31,19 +31,22 @@ export default function ProjectDetailsPage() {
   useEffect(() => {
     if (!data?.building?.images?.length || !window.Swiper) return;
 
-    const thumbs = new window.Swiper(thumbsSwiperRef.current, {
-      spaceBetween: 10,
-      slidesPerView: 4,
-      freeMode: true,
-      watchSlidesProgress: true,
-      breakpoints: { 640: { slidesPerView: 5 }, 1024: { slidesPerView: 6 } },
-    });
+    const hasMultiple = data.building.images.length > 1;
+    const thumbs = hasMultiple && thumbsSwiperRef.current
+      ? new window.Swiper(thumbsSwiperRef.current, {
+          spaceBetween: 10,
+          slidesPerView: 4,
+          freeMode: true,
+          watchSlidesProgress: true,
+          breakpoints: { 640: { slidesPerView: 5 }, 1024: { slidesPerView: 6 } },
+        })
+      : null;
 
     const main = new window.Swiper(mainSwiperRef.current, {
       spaceBetween: 10,
-      navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
-      pagination: { el: '.swiper-pagination', clickable: true },
-      thumbs: { swiper: thumbs },
+      navigation: hasMultiple ? { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' } : false,
+      pagination: hasMultiple ? { el: '.swiper-pagination', clickable: true } : false,
+      thumbs: thumbs ? { swiper: thumbs } : undefined,
     });
 
     return () => {
@@ -165,28 +168,6 @@ export default function ProjectDetailsPage() {
             <div className="d-flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() =>
-                  toggleSaveProject({
-                    id: b.id,
-                    name: b.name,
-                    slug: b.slug,
-                    address: b.address,
-                    statusText: b.statusText,
-                    propertyType: b.propertyType,
-                    sisterConcern: b.sisterConcern,
-                    primaryImage: b.images?.[0]?.imagePath || '/images/properties/lumina-1.svg',
-                    handoverDate: b.handoverDate,
-                    facing: b.facing,
-                    storied: b.storied,
-                  })
-                }
-                className={`btn ${isSaved(b.slug) ? 'btn-danger text-white' : 'btn-outline-secondary'} rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2`}
-              >
-                <i className={`bi ${isSaved(b.slug) ? 'bi-heart-fill' : 'bi-heart'}`} />
-                <span>{isSaved(b.slug) ? 'Saved' : 'Save'}</span>
-              </button>
-              <button
-                type="button"
                 id="shareProjectBtn"
                 onClick={handleShare}
                 className={`btn ${copied ? 'btn-success text-white' : 'btn-outline-secondary'} rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2`}
@@ -220,20 +201,26 @@ export default function ProjectDetailsPage() {
                   </div>
                 ))}
               </div>
-              <div className="swiper-button-next text-white" />
-              <div className="swiper-button-prev text-white" />
-              <div className="swiper-pagination" />
+              {b.images.length > 1 && (
+                <>
+                  <div className="swiper-button-next text-white" />
+                  <div className="swiper-button-prev text-white" />
+                  <div className="swiper-pagination" />
+                </>
+              )}
             </div>
 
-            <div ref={thumbsSwiperRef} className="swiper swiper-details-thumbs swiper-thumbs-gallery">
-              <div className="swiper-wrapper">
-                {b.images.map((img) => (
-                  <div key={img.id} className="swiper-slide">
-                    <img src={img.imagePath} alt="Thumbnail" className="w-100 h-100 object-fit-cover" />
-                  </div>
-                ))}
+            {b.images.length > 1 && (
+              <div ref={thumbsSwiperRef} className="swiper swiper-details-thumbs swiper-thumbs-gallery">
+                <div className="swiper-wrapper">
+                  {b.images.map((img) => (
+                    <div key={img.id} className="swiper-slide">
+                      <img src={img.imagePath} alt="Thumbnail" className="w-100 h-100 object-fit-cover" />
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           <div className="row g-5">
