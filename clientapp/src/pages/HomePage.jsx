@@ -43,11 +43,11 @@ const GALLERY_ITEMS = [
     desc: 'Modern residential apartments with open balconies.',
   },
   {
-    img: '/images/properties/0707b73aa4b64accb4aa17cf5380639f.jpg',
+    img: '/images/properties/takowa-recent-park.jpg',
     title: 'Takowa Recent Park',
-    category: 'Recent Living Ltd.',
+    category: 'Recent Properties Ltd',
     badgeClass: 'bg-primary bg-opacity-90 text-white',
-    desc: 'Thoughtfully crafted urban sanctuary in Dakshinkhan.',
+    desc: '10-Katha East-Facing G+09 Floors in Prembagan, Dakshinkhan.',
   },
 ];
 

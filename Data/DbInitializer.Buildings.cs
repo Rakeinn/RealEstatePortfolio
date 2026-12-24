@@ -297,5 +297,91 @@ namespace RealEstatePortfolio.Data
             context.Buildings.Add(khan);
             await context.SaveChangesAsync();
         }
+
+        private static async Task EnsureTakowaRecentParkAsync(ApplicationDbContext context)
+        {
+            var park = await context.Buildings
+                .Include(b => b.Images)
+                .FirstOrDefaultAsync(b => b.Slug == "takowa-recent-park");
+
+            if (park == null)
+            {
+                park = new Building
+                {
+                    Slug = "takowa-recent-park",
+                    CreatedAt = DateTime.UtcNow
+                };
+                context.Buildings.Add(park);
+            }
+
+            park.Name = "Takowa Recent Park";
+            park.Address = "Prembagan Road, Dakshingawair, Dakshinkhan, Uttara, Dhaka-1230";
+            park.Latitude = 23.8545;
+            park.Longitude = 90.4150;
+            park.Status = ProjectStatus.Completed;
+            park.CompletionYear = 2019;
+            park.SisterConcern = "Recent Properties Ltd";
+            park.PropertyType = "Residential";
+            park.TotalUnits = 45;
+            park.HandoverDate = "Handover January 2019";
+            park.Facing = "East Facing";
+            park.Storied = "G+ 09 Floors";
+            park.ApartmentSize = "1075 Sq. Ft.";
+            park.LandSize = "10 Katha";
+            park.ApartmentContains = "03 Beds, 01 Bath (Attached) & 1 Common, 02 Balconies, Living, Dining, Kitchen";
+            park.StructuralFeatures = "Guard post, Generator Room, Community Space, Mosque, G+ 09 Floors, Plantation, Residential Property, Machine Room at Roof-Top, Generator, Substation";
+            park.LongDescription = "<p><strong>Recent Properties Ltd</strong> offers <strong>Takowa Recent Park</strong>, an attractive residential property for sale in the Hazi Camp Area (Prembagan Road, Dakshingawair, Dakshinkhan, Uttara, Dhaka-1230). Built on 10 Katha with East Facing G+09 Floors (5 units per floor), this development offers comfortable 1075 Sq. Ft. 3-bedroom residences with 2 baths (1 attached &amp; 1 common), 2 balconies, living, dining, and kitchen—plus a dedicated Mosque and community amenities.</p>";
+            park.NeighborhoodSchools = string.Join("\n", new[]
+            {
+                "K C Model School and College, (275, Prembagan, Dakshinkhan, Uttara, Dhaka-1230) ~0.5KM",
+                "Armed Police Battalion School & College, (Shayesta Khan Ave, Sector -02, Dhaka 1230) ~1.0KM",
+                "Northern University Bangladesh, (Ashiyan City Rd, Dhaka 1230) ~1.0KM"
+            });
+            park.NeighborhoodHospitals = string.Join("\n", new[]
+            {
+                "Ar-Raha Hospital & Diagnostics Ltd. (Hajicamp, Ashiyan City Rd, Dhaka 1230) ~0.5 km",
+                "KC Hospital & Diagnostic Center, (KC Plaza, 2620 Shahid Latif Rd, Dhaka 1230) ~1.0 km",
+                "Popular Diagnostic Centre Ltd., (Jashimuddin, Road-07, Sector-04, Dhaka 1230) ~1.2KM",
+                "Holy Lab Diagnostic Complex, (House-03 Shayesta Khan Ave, Dhaka 1230) ~1.1KM"
+            });
+            park.NeighborhoodTransit = string.Join("\n", new[]
+            {
+                "Haji Camp ~0.2 km",
+                "Airport Main Road Bus Stop ~0.5 km",
+                "Jashimuddin Bus Stop ~1.1 km",
+                "BimanBandar Railway Station ~0.5 km",
+                "Hazarat Sahajalal International Airport ~0.8 km"
+            });
+            park.SeoTitle = "Takowa Recent Park | Residential Apartments Dakshinkhan Dhaka";
+            park.SeoDescription = "Recent Properties Ltd presents Takowa Recent Park on Prembagan Road, Dakshingawair, Dakshinkhan, Uttara, Dhaka-1230. Handover January 2019.";
+
+            const string targetImagePath = "/images/properties/takowa-recent-park.jpg";
+            foreach (var img in park.Images.Where(i => i.ImagePath != targetImagePath))
+            {
+                img.IsPrimary = false;
+                if (img.DisplayOrder <= 1)
+                    img.DisplayOrder = 2;
+            }
+
+            var primaryImg = park.Images.FirstOrDefault(i => i.ImagePath == targetImagePath);
+            if (primaryImg == null)
+            {
+                park.Images.Add(new BuildingImage
+                {
+                    ImagePath = targetImagePath,
+                    IsPrimary = true,
+                    DisplayOrder = 1,
+                    Caption = "Takowa Recent Park - Exterior Architectural Elevation"
+                });
+            }
+            else
+            {
+                primaryImg.IsPrimary = true;
+                primaryImg.DisplayOrder = 1;
+                primaryImg.Caption = "Takowa Recent Park - Exterior Architectural Elevation";
+            }
+
+            await context.SaveChangesAsync();
+        }
     }
 }
