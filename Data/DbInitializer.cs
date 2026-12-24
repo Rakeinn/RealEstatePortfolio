@@ -26,6 +26,7 @@ namespace RealEstatePortfolio.Data
 
             await SeedPageContentsAsync(context);
             await SeedBuildingsAsync(context);
+            await EnsureRecentKhanMansionAsync(context);
             await SeedContactLeadsAsync(context);
         }
 

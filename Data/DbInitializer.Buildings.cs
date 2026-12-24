@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using RealEstatePortfolio.Models.Entities;
 
 namespace RealEstatePortfolio.Data
@@ -230,6 +231,70 @@ namespace RealEstatePortfolio.Data
             };
 
             await context.Reviews.AddRangeAsync(reviews);
+            await context.SaveChangesAsync();
+        }
+
+        private static async Task EnsureRecentKhanMansionAsync(ApplicationDbContext context)
+        {
+            if (await context.Buildings.AnyAsync(b => b.Slug == "recent-khan-mansion"))
+                return;
+
+            var khan = new Building
+            {
+                Name = "Recent Khan Mansion",
+                Slug = "recent-khan-mansion",
+                Address = "Rosulbagh, Askona, Uttara, Dhaka-1230 (VC39+429)",
+                Latitude = 23.8528,
+                Longitude = 90.4176,
+                Status = ProjectStatus.Ongoing,
+                CompletionYear = 2026,
+                SisterConcern = "Recent Properties Ltd",
+                PropertyType = "Residential",
+                HandoverDate = "Handover December 2026",
+                Facing = "North & South Facing",
+                Storied = "G+ 07 Floors",
+                ApartmentSize = "1100 Sq. Ft.",
+                LandSize = "4 Katha",
+                ApartmentContains = "03 Beds, 02 Bath (Attached) & 1 Common, 03 Balconies, Living, Dining, Kitchen",
+                StructuralFeatures = "Guard post, Generator Room, Community Space, G+ 07 Floors, Plantation, Residential Property, Machine Room at Roof-Top",
+                LongDescription = "<p><strong>Recent Properties Ltd</strong> offers <strong>Recent Khan Mansion</strong>, an attractive residential property for sale in the Hazi Camp, Airport Area (Rosulbagh, Askona, Uttara, Dhaka-1230). Built on 4 Katha with North &amp; South Facing G+07 Floors, it offers spacious 1100 Sq. Ft. 3-bedroom residences with 3 baths, 3 balconies, living, dining, and kitchen—a very suitable dream home for you.</p>",
+                NeighborhoodSchools = string.Join("\n", new[]
+                {
+                    "K C Model School and College, (275, Prembagan, Dakshinkhan, Uttara, Dhaka-1230) ~0.8KM",
+                    "Mascot Innovative School And College (141, Ashkona, East Side of Ashkona Community Center, 1 Ashkona College Rd, Dhaka 1230) ~0.3KM",
+                    "Northern University Bangladesh, (Ashiyan City Rd, Dhaka 1230) ~1.0KM"
+                }),
+                NeighborhoodHospitals = string.Join("\n", new[]
+                {
+                    "Ar-Raha Hospital & Diagnostics Ltd. (Hajicamp, Ashiyan City Rd, Dhaka 1230) ~0.8 km",
+                    "KC Hospital & Diagnostic Center, (KC Plaza, 2620 Shahid Latif Rd, Dhaka 1230) ~1.2 km",
+                    "Popular Diagnostic Centre Ltd., (Jashimuddin, Road-07, Sector-04, Dhaka 1230) ~2.0KM",
+                    "Holy Lab Diagnostic Complex, (House-03 Shayesta Khan Ave, Dhaka 1230) ~2.0KM"
+                }),
+                NeighborhoodTransit = string.Join("\n", new[]
+                {
+                    "Haji Camp ~0.5 km",
+                    "Airport Main Road Bus Stop ~0.6 km",
+                    "Kawla Bus Stop ~1.5 km",
+                    "BimanBandar Railway Station ~0.6 km",
+                    "Hazarat Sahajalal International Airport ~1.0 km"
+                }),
+                SeoTitle = "Recent Khan Mansion | Residential Apartments Askona Uttara Dhaka",
+                SeoDescription = "Recent Properties Ltd presents Recent Khan Mansion in Rosulbagh, Askona, Uttara, Dhaka-1230. Handover December 2026.",
+                CreatedAt = DateTime.UtcNow,
+                Images = new List<BuildingImage>
+                {
+                    new BuildingImage
+                    {
+                        ImagePath = "/images/properties/recent-khan-mansion.jpg",
+                        IsPrimary = true,
+                        DisplayOrder = 1,
+                        Caption = "Recent Khan Mansion - Exterior Architectural Elevation"
+                    }
+                }
+            };
+
+            context.Buildings.Add(khan);
             await context.SaveChangesAsync();
         }
     }
