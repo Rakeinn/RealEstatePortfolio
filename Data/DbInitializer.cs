@@ -25,7 +25,7 @@ namespace RealEstatePortfolio.Data
             }
 
             await SeedPageContentsAsync(context);
-            await SeedBuildingsAsync(context);
+            await RemovePlaceholderBuildingsAsync(context);
             await EnsureRecentKhanMansionAsync(context);
             await EnsureTakowaRecentParkAsync(context);
             await EnsureRecentBurichongParkAsync(context);
