@@ -383,5 +383,91 @@ namespace RealEstatePortfolio.Data
 
             await context.SaveChangesAsync();
         }
+
+        private static async Task EnsureRecentBurichongParkAsync(ApplicationDbContext context)
+        {
+            var burichong = await context.Buildings
+                .Include(b => b.Images)
+                .FirstOrDefaultAsync(b => b.Slug == "recent-burichong-park");
+
+            if (burichong == null)
+            {
+                burichong = new Building
+                {
+                    Slug = "recent-burichong-park",
+                    CreatedAt = DateTime.UtcNow
+                };
+                context.Buildings.Add(burichong);
+            }
+
+            burichong.Name = "Recent Burichong Park";
+            burichong.Address = "House-69, Road-02, Dakshingawair, Dakshinkhan, Uttara, Dhaka-1230";
+            burichong.Latitude = 23.8548;
+            burichong.Longitude = 90.4148;
+            burichong.Status = ProjectStatus.Completed;
+            burichong.CompletionYear = 2023;
+            burichong.SisterConcern = "Recent Living Ltd";
+            burichong.PropertyType = "Residential";
+            burichong.TotalUnits = 16;
+            burichong.HandoverDate = "Handover December 2023";
+            burichong.Facing = "East Facing";
+            burichong.Storied = "G+ 08 Floors";
+            burichong.ApartmentSize = "1470 Sq. Ft. | 1425 Sq. Ft.";
+            burichong.LandSize = "10 Katha";
+            burichong.ApartmentContains = "03 Beds, 02 Bath (Attached) & 1 Common, 03 Balconies, Living, Dining, Kitchen";
+            burichong.StructuralFeatures = "Guard post, Generator Room, Community Space, G+ 08 Floors, Plantation, Residential Property, Machine Room at Roof-Top, Generator, Substation";
+            burichong.LongDescription = "<p><strong>Recent Living Ltd</strong> offers <strong>Recent Burichong Park</strong>, an attractive residential property for sale in the Hazi Camp Area (House-69, Road-02, Dakshingawair, Dakshinkhan, Uttara, Dhaka-1230). Built on 10 Katha with East Facing G+08 Floors (2 exclusive units per floor), this completed development offers spacious 1470 Sq. Ft. and 1425 Sq. Ft. 3-bedroom residences with 3 baths (2 attached &amp; 1 common), 3 balconies, living, dining, and kitchen—a very suitable dream home for you.</p>";
+            burichong.NeighborhoodSchools = string.Join("\n", new[]
+            {
+                "K C Model School and College, (275, Prembagan, Dakshinkhan, Uttara, Dhaka-1230) ~0.5KM",
+                "Armed Police Battalion School & College, (Shayesta Khan Ave, Sector -02, Dhaka 1230) ~1.0KM",
+                "Northern University Bangladesh, (Ashiyan City Rd, Dhaka 1230) ~1.0KM"
+            });
+            burichong.NeighborhoodHospitals = string.Join("\n", new[]
+            {
+                "Ar-Raha Hospital & Diagnostics Ltd. (Hajicamp, Ashiyan City Rd, Dhaka 1230) ~0.5 km",
+                "KC Hospital & Diagnostic Center, (KC Plaza, 2620 Shahid Latif Rd, Dhaka 1230) ~1.0 km",
+                "Popular Diagnostic Centre Ltd., (Jashimuddin, Road-07, Sector-04, Dhaka 1230) ~1.2KM",
+                "Holy Lab Diagnostic Complex, (House-03 Shayesta Khan Ave, Dhaka 1230) ~1.1KM"
+            });
+            burichong.NeighborhoodTransit = string.Join("\n", new[]
+            {
+                "Haji Camp ~0.2 km",
+                "Airport Main Road Bus Stop ~0.5 km",
+                "Jashimuddin Bus Stop ~1.1 km",
+                "BimanBandar Railway Station ~0.5 km",
+                "Hazarat Sahajalal International Airport ~0.8 km"
+            });
+            burichong.SeoTitle = "Recent Burichong Park | Residential Apartments Dakshinkhan";
+            burichong.SeoDescription = "Recent Living Ltd presents Recent Burichong Park at House-69, Road-02, Dakshingawair, Dakshinkhan, Uttara, Dhaka-1230. Handover December 2023.";
+
+            const string targetImagePath = "/images/properties/recent-burichong-park.jpg";
+            foreach (var img in burichong.Images.Where(i => i.ImagePath != targetImagePath))
+            {
+                img.IsPrimary = false;
+                if (img.DisplayOrder <= 1)
+                    img.DisplayOrder = 2;
+            }
+
+            var primaryImg = burichong.Images.FirstOrDefault(i => i.ImagePath == targetImagePath);
+            if (primaryImg == null)
+            {
+                burichong.Images.Add(new BuildingImage
+                {
+                    ImagePath = targetImagePath,
+                    IsPrimary = true,
+                    DisplayOrder = 1,
+                    Caption = "Recent Burichong Park - Exterior Architectural Elevation"
+                });
+            }
+            else
+            {
+                primaryImg.IsPrimary = true;
+                primaryImg.DisplayOrder = 1;
+                primaryImg.Caption = "Recent Burichong Park - Exterior Architectural Elevation";
+            }
+
+            await context.SaveChangesAsync();
+        }
     }
 }
