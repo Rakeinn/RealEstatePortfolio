@@ -51,15 +51,18 @@ export default function ContactPage() {
       <section className="py-5">
         <div className="container">
           <div className="row g-5">
-            <div className="col-lg-5" data-aos="fade-right">
+            <div className="col-lg-5">
               <div className="glass-card p-4 p-lg-5 h-100 d-flex flex-column justify-content-between">
                 <div>
                   <span className="badge-editorial d-inline-block mb-3">Corporate Office</span>
                   <h3 className="fw-bold mb-4 font-serif">Recent Group Tower</h3>
 
                   <div className="d-flex flex-column gap-4 text-muted">
-                    <div className="d-flex gap-3">
-                      <div className="p-3 rounded-circle bg-primary bg-opacity-10 text-primary fs-5">
+                    <div className="d-flex align-items-start gap-3">
+                      <div
+                        className="rounded-circle bg-primary bg-opacity-10 text-primary fs-5 flex-shrink-0 d-inline-flex align-items-center justify-content-center"
+                        style={{ width: '48px', height: '48px' }}
+                      >
                         <i className="bi bi-geo-alt-fill" />
                       </div>
                       <div>
@@ -68,8 +71,11 @@ export default function ContactPage() {
                       </div>
                     </div>
 
-                    <div className="d-flex gap-3">
-                      <div className="p-3 rounded-circle bg-primary bg-opacity-10 text-primary fs-5">
+                    <div className="d-flex align-items-start gap-3">
+                      <div
+                        className="rounded-circle bg-primary bg-opacity-10 text-primary fs-5 flex-shrink-0 d-inline-flex align-items-center justify-content-center"
+                        style={{ width: '48px', height: '48px' }}
+                      >
                         <i className="bi bi-telephone-fill" />
                       </div>
                       <div>
@@ -78,8 +84,11 @@ export default function ContactPage() {
                       </div>
                     </div>
 
-                    <div className="d-flex gap-3">
-                      <div className="p-3 rounded-circle bg-primary bg-opacity-10 text-primary fs-5">
+                    <div className="d-flex align-items-start gap-3">
+                      <div
+                        className="rounded-circle bg-primary bg-opacity-10 text-primary fs-5 flex-shrink-0 d-inline-flex align-items-center justify-content-center"
+                        style={{ width: '48px', height: '48px' }}
+                      >
                         <i className="bi bi-envelope-fill" />
                       </div>
                       <div>
@@ -88,8 +97,11 @@ export default function ContactPage() {
                       </div>
                     </div>
 
-                    <div className="d-flex gap-3">
-                      <div className="p-3 rounded-circle bg-primary bg-opacity-10 text-primary fs-5">
+                    <div className="d-flex align-items-start gap-3">
+                      <div
+                        className="rounded-circle bg-primary bg-opacity-10 text-primary fs-5 flex-shrink-0 d-inline-flex align-items-center justify-content-center"
+                        style={{ width: '48px', height: '48px' }}
+                      >
                         <i className="bi bi-clock-fill" />
                       </div>
                       <div>
@@ -102,7 +114,7 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <div className="col-lg-7" data-aos="fade-left">
+            <div className="col-lg-7">
               <div className="glass-card p-4 p-lg-5">
                 <h3 className="fw-bold mb-2 font-serif">Send an Inquiry</h3>
                 <p className="text-muted mb-4 small">Select the relevant sister concern or submit to Recent Group corporate.</p>

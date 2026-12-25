@@ -32,8 +32,8 @@ export default function LoginPage() {
     <section className="py-5 my-5">
       <div className="container">
         <div className="row justify-content-center">
-          <div className="col-md-6 col-lg-5 col-xl-4">
-            <div className="glass-card p-4 p-sm-5 shadow-lg" data-aos="zoom-in">
+          <div className="col-sm-10 col-md-8 col-lg-5 col-xl-4">
+            <div className="glass-card p-4 p-sm-5 shadow-lg">
               <div className="text-center mb-4">
                 <span className="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 text-primary mb-3">
                   <i className="bi bi-shield-lock-fill fs-2" />
@@ -54,7 +54,7 @@ export default function LoginPage() {
                     <input
                       type="email"
                       className="form-control rounded-end-3"
-                      placeholder="name@recentliving.com"
+                      placeholder="Enter email address"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required

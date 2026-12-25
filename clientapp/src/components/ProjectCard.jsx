@@ -31,12 +31,12 @@ export default function ProjectCard({ project, accent = 'primary', delay = 0 }) 
         </div>
 
         <div className="card-body p-4 d-flex flex-column">
-          <div className="d-flex justify-content-between align-items-center mb-2">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
             <span className="badge bg-secondary bg-opacity-10 text-body border small">
               {project.sisterConcern || 'Recent Properties Ltd'}
             </span>
             {project.handoverDate && (
-              <span className="text-muted small">
+              <span className="text-muted small text-nowrap">
                 <i className="bi bi-calendar-check me-1" />
                 {project.handoverDate}
               </span>

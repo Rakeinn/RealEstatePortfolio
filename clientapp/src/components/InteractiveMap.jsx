@@ -54,6 +54,7 @@ export default function InteractiveMap({
     const map = L.map(el, {
       center: [23.8548, 90.415],
       zoom,
+      zoomControl: true,
       scrollWheelZoom: false,
     });
 
@@ -187,7 +188,11 @@ export default function InteractiveMap({
       if (isMulti) {
         marker.bindTooltip(loc.name, { direction: 'top', offset: [0, -16] });
       }
-      marker.bindPopup(popupHtml);
+      marker.bindPopup(popupHtml, {
+        maxWidth: 225,
+        autoPanPaddingTopLeft: [48, 16],
+        autoPanPaddingBottomRight: [16, 28],
+      });
 
       if (openFirstPopup && idx === 0) {
         setTimeout(() => {
@@ -207,24 +212,26 @@ export default function InteractiveMap({
   }, [locations, zoom, openFirstPopup]);
 
   return (
-    <div className={`map-wrapper-relative ${mapStyle === 'street' ? 'map-street-mode' : ''}`}>
-      <div className="map-layer-toggle" role="group" aria-label="Map layer switcher">
-        <button
-          type="button"
-          className={`btn btn-xs rounded-pill px-3 py-1 fw-semibold ${mapStyle === 'street' ? 'btn-primary' : 'btn-link text-body text-decoration-none'}`}
-          style={{ fontSize: '12px' }}
-          onClick={() => setMapStyle('street')}
-        >
-          <i className="bi bi-map me-1" />Street
-        </button>
-        <button
-          type="button"
-          className={`btn btn-xs rounded-pill px-3 py-1 fw-semibold ${mapStyle === 'satellite' ? 'btn-primary' : 'btn-link text-body text-decoration-none'}`}
-          style={{ fontSize: '12px' }}
-          onClick={() => setMapStyle('satellite')}
-        >
-          <i className="bi bi-globe-asia-australia me-1" />Satellite
-        </button>
+    <div className={mapStyle === 'street' ? 'map-street-mode' : ''}>
+      <div className="d-flex justify-content-end mb-2">
+        <div className="map-layer-toggle-inline" role="group" aria-label="Map layer switcher">
+          <button
+            type="button"
+            className={`btn btn-xs rounded-pill px-3 py-1 fw-semibold ${mapStyle === 'street' ? 'btn-primary' : 'btn-link text-body text-decoration-none'}`}
+            style={{ fontSize: '12px' }}
+            onClick={() => setMapStyle('street')}
+          >
+            <i className="bi bi-map me-1" />Street
+          </button>
+          <button
+            type="button"
+            className={`btn btn-xs rounded-pill px-3 py-1 fw-semibold ${mapStyle === 'satellite' ? 'btn-primary' : 'btn-link text-body text-decoration-none'}`}
+            style={{ fontSize: '12px' }}
+            onClick={() => setMapStyle('satellite')}
+          >
+            <i className="bi bi-globe-asia-australia me-1" />Satellite
+          </button>
+        </div>
       </div>
       <div
         ref={containerRef}

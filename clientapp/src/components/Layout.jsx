@@ -12,11 +12,18 @@ export default function Layout({ children }) {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (window.AOS) {
-      window.AOS.init({ duration: 700, easing: 'ease-out-cubic', once: true, offset: 40 });
-      setTimeout(() => window.AOS.refresh(), 100);
+    // Auto-collapse mobile navbar drawer on any route/search change
+    const navCollapse = document.getElementById('navbarMain');
+    if (navCollapse && navCollapse.classList.contains('show')) {
+      const bsCollapse = window.bootstrap?.Collapse?.getOrCreateInstance(navCollapse, { toggle: false });
+      if (bsCollapse) bsCollapse.hide();
+      else navCollapse.classList.remove('show');
     }
-  }, [location.pathname]);
+    if (window.AOS) {
+      window.AOS.init({ duration: 450, easing: 'ease-out-cubic', once: true, offset: 10 });
+      setTimeout(() => window.AOS.refreshHard?.() || window.AOS.refresh(), 100);
+    }
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -37,6 +44,12 @@ export default function Layout({ children }) {
   const handleNavSearch = (e) => {
     e.preventDefault();
     const q = navSearch.trim();
+    const navCollapse = document.getElementById('navbarMain');
+    if (navCollapse && navCollapse.classList.contains('show')) {
+      const bsCollapse = window.bootstrap?.Collapse?.getOrCreateInstance(navCollapse, { toggle: false });
+      if (bsCollapse) bsCollapse.hide();
+      else navCollapse.classList.remove('show');
+    }
     navigate(q ? `/projects?searchTerm=${encodeURIComponent(q)}` : '/projects');
   };
 
@@ -73,16 +86,14 @@ export default function Layout({ children }) {
             <img
               src="/images/logo.png"
               alt="Recent Living Ltd Logo"
-              style={{ height: '54px', width: 'auto', objectFit: 'contain' }}
-              className="brand-logo-img brand-logo-light"
+              className="brand-logo-img brand-logo-light brand-logo-navbar"
             />
             <img
               src="/images/logo-dark.png"
               alt="Recent Living Ltd Logo"
-              style={{ height: '54px', width: 'auto', objectFit: 'contain' }}
-              className="brand-logo-img brand-logo-dark"
+              className="brand-logo-img brand-logo-dark brand-logo-navbar"
             />
-            <span className="fw-bold tracking-wider fs-5 lh-1">
+            <span className="fw-bold tracking-wider brand-wordmark lh-1">
               <span className="text-primary">RECENT</span> <span className="text-success">LIVING LTD</span>
             </span>
           </Link>
@@ -239,7 +250,7 @@ export default function Layout({ children }) {
               </div>
             </div>
 
-            <div className="col-lg-3 col-6">
+            <div className="col-sm-6 col-lg-3">
               <h6 className="fw-bold text-uppercase small tracking-wider mb-3 font-serif">Quick Links</h6>
               <ul className="list-unstyled small d-flex flex-column gap-2 text-muted mb-0">
                 <li>
@@ -270,7 +281,7 @@ export default function Layout({ children }) {
               </ul>
             </div>
 
-            <div className="col-lg-3 col-6">
+            <div className="col-sm-6 col-lg-3">
               <h6 className="fw-bold text-uppercase small tracking-wider mb-3 font-serif">Connect</h6>
               <p className="text-muted small mb-3">
                 Interested in apartments or transparent Joint Venture landowner partnerships?

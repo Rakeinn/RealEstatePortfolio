@@ -12,6 +12,7 @@ export default function ProjectDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
 
   const [form, setForm] = useState({ clientName: '', emailAddress: '', phoneNumber: '', message: '' });
   const [submitState, setSubmitState] = useState({ loading: false, type: '', text: '' });
@@ -22,6 +23,7 @@ export default function ProjectDetailsPage() {
   useEffect(() => {
     setLoading(true);
     setError('');
+    setActiveSlideIdx(0);
     api
       .getProjectBySlug(slug)
       .then((res) => setData(res))
@@ -48,6 +50,9 @@ export default function ProjectDetailsPage() {
       navigation: hasMultiple ? { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' } : false,
       pagination: hasMultiple ? { el: '.swiper-pagination', clickable: true } : false,
       thumbs: thumbs ? { swiper: thumbs } : undefined,
+      on: {
+        slideChange: (sw) => setActiveSlideIdx(sw.activeIndex || 0),
+      },
     });
 
     return () => {
@@ -193,12 +198,6 @@ export default function ProjectDetailsPage() {
                 {b.images.map((img) => (
                   <div key={img.id} className="swiper-slide position-relative gallery-slide-container">
                     <img src={img.imagePath} alt={img.caption || b.name} className="gallery-slide-img" />
-                    {img.caption && (
-                      <div className="position-absolute bottom-0 start-0 end-0 p-3 bg-dark bg-opacity-75 text-white small backdrop-blur">
-                        <i className="bi bi-camera me-1 text-primary" />
-                        {img.caption}
-                      </div>
-                    )}
                   </div>
                 ))}
               </div>
@@ -210,6 +209,20 @@ export default function ProjectDetailsPage() {
                 </>
               )}
             </div>
+
+            {b.images[activeSlideIdx]?.caption && (
+              <div className="mt-2 px-3 py-2 rounded-3 bg-body border d-flex justify-content-between align-items-center gap-2 small text-muted">
+                <span>
+                  <i className="bi bi-camera me-2 text-primary" />
+                  {b.images[activeSlideIdx].caption}
+                </span>
+                {b.images.length > 1 && (
+                  <span className="badge bg-secondary bg-opacity-10 text-body border flex-shrink-0">
+                    {activeSlideIdx + 1} / {b.images.length}
+                  </span>
+                )}
+              </div>
+            )}
 
             {b.images.length > 1 && (
               <div ref={thumbsSwiperRef} className="swiper swiper-details-thumbs swiper-thumbs-gallery">

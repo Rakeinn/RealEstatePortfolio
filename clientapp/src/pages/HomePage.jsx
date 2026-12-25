@@ -594,13 +594,27 @@ export default function HomePage() {
         >
           <div className="modal-dialog modal-dialog-centered modal-xl" onClick={(e) => e.stopPropagation()}>
             <div className="modal-content bg-dark border-secondary border-opacity-25 rounded-4 overflow-hidden">
-              <div className="modal-header border-0 pb-0 position-absolute top-0 end-0 z-3 p-3">
-                <button type="button" className="btn-close btn-close-white" onClick={() => setLightboxIdx(null)} aria-label="Close" />
+              <div className="modal-header border-bottom border-secondary border-opacity-25 px-3 py-2 d-flex justify-content-between align-items-center bg-black bg-opacity-75">
+                <div className="d-flex align-items-center gap-2 overflow-hidden">
+                  <span className="badge bg-primary rounded-pill px-2 py-1 small flex-shrink-0">
+                    {GALLERY_ITEMS[lightboxIdx].category}
+                  </span>
+                  <h6 className="text-white fw-bold font-serif mb-0 text-truncate">
+                    {GALLERY_ITEMS[lightboxIdx].title}
+                  </h6>
+                </div>
+                <button
+                  type="button"
+                  className="btn-close btn-close-white flex-shrink-0"
+                  onClick={() => setLightboxIdx(null)}
+                  aria-label="Close"
+                />
               </div>
               <div className="modal-body p-0 text-center position-relative" style={{ backgroundColor: '#050811' }}>
                 <button
                   type="button"
-                  className="hero-carousel-nav hero-carousel-prev"
+                  className="lightbox-nav-btn"
+                  style={{ left: '12px' }}
                   onClick={() => setLightboxIdx((lightboxIdx - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length)}
                   aria-label="Previous"
                 >
@@ -610,24 +624,20 @@ export default function HomePage() {
                   src={GALLERY_ITEMS[lightboxIdx].img}
                   alt={GALLERY_ITEMS[lightboxIdx].title}
                   className="img-fluid"
-                  style={{ maxHeight: '78vh', width: '100%', objectFit: 'contain' }}
+                  style={{ maxHeight: '72vh', width: '100%', objectFit: 'contain' }}
                 />
                 <button
                   type="button"
-                  className="hero-carousel-nav hero-carousel-next"
+                  className="lightbox-nav-btn"
+                  style={{ right: '12px' }}
                   onClick={() => setLightboxIdx((lightboxIdx + 1) % GALLERY_ITEMS.length)}
                   aria-label="Next"
                 >
                   <i className="bi bi-chevron-right" />
                 </button>
-                <div className="p-3 text-start bg-black bg-opacity-75 backdrop-blur border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
-                  <div>
-                    <span className="badge bg-primary rounded-pill px-3 py-1 small mb-1">
-                      {GALLERY_ITEMS[lightboxIdx].category}
-                    </span>
-                    <h5 className="text-white fw-bold font-serif mb-0">{GALLERY_ITEMS[lightboxIdx].title}</h5>
-                  </div>
-                  <button type="button" className="btn btn-outline-light btn-sm rounded-pill px-3" onClick={() => setLightboxIdx(null)}>
+                <div className="p-3 text-start bg-black bg-opacity-75 backdrop-blur border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center gap-2">
+                  <small className="text-white text-opacity-75 mb-0">{GALLERY_ITEMS[lightboxIdx].desc}</small>
+                  <button type="button" className="btn btn-outline-light btn-sm rounded-pill px-3 flex-shrink-0" onClick={() => setLightboxIdx(null)}>
                     Close
                   </button>
                 </div>
@@ -640,7 +650,7 @@ export default function HomePage() {
       {/* 5. Joint Venture Section */}
       <section id="joint-venture" className="py-5">
         <div className="container py-lg-4">
-          <div className="glass-card p-4 p-lg-5 shadow-lg" data-aos="zoom-in">
+          <div className="glass-card p-4 p-lg-5 shadow-lg">
             <div className="row g-5 align-items-center">
               <div className="col-lg-5">
                 <span className="badge-editorial d-inline-block mb-3">Joint Venture Opportunity</span>
