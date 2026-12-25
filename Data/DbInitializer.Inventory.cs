@@ -279,6 +279,18 @@ CREATE TABLE IF NOT EXISTS BuildingMaterials (
                 await context.BuildingMaterials.AddRangeAsync(materials);
                 await context.SaveChangesAsync();
             }
+
+            if (buildingsBySlug.TryGetValue("recent-sorkar-tower", out var sorkarId) &&
+                !await context.FlatUnits.AnyAsync(f => f.BuildingId == sorkarId))
+            {
+                var now = DateTime.UtcNow;
+                await context.FlatUnits.AddRangeAsync(
+                    new FlatUnit { BuildingId = sorkarId, UnitNumber = "G-Shop 01", FloorLabel = "Ground Floor", UnitType = "Commercial", AreaSqFt = 1300, Facing = "East & South Facing", AvailabilityStatus = FlatAvailabilityStatuses.Available, Notes = "Road-facing commercial podium unit", UpdatedAt = now },
+                    new FlatUnit { BuildingId = sorkarId, UnitNumber = "A-2", FloorLabel = "2nd Floor", UnitType = "Residential", AreaSqFt = 1400, Bedrooms = 3, Bathrooms = 3, Balconies = 3, Facing = "East & South Facing", AvailabilityStatus = FlatAvailabilityStatuses.Available, Notes = "Corner sunlit apartment", UpdatedAt = now },
+                    new FlatUnit { BuildingId = sorkarId, UnitNumber = "B-2", FloorLabel = "2nd Floor", UnitType = "Residential", AreaSqFt = 1300, Bedrooms = 3, Bathrooms = 3, Balconies = 3, Facing = "East & South Facing", AvailabilityStatus = FlatAvailabilityStatuses.Available, UpdatedAt = now }
+                );
+                await context.SaveChangesAsync();
+            }
         }
     }
 }

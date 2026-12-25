@@ -31,6 +31,7 @@ namespace RealEstatePortfolio.Data
             await EnsureTakowaRecentParkAsync(context);
             await EnsureRecentBurichongParkAsync(context);
             await EnsureRecentJahanaraGardenAsync(context);
+            await EnsureRecentSorkarTowerAsync(context);
             await SeedContactLeadsAsync(context);
             await SeedInventoryAsync(context);
         }

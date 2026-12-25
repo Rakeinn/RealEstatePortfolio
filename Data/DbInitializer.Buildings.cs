@@ -356,5 +356,99 @@ namespace RealEstatePortfolio.Data
 
             await context.SaveChangesAsync();
         }
+
+        private static async Task EnsureRecentSorkarTowerAsync(ApplicationDbContext context)
+        {
+            var sorkar = await context.Buildings
+                .Include(b => b.Images)
+                .FirstOrDefaultAsync(b => b.Slug == "recent-sorkar-tower");
+
+            if (sorkar == null)
+            {
+                sorkar = new Building
+                {
+                    Slug = "recent-sorkar-tower",
+                    CreatedAt = DateTime.UtcNow
+                };
+                context.Buildings.Add(sorkar);
+            }
+
+            sorkar.Name = "Recent Sorkar Tower";
+            sorkar.Address = "Citycomplex Road, Amtola, Askona, Uttara, Dhaka-1230 (Behind SHOPNO, BANK)";
+            sorkar.Latitude = 23.85387;
+            sorkar.Longitude = 90.42015;
+            sorkar.Status = ProjectStatus.Upcoming;
+            sorkar.CompletionYear = null;
+            sorkar.SisterConcern = "Recent Living Ltd";
+            sorkar.PropertyType = "Mix";
+            sorkar.TotalUnits = 18;
+            sorkar.HandoverDate = "Upcoming";
+            sorkar.Facing = "East & South Facing";
+            sorkar.Storied = "B+G+ 08 Floors";
+            sorkar.ApartmentSize = "1400 Sq. Ft. | 1300 Sq. Ft.";
+            sorkar.LandSize = "8 Katha";
+            sorkar.ApartmentContains = "03 Beds, 02 Bath (Attached) & 1 Common, 03 Balconies, Living, Dining, Kitchen";
+            sorkar.StructuralFeatures = "Guard post, Generator Room, Community Space, B+G+ 08 Floors, Plantation, Residential Property, Machine Room at Roof-Top, Generator, Substation";
+            sorkar.LongDescription = "<p><strong>Recent Living Ltd</strong> offers <strong>Recent Sorkar Tower</strong>, an attractive commercial and residential development in Askona (Citycomplex Road, Amtola, Askona, Uttara, Dhaka-1230, Behind SHOPNO, BANK). Built on 8 Katha with East &amp; South Facing B+G+08 Floors, this upcoming development features 1400 Sq. Ft. and 1300 Sq. Ft. 3-bedroom residences with 3 baths (2 attached &amp; 1 common), 3 balconies, living, dining, and kitchen—plus dedicated commercial spaces and complete modern amenities.</p>";
+            sorkar.NeighborhoodSchools = string.Join("\n", new[]
+            {
+                "K C Model School and College, (275, Prembagan, Dakshinkhan, Uttara, Dhaka-1230) ~1.0KM",
+                "Mascot Innovative School And College (141, Ashkona, East Side of Ashkona Community Center, 1 Ashkona College Rd, Dhaka 1230) ~0.5KM",
+                "Northern University Bangladesh, (Ashiyan City Rd, Dhaka 1230) ~1.0KM"
+            });
+            sorkar.NeighborhoodHospitals = string.Join("\n", new[]
+            {
+                "Ar-Raha Hospital & Diagnostics Ltd. (Hajicamp, Ashiyan City Rd, Dhaka 1230) ~1.0 km",
+                "KC Hospital & Diagnostic Center, (KC Plaza, 2620 Shahid Latif Rd, Dhaka 1230) ~1.0 km",
+                "Popular Diagnostic Centre Ltd., (Jashimuddin, Road-07, Sector-04, Dhaka 1230) ~2.0KM",
+                "Holy Lab Diagnostic Complex, (House-03 Shayesta Khan Ave, Dhaka 1230) ~2.0KM"
+            });
+            sorkar.NeighborhoodTransit = string.Join("\n", new[]
+            {
+                "Haji Camp ~0.8 km",
+                "Airport Main Road Bus Stop ~0.8 km",
+                "Kawla Bus Stop ~1.0 km",
+                "BimanBandar Railway Station ~1.0 km",
+                "Hazarat Sahajalal International Airport ~1.0 km"
+            });
+            sorkar.SeoTitle = "Recent Sorkar Tower | Commercial & Residential Askona Dhaka";
+            sorkar.SeoDescription = "Recent Living Ltd presents Recent Sorkar Tower on Citycomplex Road, Amtola, Askona, Uttara, Dhaka-1230 (Up Coming Commercial + Residential).";
+
+            var targetPhotos = new[]
+            {
+                new { Path = "/images/properties/recent-sorkar-tower-1.jpg", IsPrimary = true, Order = 1, Caption = "Recent Sorkar Tower - Corner Architectural Perspective" },
+                new { Path = "/images/properties/recent-sorkar-tower-2.jpg", IsPrimary = false, Order = 2, Caption = "Recent Sorkar Tower - Front Elevation & Commercial Podium" }
+            };
+
+            foreach (var img in sorkar.Images.Where(i => targetPhotos.All(t => t.Path != i.ImagePath)))
+            {
+                img.IsPrimary = false;
+                if (img.DisplayOrder <= 2)
+                    img.DisplayOrder = 3;
+            }
+
+            foreach (var t in targetPhotos)
+            {
+                var existing = sorkar.Images.FirstOrDefault(i => i.ImagePath == t.Path);
+                if (existing == null)
+                {
+                    sorkar.Images.Add(new BuildingImage
+                    {
+                        ImagePath = t.Path,
+                        IsPrimary = t.IsPrimary,
+                        DisplayOrder = t.Order,
+                        Caption = t.Caption
+                    });
+                }
+                else
+                {
+                    existing.IsPrimary = t.IsPrimary;
+                    existing.DisplayOrder = t.Order;
+                    existing.Caption = t.Caption;
+                }
+            }
+
+            await context.SaveChangesAsync();
+        }
     }
 }
