@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { useApp } from '../context/AppContext';
 import ProjectCard from '../components/ProjectCard';
+import InteractiveMap, { getGoogleDirectionsUrl, getGoogleMapsUrl } from '../components/InteractiveMap';
 
 export default function ProjectDetailsPage() {
   const { slug } = useParams();
@@ -407,36 +408,71 @@ export default function ProjectDetailsPage() {
                     </h4>
                     <p className="text-muted small mb-0">{b.address || 'Dhaka, Bangladesh'}</p>
                   </div>
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address || `${b.name} Dhaka Bangladesh`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-outline-primary rounded-pill px-4 py-2 small fw-semibold d-inline-flex align-items-center gap-2"
-                  >
-                    <i className="bi bi-map-fill" />
-                    <span>Open in Google Maps</span>
-                  </a>
+                  <div className="d-flex flex-wrap gap-2">
+                    <a
+                      href={getGoogleMapsUrl(b.latitude, b.longitude, b.address || `${b.name} Dhaka Bangladesh`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-outline-primary rounded-pill px-3 py-2 small fw-semibold d-inline-flex align-items-center gap-2"
+                    >
+                      <i className="bi bi-map-fill" />
+                      <span>Open in Google Maps</span>
+                    </a>
+                    <a
+                      href={getGoogleDirectionsUrl(b.latitude, b.longitude, b.address || `${b.name} Dhaka Bangladesh`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-primary rounded-pill px-3 py-2 small fw-semibold d-inline-flex align-items-center gap-2"
+                    >
+                      <i className="bi bi-sign-turn-right-fill" />
+                      <span>Directions</span>
+                    </a>
+                  </div>
                 </div>
-                <div className="p-4 rounded-3 bg-body border">
+
+                <div className="mb-4">
+                  <InteractiveMap
+                    height="360px"
+                    zoom={16}
+                    openFirstPopup
+                    locations={[
+                      {
+                        name: b.name,
+                        label: b.name,
+                        slug: null,
+                        address: b.address || 'Dhaka, Bangladesh',
+                        lat: b.latitude,
+                        lng: b.longitude,
+                        statusText: b.statusText,
+                        image: b.images?.[0]?.imagePath,
+                      },
+                    ]}
+                  />
+                </div>
+
+                <div className="p-3 rounded-3 bg-body border">
                   <div className="row g-3">
                     <div className="col-md-4">
-                      <small className="text-muted d-block mb-1">Region</small>
-                      <strong className="text-body">
-                        <i className="bi bi-compass me-1 text-primary" />Dhaka Metro
+                      <small className="text-muted d-block mb-1">Coordinates</small>
+                      <strong className="text-body small">
+                        <i className="bi bi-compass me-1 text-primary" />
+                        {Number.isFinite(Number(b.latitude)) && Math.abs(b.latitude) > 0.1
+                          ? `${Number(b.latitude).toFixed(5)}, ${Number(b.longitude).toFixed(5)}`
+                          : 'Dhaka Metro'}
                       </strong>
                     </div>
                     <div className="col-md-4">
                       <small className="text-muted d-block mb-1">Development Wing</small>
-                      <strong className="text-primary">
+                      <strong className="text-primary small">
                         <i className="bi bi-building me-1" />
                         {sisterConcern}
                       </strong>
                     </div>
                     <div className="col-md-4">
                       <small className="text-muted d-block mb-1">Status</small>
-                      <strong className="text-success">
+                      <strong className="text-success small">
                         <i className="bi bi-check2-circle me-1" />
-                        {b.statusText}
+                        {b.handoverDate || b.statusText}
                       </strong>
                     </div>
                   </div>

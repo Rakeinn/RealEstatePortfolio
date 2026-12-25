@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { getGoogleMapsUrl } from './InteractiveMap';
 
 export default function ProjectCard({ project, accent = 'primary', delay = 0 }) {
   const statusClass = (project.statusText || 'Ongoing').toLowerCase();
@@ -65,16 +66,32 @@ export default function ProjectCard({ project, accent = 'primary', delay = 0 }) 
             </div>
           )}
 
-          <div className="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+          <div className="mt-auto pt-3 border-top d-flex justify-content-between align-items-center gap-2">
             <span className={`text-${accent} fw-semibold small d-inline-flex align-items-center gap-1`}>
               View Project Details
             </span>
-            <span
-              className={`btn btn-outline-${accent} btn-sm rounded-circle d-inline-flex align-items-center justify-content-center`}
-              style={{ width: '36px', height: '36px', padding: 0 }}
-            >
-              <i className="bi bi-arrow-right" />
-            </span>
+            <div className="d-flex align-items-center gap-2">
+              {(project.address || (Number.isFinite(Number(project.latitude)) && Math.abs(project.latitude) > 0.1)) && (
+                <a
+                  href={getGoogleMapsUrl(project.latitude, project.longitude, project.address || project.name)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="btn btn-outline-secondary btn-sm rounded-pill px-2 py-1 d-inline-flex align-items-center gap-1"
+                  style={{ position: 'relative', zIndex: 2, fontSize: '11px' }}
+                  title="Open exact location on Google Maps"
+                >
+                  <i className="bi bi-geo-alt-fill text-danger" />
+                  <span>Map</span>
+                </a>
+              )}
+              <span
+                className={`btn btn-outline-${accent} btn-sm rounded-circle d-inline-flex align-items-center justify-content-center`}
+                style={{ width: '36px', height: '36px', padding: 0 }}
+              >
+                <i className="bi bi-arrow-right" />
+              </span>
+            </div>
           </div>
         </div>
       </div>

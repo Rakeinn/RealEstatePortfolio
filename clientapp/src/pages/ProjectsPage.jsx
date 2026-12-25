@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import ProjectCard from '../components/ProjectCard';
+import InteractiveMap from '../components/InteractiveMap';
 
 export default function ProjectsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -69,15 +70,39 @@ export default function ProjectsPage() {
 
   const hasActiveFilter = Boolean(searchTerm || propertyType || sisterConcern || status || sortBy !== 'newest');
 
+  const mapLocations = useMemo(
+    () =>
+      projects
+        .filter((p) => Number.isFinite(Number(p.latitude)) && Number.isFinite(Number(p.longitude)) && (Math.abs(p.latitude) > 0.1 || Math.abs(p.longitude) > 0.1))
+        .map((p) => ({
+          name: p.name,
+          label: p.name,
+          slug: p.slug,
+          address: p.address,
+          lat: p.latitude,
+          lng: p.longitude,
+          statusText: p.statusText,
+          image: p.primaryImage,
+        })),
+    [projects]
+  );
+
   return (
     <>
       <section className="py-5 border-bottom">
-        <div className="container py-lg-3">
-          <span className="badge-editorial d-inline-block mb-2">Recent Group Portfolio</span>
-          <h1 className="display-5 fw-bold mb-1 font-serif">Developments &amp; Architectural Works</h1>
-          <p className="text-muted mb-0">
-            Explore master projects by Recent Properties Ltd, Recent Living Ltd, and Recent Living Interior.
-          </p>
+        <div className="container py-lg-3 d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+          <div>
+            <span className="badge-editorial d-inline-block mb-2">Recent Group Portfolio</span>
+            <h1 className="display-5 fw-bold mb-1 font-serif">Developments &amp; Architectural Works</h1>
+            <p className="text-muted mb-0">
+              Explore master projects by Recent Properties Ltd, Recent Living Ltd, and Recent Living Interior.
+            </p>
+          </div>
+          {mapLocations.length > 0 && (
+            <a href="#projectsLocationMap" className="btn btn-outline-primary rounded-pill px-4 py-2 small fw-semibold flex-shrink-0">
+              <i className="bi bi-geo-alt-fill me-2" />View Locations Map ({mapLocations.length})
+            </a>
+          )}
         </div>
       </section>
 
@@ -220,11 +245,31 @@ export default function ProjectsPage() {
               </div>
             </div>
           ) : (
-            <div className={`row g-4 transition-opacity ${loading ? 'opacity-75' : ''}`} id="projectsGrid">
-              {projects.map((p, idx) => (
-                <ProjectCard key={p.id} project={p} delay={idx * 40} />
-              ))}
-            </div>
+            <>
+              <div className={`row g-4 transition-opacity ${loading ? 'opacity-75' : ''}`} id="projectsGrid">
+                {projects.map((p, idx) => (
+                  <ProjectCard key={p.id} project={p} delay={idx * 40} />
+                ))}
+              </div>
+
+              {mapLocations.length > 0 && (
+                <div id="projectsLocationMap" className="glass-card p-3 p-md-4 mt-5 shadow-sm">
+                  <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                    <div>
+                      <span className="badge-editorial d-inline-block mb-1">Interactive Site Map</span>
+                      <h4 className="fw-bold font-serif mb-0">Project Locations Across Dhaka</h4>
+                      <small className="text-muted">Click any project marker to preview the building or open exact Google Maps coordinates.</small>
+                    </div>
+                    <div className="d-flex flex-wrap gap-2 small">
+                      <span className="badge badge-status-completed">Completed</span>
+                      <span className="badge badge-status-ongoing">Ongoing</span>
+                      <span className="badge badge-status-upcoming">Upcoming</span>
+                    </div>
+                  </div>
+                  <InteractiveMap locations={mapLocations} height="450px" zoom={15} />
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>

@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { api } from '../api/client';
+import InteractiveMap, { getGoogleMapsUrl } from '../components/InteractiveMap';
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -11,19 +12,6 @@ export default function ContactPage() {
     message: '',
   });
   const [status, setStatus] = useState({ loading: false, type: '', text: '' });
-  const mapRef = useRef(null);
-
-  useEffect(() => {
-    if (!mapRef.current || !window.L) return;
-    const map = window.L.map(mapRef.current).setView([23.7937, 90.4066], 15);
-    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-    }).addTo(map);
-    const marker = window.L.marker([23.7937, 90.4066]).addTo(map);
-    marker.bindPopup('<b>Recent Group Corporate Tower</b><br>Road 11, Banani / Gulshan, Dhaka 1213, Bangladesh').openPopup();
-
-    return () => map.remove();
-  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -201,8 +189,38 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="mt-5 glass-card p-2" data-aos="zoom-in">
-            <div ref={mapRef} className="map-container rounded-4" />
+          <div className="mt-5 glass-card p-3 p-md-4">
+            <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+              <div>
+                <h5 className="fw-bold font-serif mb-0">
+                  <i className="bi bi-geo-alt-fill text-primary me-2" />Corporate Office Location Map
+                </h5>
+                <small className="text-muted">Road 11, Banani / Gulshan, Dhaka 1213, Bangladesh</small>
+              </div>
+              <a
+                href={getGoogleMapsUrl(23.7937, 90.4066, 'Road 11 Banani Dhaka 1213 Bangladesh')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold"
+              >
+                <i className="bi bi-map-fill me-1" />Open in Google Maps
+              </a>
+            </div>
+            <InteractiveMap
+              height="400px"
+              zoom={15}
+              openFirstPopup
+              locations={[
+                {
+                  name: 'Recent Group Corporate Tower',
+                  label: 'Recent Living Ltd',
+                  address: 'Road 11, Banani / Gulshan, Dhaka 1213, Bangladesh',
+                  lat: 23.7937,
+                  lng: 90.4066,
+                  statusText: 'Ongoing',
+                },
+              ]}
+            />
           </div>
         </div>
       </section>
