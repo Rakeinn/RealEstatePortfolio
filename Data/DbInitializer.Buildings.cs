@@ -450,5 +450,91 @@ namespace RealEstatePortfolio.Data
 
             await context.SaveChangesAsync();
         }
+
+        private static async Task EnsureRecentNoorMansionAsync(ApplicationDbContext context)
+        {
+            var noor = await context.Buildings
+                .Include(b => b.Images)
+                .FirstOrDefaultAsync(b => b.Slug == "recent-noor-mansion");
+
+            if (noor == null)
+            {
+                noor = new Building
+                {
+                    Slug = "recent-noor-mansion",
+                    CreatedAt = DateTime.UtcNow
+                };
+                context.Buildings.Add(noor);
+            }
+
+            noor.Name = "Recent Noor Mansion";
+            noor.Address = "House-254, Road-01, Dakshingawair, Dakshinkhan, Uttara, Dhaka-1230 (VC47+64J, Dhaka 1230)";
+            noor.Latitude = 23.8555;
+            noor.Longitude = 90.4130;
+            noor.Status = ProjectStatus.Ongoing;
+            noor.CompletionYear = null;
+            noor.SisterConcern = "Recent Living Ltd";
+            noor.PropertyType = "Residential";
+            noor.TotalUnits = 18;
+            noor.HandoverDate = "On Going";
+            noor.Facing = "West Facing";
+            noor.Storied = "G+ 09 Floors";
+            noor.ApartmentSize = "1438 Sq. Ft. | 1372 Sq. Ft. | 1348 Sq. Ft. | 1265 Sq. Ft. | 1235 Sq. Ft.";
+            noor.LandSize = "11 Katha";
+            noor.ApartmentContains = "03 Beds, 02 Bath (Attached) & 1 Common, 03 Balconies, Living, Dining, Kitchen";
+            noor.StructuralFeatures = "Guard post, Generator Room, Community Space, G+ 09 Floors, Plantation, Residential Property, Machine Room at Roof-Top, Substation";
+            noor.LongDescription = "<p><strong>Recent Living Ltd</strong> offers <strong>Recent Noor Mansion</strong>, an attractive residential property for sale in the Hazi Camp Area (House-254, Road-01, Dakshingawair, Dakshinkhan, Uttara, Dhaka-1230; VC47+64J, Dhaka 1230). Built on 11 Katha with West Facing G+09 Floors, this ongoing development offers spacious 1438 Sq. Ft., 1372 Sq. Ft., 1348 Sq. Ft., 1265 Sq. Ft., and 1235 Sq. Ft. 3-bedroom residences with 3 baths (2 attached &amp; 1 common), 3 balconies, living, dining, and kitchen—a very suitable dream home for you.</p>";
+            noor.NeighborhoodSchools = string.Join("\n", new[]
+            {
+                "K C Model School and College, (275, Prembagan, Dakshinkhan, Uttara, Dhaka-1230) ~0.5KM",
+                "Armed Police Battalion School & College, (Shayesta Khan Ave, Sector -02, Dhaka 1230) ~1.0KM",
+                "Northern University Bangladesh, (Ashiyan City Rd, Dhaka 1230) ~1.0KM"
+            });
+            noor.NeighborhoodHospitals = string.Join("\n", new[]
+            {
+                "Ar-Raha Hospital & Diagnostics Ltd. (Hajicamp, Ashiyan City Rd, Dhaka 1230) ~0.5 km",
+                "KC Hospital & Diagnostic Center, (KC Plaza, 2620 Shahid Latif Rd, Dhaka 1230) ~1.0 km",
+                "Popular Diagnostic Centre Ltd., (Jashimuddin, Road-07, Sector-04, Dhaka 1230) ~1.2KM",
+                "Holy Lab Diagnostic Complex, (House-03 Shayesta Khan Ave, Dhaka 1230) ~1.1KM"
+            });
+            noor.NeighborhoodTransit = string.Join("\n", new[]
+            {
+                "Haji Camp ~0.2 km",
+                "Airport Main Road Bus Stop ~0.5 km",
+                "Jashimuddin Bus Stop ~1.1 km",
+                "BimanBandar Railway Station ~0.5 km",
+                "Hazarat Sahajalal International Airport ~0.8 km"
+            });
+            noor.SeoTitle = "Recent Noor Mansion | Residential Apartments Dakshinkhan";
+            noor.SeoDescription = "Recent Living Ltd presents Recent Noor Mansion at House-254, Road-01, Dakshingawair, Dakshinkhan, Uttara, Dhaka-1230 (On Going).";
+
+            const string targetImagePath = "/images/properties/recent-noor-mansion.jpg";
+            foreach (var img in noor.Images.Where(i => i.ImagePath != targetImagePath))
+            {
+                img.IsPrimary = false;
+                if (img.DisplayOrder <= 1)
+                    img.DisplayOrder = 2;
+            }
+
+            var primaryImg = noor.Images.FirstOrDefault(i => i.ImagePath == targetImagePath);
+            if (primaryImg == null)
+            {
+                noor.Images.Add(new BuildingImage
+                {
+                    ImagePath = targetImagePath,
+                    IsPrimary = true,
+                    DisplayOrder = 1,
+                    Caption = "Recent Noor Mansion - Exterior Architectural Elevation"
+                });
+            }
+            else
+            {
+                primaryImg.IsPrimary = true;
+                primaryImg.DisplayOrder = 1;
+                primaryImg.Caption = "Recent Noor Mansion - Exterior Architectural Elevation";
+            }
+
+            await context.SaveChangesAsync();
+        }
     }
 }

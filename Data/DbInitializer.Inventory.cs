@@ -291,6 +291,18 @@ CREATE TABLE IF NOT EXISTS BuildingMaterials (
                 );
                 await context.SaveChangesAsync();
             }
+
+            if (buildingsBySlug.TryGetValue("recent-noor-mansion", out var noorId) &&
+                !await context.FlatUnits.AnyAsync(f => f.BuildingId == noorId))
+            {
+                var now = DateTime.UtcNow;
+                await context.FlatUnits.AddRangeAsync(
+                    new FlatUnit { BuildingId = noorId, UnitNumber = "A-3", FloorLabel = "3rd Floor", UnitType = "Residential", AreaSqFt = 1438, Bedrooms = 3, Bathrooms = 3, Balconies = 3, Facing = "West Facing", AvailabilityStatus = FlatAvailabilityStatuses.Available, UpdatedAt = now },
+                    new FlatUnit { BuildingId = noorId, UnitNumber = "B-3", FloorLabel = "3rd Floor", UnitType = "Residential", AreaSqFt = 1372, Bedrooms = 3, Bathrooms = 3, Balconies = 3, Facing = "West Facing", AvailabilityStatus = FlatAvailabilityStatuses.Reserved, AllotteeName = "Md. Ashraf Ali", UpdatedAt = now },
+                    new FlatUnit { BuildingId = noorId, UnitNumber = "A-6", FloorLabel = "6th Floor", UnitType = "Residential", AreaSqFt = 1348, Bedrooms = 3, Bathrooms = 3, Balconies = 3, Facing = "West Facing", AvailabilityStatus = FlatAvailabilityStatuses.Available, UpdatedAt = now }
+                );
+                await context.SaveChangesAsync();
+            }
         }
     }
 }
