@@ -76,6 +76,13 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contentValue }),
     }),
+  upsertContent: (payload) =>
+    request('/api/admin/content', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  deleteContent: (id) => request(`/api/admin/content/${id}`, { method: 'DELETE' }),
 
   // Inventory Management (Buildings, Flats, Materials)
   getInventorySummary: () => request('/api/admin/inventory/summary'),
@@ -189,4 +196,25 @@ export const api = {
       body: JSON.stringify(payload),
     }),
   deleteFinanceTransaction: (id) => request(`/api/admin/finance/transactions/${id}`, { method: 'DELETE' }),
+
+  getFinanceReportPdfUrl: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.period) qs.set('period', params.period);
+    if (params.year) qs.set('year', params.year);
+    if (params.month) qs.set('month', params.month);
+    if (params.company) qs.set('company', params.company);
+    if (params.category) qs.set('category', params.category);
+    if (params.buildingId) qs.set('buildingId', params.buildingId);
+    const q = qs.toString();
+    return `/api/admin/finance/report/pdf${q ? `?${q}` : ''}`;
+  },
+  getInventoryReportPdfUrl: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.period) qs.set('period', params.period);
+    if (params.year) qs.set('year', params.year);
+    if (params.month) qs.set('month', params.month);
+    if (params.buildingId) qs.set('buildingId', params.buildingId);
+    const q = qs.toString();
+    return `/api/admin/inventory/report/pdf${q ? `?${q}` : ''}`;
+  },
 };

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RealEstatePortfolio.Data;
 using RealEstatePortfolio.Models.Entities;
+using RealEstatePortfolio.Services;
 using System.ComponentModel.DataAnnotations;
 
 namespace RealEstatePortfolio.Controllers.Api
@@ -13,10 +14,12 @@ namespace RealEstatePortfolio.Controllers.Api
     public class InventoryApiController : ControllerBase
     {
         private readonly ApplicationDbContext _db;
+        private readonly IPdfReportService _pdfReportService;
 
-        public InventoryApiController(ApplicationDbContext db)
+        public InventoryApiController(ApplicationDbContext db, IPdfReportService? pdfReportService = null)
         {
             _db = db;
+            _pdfReportService = pdfReportService ?? new PdfReportService();
         }
 
         [HttpGet("summary")]
@@ -415,6 +418,126 @@ namespace RealEstatePortfolio.Controllers.Api
             _db.BuildingMaterials.Remove(material);
             await _db.SaveChangesAsync();
             return Ok(new { success = true });
+        }
+
+        [HttpGet("report/pdf")]
+        public async Task<IActionResult> DownloadPdfReport(
+            [FromQuery] string period = "all",
+            [FromQuery] int? year = null,
+            [FromQuery] int? month = null,
+            [FromQuery] int? buildingId = null)
+        {
+            var normalizedPeriod = (period ?? "all").Trim().ToLowerInvariant();
+            var targetYear = year ?? DateTime.UtcNow.Year;
+            var targetMonth = Math.Clamp(month ?? DateTime.UtcNow.Month, 1, 12);
+
+            DateTime? rangeStart = null;
+            DateTime? rangeEnd = null;
+            string periodLabel = "All Time (Complete Inventory Snapshot)";
+
+            if (normalizedPeriod == "monthly")
+            {
+                rangeStart = new DateTime(targetYear, targetMonth, 1, 0, 0, 0, DateTimeKind.Utc);
+                rangeEnd = rangeStart.Value.AddMonths(1);
+                periodLabel = $"Monthly Inventory Report — {rangeStart.Value:MMMM yyyy}";
+            }
+            else if (normalizedPeriod == "yearly")
+            {
+                rangeStart = new DateTime(targetYear, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                rangeEnd = rangeStart.Value.AddYears(1);
+                periodLabel = $"Annual Inventory Report — Year {targetYear}";
+            }
+
+            var buildingsQuery = _db.Buildings.AsNoTracking().AsQueryable();
+            if (buildingId.HasValue)
+            {
+                buildingsQuery = buildingsQuery.Where(b => b.Id == buildingId.Value);
+            }
+
+            var buildings = await buildingsQuery
+                .OrderByDescending(b => b.CreatedAt)
+                .Select(b => new InventoryReportBuildingRow(
+                    b.Name,
+                    b.SisterConcern ?? "Recent Living Ltd",
+                    b.PropertyType ?? "Residential",
+                    b.Status.ToString(),
+                    b.Flats.Count,
+                    b.Flats.Count(f => f.AvailabilityStatus == FlatAvailabilityStatuses.Available),
+                    b.Flats.Count(f => f.AvailabilityStatus == FlatAvailabilityStatuses.Sold),
+                    b.Materials.Count,
+                    b.Materials.Count(m => m.QuantityInStock <= m.ReorderLevel)))
+                .ToListAsync();
+
+            var flatsQuery = _db.FlatUnits.AsNoTracking().Include(f => f.Building).AsQueryable();
+            var matsQuery = _db.BuildingMaterials.AsNoTracking().Include(m => m.Building).AsQueryable();
+
+            if (buildingId.HasValue)
+            {
+                flatsQuery = flatsQuery.Where(f => f.BuildingId == buildingId.Value);
+                matsQuery = matsQuery.Where(m => m.BuildingId == buildingId.Value);
+            }
+
+            if (rangeStart.HasValue && rangeEnd.HasValue)
+            {
+                flatsQuery = flatsQuery.Where(f => f.UpdatedAt >= rangeStart.Value && f.UpdatedAt < rangeEnd.Value);
+                matsQuery = matsQuery.Where(m => m.LastUpdatedAt >= rangeStart.Value && m.LastUpdatedAt < rangeEnd.Value);
+            }
+
+            var flatRows = await flatsQuery
+                .OrderBy(f => f.Building != null ? f.Building.Name : "")
+                .ThenBy(f => f.UnitNumber)
+                .Select(f => new InventoryReportFlatRow(
+                    f.Building != null ? f.Building.Name : "-",
+                    f.UnitNumber,
+                    f.FloorLabel,
+                    f.UnitType,
+                    f.AreaSqFt,
+                    f.AvailabilityStatus,
+                    string.IsNullOrWhiteSpace(f.AllotteeName)
+                        ? "-"
+                        : string.IsNullOrWhiteSpace(f.AllotteePhone) ? f.AllotteeName : $"{f.AllotteeName} ({f.AllotteePhone})",
+                    f.UpdatedAt))
+                .ToListAsync();
+
+            var matRows = await matsQuery
+                .OrderBy(m => m.QuantityInStock <= m.ReorderLevel ? 0 : 1)
+                .ThenBy(m => m.MaterialName)
+                .Select(m => new InventoryReportMaterialRow(
+                    m.MaterialName,
+                    m.Category,
+                    m.Building != null ? m.Building.Name : "Central Warehouse",
+                    m.QuantityInStock,
+                    m.ReorderLevel,
+                    m.Unit,
+                    m.QuantityInStock <= m.ReorderLevel,
+                    m.LastUpdatedAt))
+                .ToListAsync();
+
+            var filterLabel = buildingId.HasValue
+                ? (buildings.FirstOrDefault()?.Name ?? $"Site #{buildingId}")
+                : "All Buildings & Central Warehouse";
+
+            var pdfBytes = _pdfReportService.BuildInventoryReport(new InventoryReportPdfModel
+            {
+                PeriodLabel = periodLabel,
+                FilterSummary = filterLabel,
+                TotalBuildings = buildings.Count,
+                AvailableFlats = flatRows.Count(f => f.AvailabilityStatus == FlatAvailabilityStatuses.Available),
+                SoldFlats = flatRows.Count(f => f.AvailabilityStatus == FlatAvailabilityStatuses.Sold),
+                TotalFlatSqFt = flatRows.Sum(f => f.AreaSqFt ?? 0),
+                LowStockCount = matRows.Count(m => m.IsLowStock),
+                Buildings = buildings,
+                Flats = flatRows,
+                Materials = matRows
+            });
+
+            var fileSlug = normalizedPeriod switch
+            {
+                "monthly" => $"inventory-monthly-{targetYear}-{targetMonth:D2}",
+                "yearly" => $"inventory-yearly-{targetYear}",
+                _ => "inventory-complete-report"
+            };
+            return File(pdfBytes, "application/pdf", $"{fileSlug}.pdf");
         }
 
         private static string NormalizeFlatStatus(string? raw)

@@ -52,7 +52,7 @@ const GALLERY_ITEMS = [
 ];
 
 export default function HomePage() {
-  const { notify } = useApp();
+  const { notify, siteContent } = useApp();
   const [homeData, setHomeData] = useState({
     recentProjects: [],
     totalProjectsCount: 0,
@@ -192,11 +192,23 @@ export default function HomePage() {
     }
   };
 
+  const cms = siteContent?.home && Object.keys(siteContent.home).length > 0 ? siteContent.home : homeData.content || {};
   const heroTitle =
-    homeData.content?.Hero_Title || 'Thoughtfully Designed Homes & Iconic Spaces in Bangladesh';
+    cms.Hero_Title || 'Thoughtfully Designed Homes & Iconic Spaces in Bangladesh';
   const heroSubtitle =
-    homeData.content?.Hero_Subtitle ||
+    cms.Hero_Subtitle ||
     'Recent Group unites Recent Properties Ltd, Recent Living Ltd, and Recent Living Interior to create trusted residential apartments, commercial projects, and transparent joint ventures across Bangladesh.';
+  const heroCtaPrimary = cms.Hero_CTA_Text || 'Our Projects';
+  const heroCtaSecondary = cms.Hero_Secondary_CTA || 'Contact Us';
+  const recentEyebrow = cms.RecentProjects_Eyebrow || 'Portfolio Showcase';
+  const recentTitle = cms.RecentProjects_Title || 'Recent Projects';
+  const recentSubtitle = cms.RecentProjects_Subtitle || 'Explore our latest residential, commercial, and mix developments across Bangladesh.';
+  const galleryEyebrow = cms.Gallery_Eyebrow || 'Visual Showcase';
+  const galleryTitle = cms.Gallery_Title || 'Living Spaces & Architecture';
+  const gallerySubtitle = cms.Gallery_Subtitle || 'Experience the quality, contemporary aesthetics, and serene environments crafted across our developments in Bangladesh.';
+  const jvBadge = cms.JV_Badge || 'Joint Venture Opportunity';
+  const jvTitle = cms.JV_Title || 'Landowner Partnerships';
+  const jvDescription = cms.JV_Description || 'At Recent Living Ltd., we bring together landowners, investors, professionals, architects, and engineers to transform prime plots into successful real estate landmarks.';
 
   const filteredProjects = homeData.recentProjects.filter(
     (p) => catFilter === 'all' || (p.propertyType || 'Residential').toLowerCase() === catFilter.toLowerCase()
@@ -284,7 +296,7 @@ export default function HomePage() {
                   to="/projects"
                   className="btn btn-primary btn-lg btn-glow-pulse rounded-pill px-4 py-3 shadow-lg d-inline-flex align-items-center gap-2 fw-semibold"
                 >
-                  <span>Our Projects</span>
+                  <span>{heroCtaPrimary}</span>
                   <i className="bi bi-arrow-right" />
                 </Link>
                 <Link
@@ -292,7 +304,7 @@ export default function HomePage() {
                   className="btn btn-outline-light btn-lg rounded-pill px-4 py-3 backdrop-blur shadow-sm d-inline-flex align-items-center gap-2 fw-semibold"
                 >
                   <i className="bi bi-envelope-fill" />
-                  <span>Contact Us</span>
+                  <span>{heroCtaSecondary}</span>
                 </Link>
               </div>
             </div>
@@ -392,10 +404,10 @@ export default function HomePage() {
         <div className="container py-lg-4">
           <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4" data-aos="fade-up">
             <div>
-              <span className="badge-editorial d-inline-block mb-2">Portfolio Showcase</span>
-              <h2 className="display-5 fw-bold mb-2 font-serif">Recent Projects</h2>
+              <span className="badge-editorial d-inline-block mb-2">{recentEyebrow}</span>
+              <h2 className="display-5 fw-bold mb-2 font-serif">{recentTitle}</h2>
               <p className="text-muted mb-0">
-                Explore our latest residential, commercial, and mix developments across Bangladesh.
+                {recentSubtitle}
               </p>
             </div>
             <div className="mt-3 mt-md-0">
@@ -492,10 +504,10 @@ export default function HomePage() {
         <div className="container py-lg-4">
           <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5" data-aos="fade-up">
             <div>
-              <span className="badge-editorial d-inline-block mb-2">Visual Showcase</span>
-              <h2 className="display-5 fw-bold font-serif mb-2">Living Spaces &amp; Architecture</h2>
+              <span className="badge-editorial d-inline-block mb-2">{galleryEyebrow}</span>
+              <h2 className="display-5 fw-bold font-serif mb-2">{galleryTitle}</h2>
               <p className="text-muted mb-0">
-                Experience the quality, contemporary aesthetics, and serene environments crafted across our developments in Bangladesh.
+                {gallerySubtitle}
               </p>
             </div>
             <div className="mt-3 mt-md-0">
@@ -653,10 +665,10 @@ export default function HomePage() {
           <div className="glass-card p-4 p-lg-5 shadow-lg">
             <div className="row g-5 align-items-center">
               <div className="col-lg-5">
-                <span className="badge-editorial d-inline-block mb-3">Joint Venture Opportunity</span>
-                <h2 className="display-6 fw-bold mb-3 font-serif">Landowner Partnerships</h2>
+                <span className="badge-editorial d-inline-block mb-3">{jvBadge}</span>
+                <h2 className="display-6 fw-bold mb-3 font-serif">{jvTitle}</h2>
                 <p className="text-muted mb-4 lh-lg">
-                  At <strong>Recent Living Ltd.</strong>, we bring together landowners, investors, professionals, architects, and engineers to transform prime plots into successful real estate landmarks.
+                  {jvDescription}
                 </p>
                 <div className="d-flex flex-column gap-3 text-muted small">
                   <div className="d-flex align-items-center gap-3">

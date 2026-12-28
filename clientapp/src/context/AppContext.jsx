@@ -7,6 +7,13 @@ export function AppProvider({ children }) {
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
   const [user, setUser] = useState({ isAuthenticated: false, loading: true });
   const [toasts, setToasts] = useState([]);
+  const [siteContent, setSiteContent] = useState({
+    home: {},
+    about: {},
+    contact: {},
+    living: {},
+    footer: {},
+  });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-bs-theme', theme);
@@ -32,9 +39,25 @@ export function AppProvider({ children }) {
     }
   }, []);
 
+  const refreshSiteContent = useCallback(async () => {
+    try {
+      const res = await api.getHome();
+      setSiteContent({
+        home: res.content || {},
+        about: res.aboutContent || {},
+        contact: res.contactContent || {},
+        living: res.livingContent || {},
+        footer: res.footerContent || {},
+      });
+    } catch {
+      // Keep fallback defaults if offline
+    }
+  }, []);
+
   useEffect(() => {
     refreshAuth();
-  }, [refreshAuth]);
+    refreshSiteContent();
+  }, [refreshAuth, refreshSiteContent]);
 
   const logout = async () => {
     try {
@@ -56,6 +79,8 @@ export function AppProvider({ children }) {
         logout,
         toasts,
         notify,
+        siteContent,
+        refreshSiteContent,
       }}
     >
       {children}

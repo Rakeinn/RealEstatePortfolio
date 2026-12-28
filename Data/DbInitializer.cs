@@ -38,6 +38,7 @@ namespace RealEstatePortfolio.Data
             await SeedContactLeadsAsync(context);
             await SeedInventoryAsync(context);
             await SeedFinanceAsync(context);
+            await EnsureFullSiteContentAsync(context);
         }
 
         private static async Task MigrateFromLocalSqliteToNeonAsync(ApplicationDbContext neonContext, string contentRootPath)

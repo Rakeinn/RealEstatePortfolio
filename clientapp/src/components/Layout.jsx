@@ -3,7 +3,8 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 
 export default function Layout({ children }) {
-  const { theme, toggleTheme, user, logout, toasts } = useApp();
+  const { theme, toggleTheme, user, logout, toasts, siteContent } = useApp();
+  const footerCms = siteContent?.footer || {};
   const [scrolled, setScrolled] = useState(false);
   const [showBackTop, setShowBackTop] = useState(false);
   const [navSearch, setNavSearch] = useState('');
@@ -182,7 +183,22 @@ export default function Layout({ children }) {
                   <ul className="dropdown-menu dropdown-menu-end glass-card p-2 shadow-lg">
                     <li>
                       <Link className="dropdown-item rounded-2 py-2" to="/admin">
-                        <i className="bi bi-speedometer2 me-2" />Dashboard &amp; CRUD
+                        <i className="bi bi-speedometer2 me-2" />Admin Overview
+                      </Link>
+                    </li>
+                    <li>
+                      <Link className="dropdown-item rounded-2 py-2" to="/admin/inventory">
+                        <i className="bi bi-boxes me-2" />Inventory System
+                      </Link>
+                    </li>
+                    <li>
+                      <Link className="dropdown-item rounded-2 py-2" to="/admin/finance">
+                        <i className="bi bi-cash-coin me-2" />Finance &amp; Accounting
+                      </Link>
+                    </li>
+                    <li>
+                      <Link className="dropdown-item rounded-2 py-2" to="/admin/content">
+                        <i className="bi bi-file-earmark-richtext me-2" />Edit Website (CMS)
                       </Link>
                     </li>
                     <li>
@@ -233,7 +249,8 @@ export default function Layout({ children }) {
                 />
                 <div>
                   <span className="fw-bold fs-5 tracking-wider lh-1 d-block">
-                    <span className="text-primary">RECENT</span> <span className="text-success">LIVING LTD</span>
+                    <span className="text-primary">{footerCms.Brand_Primary || 'RECENT'}</span>{' '}
+                    <span className="text-success">{footerCms.Brand_Secondary || 'LIVING LTD'}</span>
                   </span>
                   <small className="text-muted" style={{ fontSize: '11px' }}>
                     Recent Living Ltd. &bull; <em>Better Lifestyle…</em>
@@ -241,11 +258,11 @@ export default function Layout({ children }) {
                 </div>
               </Link>
               <p className="text-muted small pe-lg-4 lh-lg mb-3">
-                Creating thoughtfully designed homes and commercial spaces across Bangladesh that enrich people&apos;s lives and contribute to better communities through quality, trust, and lasting value.
+                {footerCms.Footer_Summary || "Creating thoughtfully designed homes and commercial spaces across Bangladesh that enrich people's lives and contribute to better communities through quality, trust, and lasting value."}
               </p>
               <div className="d-flex flex-wrap gap-2">
                 <span className="badge bg-body border text-muted py-2 px-3 small">
-                  <i className="bi bi-geo-alt-fill text-danger me-1" />Dhaka, Bangladesh
+                  <i className="bi bi-geo-alt-fill text-danger me-1" />{footerCms.Footer_Address || 'Dhaka, Bangladesh'}
                 </span>
               </div>
             </div>
@@ -298,7 +315,7 @@ export default function Layout({ children }) {
 
           <div className="d-flex flex-column flex-sm-row justify-content-between align-items-center border-top pt-4 mt-5 text-muted small">
             <p className="mb-0">
-              &copy; {new Date().getFullYear()} Recent Living Ltd. (Tagline: <em>Better Lifestyle…</em>). All Rights Reserved.
+              {footerCms.Footer_Copyright || `© ${new Date().getFullYear()} Recent Living Ltd. (Better Lifestyle…). All Rights Reserved.`}
             </p>
             <div className="mt-2 mt-sm-0 d-flex align-items-center gap-3">
               <span className="text-muted small">Dhaka, Bangladesh</span>

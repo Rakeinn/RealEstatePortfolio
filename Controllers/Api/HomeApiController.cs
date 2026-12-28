@@ -74,6 +74,8 @@ namespace RealEstatePortfolio.Controllers.Api
             var homeContent = await _contentService.GetPageContentsAsync("Home");
             var aboutContent = await _contentService.GetPageContentsAsync("About");
             var contactContent = await _contentService.GetPageContentsAsync("Contact");
+            var livingContent = await _contentService.GetPageContentsAsync("Living");
+            var footerContent = await _contentService.GetPageContentsAsync("Footer");
 
             return Ok(new
             {
@@ -84,7 +86,9 @@ namespace RealEstatePortfolio.Controllers.Api
                 upcomingProjectsCount = upcomingCount,
                 content = homeContent,
                 aboutContent,
-                contactContent
+                contactContent,
+                livingContent,
+                footerContent
             });
         }
 

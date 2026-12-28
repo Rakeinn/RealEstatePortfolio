@@ -1,9 +1,12 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using QuestPDF.Infrastructure;
 using RealEstatePortfolio.Data;
 using RealEstatePortfolio.Models.Entities;
 using RealEstatePortfolio.Services;
+
+QuestPDF.Settings.License = LicenseType.Community;
 
 static void LoadEnvFile(string path)
 {
@@ -159,6 +162,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IEmailNotificationService, EmailNotificationService>();
 builder.Services.AddScoped<IContentService, ContentService>();
 builder.Services.AddScoped<IFileService, FileService>();
+builder.Services.AddScoped<IPdfReportService, PdfReportService>();
 
 var app = builder.Build();
 

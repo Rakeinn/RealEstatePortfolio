@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
+import PdfExportBar from './PdfExportBar';
 
 const CATEGORY_META = {
   Payable: { label: 'Contractors & Payables', short: 'Payable', creditLabel: 'Billed (Cr)', debitLabel: 'Paid (Dr)', badge: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' },
@@ -369,6 +370,22 @@ export default function FinancePanel({ buildings = [], showToast }) {
           </button>
         </div>
       </div>
+
+      {/* Finance PDF Export Toolbar (Monthly / Yearly / All Together) */}
+      <PdfExportBar
+        label="Finance & Accounting PDF"
+        notify={showToast}
+        buildUrl={({ period, year, month }) =>
+          api.getFinanceReportPdfUrl({
+            period,
+            year,
+            month,
+            company: filterCompany || undefined,
+            category: filterCategory || undefined,
+            buildingId: filterBuildingId || undefined,
+          })
+        }
+      />
 
       {/* Category Summary KPI Cards */}
       <div className="row g-3">

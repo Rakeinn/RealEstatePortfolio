@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { api } from '../api/client';
+import { useApp } from '../context/AppContext';
 import InteractiveMap, { getGoogleMapsUrl } from '../components/InteractiveMap';
 
 export default function ContactPage() {
+  const { siteContent } = useApp();
+  const cms = siteContent?.contact || {};
   const [form, setForm] = useState({
     targetedConcern: 'Recent Group Corporate',
     clientName: '',
@@ -37,13 +40,13 @@ export default function ContactPage() {
       <section className="py-5 border-bottom">
         <div className="container py-lg-4 text-center">
           <span className="badge-editorial d-inline-block mb-3" data-aos="fade-down">
-            Advisory &amp; Inquiries
+            {cms.Hero_Badge || 'Advisory & Inquiries'}
           </span>
           <h1 className="display-4 fw-bold mb-3 font-serif" data-aos="fade-up">
-            Contact Recent Group
+            {cms.Hero_Title || 'Contact Recent Group'}
           </h1>
           <p className="lead text-muted max-w-700 mx-auto" data-aos="fade-up" data-aos-delay="100">
-            Connect with Recent Group corporate headquarters or direct your inquiry to our specialized sister concerns: Recent Properties Ltd, Recent Living Ltd, or Recent Living Interior.
+            {cms.Hero_Subtitle || 'Connect with Recent Group corporate headquarters or direct your inquiry to our specialized sister concerns: Recent Properties Ltd, Recent Living Ltd, or Recent Living Interior.'}
           </p>
         </div>
       </section>
@@ -55,7 +58,7 @@ export default function ContactPage() {
               <div className="glass-card p-4 p-lg-5 h-100 d-flex flex-column justify-content-between">
                 <div>
                   <span className="badge-editorial d-inline-block mb-3">Corporate Office</span>
-                  <h3 className="fw-bold mb-4 font-serif">Recent Group Tower</h3>
+                  <h3 className="fw-bold mb-4 font-serif">{cms.Office_Title || 'Recent Group Tower'}</h3>
 
                   <div className="d-flex flex-column gap-4 text-muted">
                     <div className="d-flex align-items-start gap-3">
@@ -67,7 +70,7 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <h6 className="fw-bold text-body mb-1">Corporate Address</h6>
-                        <p className="mb-0 small">Recent Group Corporate Tower, Road 11, Banani / Gulshan, Dhaka 1213, Bangladesh</p>
+                        <p className="mb-0 small">{cms.Office_Address || 'Recent Group Corporate Tower, Road 11, Banani / Gulshan, Dhaka 1213, Bangladesh'}</p>
                       </div>
                     </div>
 
@@ -80,7 +83,7 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <h6 className="fw-bold text-body mb-1">Telephone Enquiries</h6>
-                        <p className="mb-0 small">+880 2 9876543 / +880 1711 000000</p>
+                        <p className="mb-0 small">{cms.Office_Phone || '+880 2 9876543 / +880 1711 000000'}</p>
                       </div>
                     </div>
 
@@ -93,7 +96,7 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <h6 className="fw-bold text-body mb-1">General Email</h6>
-                        <p className="mb-0 small">info@recentgroup.com</p>
+                        <p className="mb-0 small">{cms.Office_Email || 'info@recentgroup.com'}</p>
                       </div>
                     </div>
 
@@ -106,7 +109,7 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <h6 className="fw-bold text-body mb-1">Business Hours</h6>
-                        <p className="mb-0 small">Saturday - Thursday: 09:30 AM - 07:00 PM BST</p>
+                        <p className="mb-0 small">{cms.Operating_Hours || 'Saturday - Thursday: 09:30 AM - 07:00 PM BST'}</p>
                       </div>
                     </div>
                   </div>
@@ -116,8 +119,8 @@ export default function ContactPage() {
 
             <div className="col-lg-7">
               <div className="glass-card p-4 p-lg-5">
-                <h3 className="fw-bold mb-2 font-serif">Send an Inquiry</h3>
-                <p className="text-muted mb-4 small">Select the relevant sister concern or submit to Recent Group corporate.</p>
+                <h3 className="fw-bold mb-2 font-serif">{cms.Inquiry_Heading || 'Send an Inquiry'}</h3>
+                <p className="text-muted mb-4 small">{cms.Inquiry_Subtitle || 'Select the relevant sister concern or submit to Recent Group corporate.'}</p>
 
                 <form onSubmit={handleSubmit}>
                   <div className="row g-3">

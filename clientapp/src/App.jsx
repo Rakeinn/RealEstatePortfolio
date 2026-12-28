@@ -30,7 +30,7 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/Account/Login" element={<LoginPage />} />
             <Route path="/admin" element={<AdminPage />} />
-            <Route path="/Admin/*" element={<AdminPage />} />
+            <Route path="/admin/*" element={<AdminPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Layout>

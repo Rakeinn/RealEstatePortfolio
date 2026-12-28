@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RealEstatePortfolio.Data;
 using RealEstatePortfolio.Models.Entities;
+using RealEstatePortfolio.Services;
 using System.ComponentModel.DataAnnotations;
 
 namespace RealEstatePortfolio.Controllers.Api
@@ -13,10 +14,12 @@ namespace RealEstatePortfolio.Controllers.Api
     public class FinanceApiController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
+        private readonly IPdfReportService _pdfReportService;
 
-        public FinanceApiController(ApplicationDbContext context)
+        public FinanceApiController(ApplicationDbContext context, IPdfReportService? pdfReportService = null)
         {
             _context = context;
+            _pdfReportService = pdfReportService ?? new PdfReportService();
         }
 
         [HttpGet("summary")]
@@ -633,6 +636,161 @@ namespace RealEstatePortfolio.Controllers.Api
             _context.FinanceTransactions.Remove(tx);
             await _context.SaveChangesAsync();
             return Ok(new { message = "Voucher deleted." });
+        }
+
+        [HttpGet("report/pdf")]
+        public async Task<IActionResult> DownloadPdfReport(
+            [FromQuery] string period = "all",
+            [FromQuery] int? year = null,
+            [FromQuery] int? month = null,
+            [FromQuery] string? company = null,
+            [FromQuery] string? category = null,
+            [FromQuery] int? buildingId = null)
+        {
+            var normalizedPeriod = (period ?? "all").Trim().ToLowerInvariant();
+            var targetYear = year ?? DateTime.UtcNow.Year;
+            var targetMonth = Math.Clamp(month ?? DateTime.UtcNow.Month, 1, 12);
+
+            DateTime? rangeStart = null;
+            DateTime? rangeEnd = null;
+            string periodLabel = "All Periods (Complete Cumulative Statement)";
+
+            if (normalizedPeriod == "monthly")
+            {
+                rangeStart = new DateTime(targetYear, targetMonth, 1, 0, 0, 0, DateTimeKind.Utc);
+                rangeEnd = rangeStart.Value.AddMonths(1);
+                periodLabel = $"Monthly Statement — {rangeStart.Value:MMMM yyyy}";
+            }
+            else if (normalizedPeriod == "yearly")
+            {
+                rangeStart = new DateTime(targetYear, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                rangeEnd = rangeStart.Value.AddYears(1);
+                periodLabel = $"Annual Statement — FY / Year {targetYear}";
+            }
+
+            var accountsQuery = _context.FinanceAccounts
+                .AsNoTracking()
+                .Include(a => a.Building)
+                .Include(a => a.Transactions)
+                    .ThenInclude(t => t.Building)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(company))
+            {
+                accountsQuery = accountsQuery.Where(a => a.Company == company.Trim());
+            }
+
+            if (!string.IsNullOrWhiteSpace(category))
+            {
+                accountsQuery = accountsQuery.Where(a => a.Category == category.Trim());
+            }
+
+            if (buildingId.HasValue)
+            {
+                accountsQuery = accountsQuery.Where(a => a.BuildingId == buildingId.Value ||
+                    a.Transactions.Any(t => t.BuildingId == buildingId.Value));
+            }
+
+            var accounts = await accountsQuery
+                .OrderBy(a => a.Category)
+                .ThenBy(a => a.AccountCode)
+                .ToListAsync();
+
+            bool TxInPeriod(FinanceTransaction t) =>
+                (!rangeStart.HasValue || (t.EntryDate >= rangeStart.Value && t.EntryDate < rangeEnd!.Value)) &&
+                (!buildingId.HasValue || t.BuildingId == buildingId.Value ||
+                 accounts.FirstOrDefault(a => a.Id == t.AccountId)?.BuildingId == buildingId.Value);
+
+            var categoryRows = FinanceAccountCategories.All
+                .Where(c => string.IsNullOrWhiteSpace(category) || c == category.Trim())
+                .Select(cat =>
+                {
+                    var catAccounts = accounts.Where(a => a.Category == cat).ToList();
+                    var txs = catAccounts.SelectMany(a => a.Transactions).Where(TxInPeriod).ToList();
+                    var cr = txs.Sum(t => t.CreditAmount);
+                    var dr = txs.Sum(t => t.DebitAmount);
+                    return new FinanceReportCategoryRow(cat, catAccounts.Count, cr, dr, cr - dr);
+                })
+                .ToList();
+
+            var projectRows = accounts
+                .SelectMany(a => a.Transactions.Where(TxInPeriod).Select(t => new { Account = a, Tx = t }))
+                .Where(x => x.Tx.BuildingId.HasValue || x.Account.BuildingId.HasValue)
+                .GroupBy(x => x.Tx.BuildingId ?? x.Account.BuildingId!.Value)
+                .Select(g =>
+                {
+                    var name = g.First().Tx.Building?.Name ?? g.First().Account.Building?.Name ?? $"Site #{g.Key}";
+                    var billed = g.Where(x => x.Account.Category == FinanceAccountCategories.Payable).Sum(x => x.Tx.CreditAmount);
+                    var paid = g.Where(x => x.Account.Category == FinanceAccountCategories.Payable).Sum(x => x.Tx.DebitAmount);
+                    var sal = g.Where(x => x.Account.Category == FinanceAccountCategories.Salary).Sum(x => x.Tx.DebitAmount);
+                    return new FinanceReportProjectRow(name, billed, paid, billed - paid, sal, g.Count());
+                })
+                .OrderByDescending(p => p.PayableBilled + p.PayablePaid)
+                .ToList();
+
+            var accountRows = accounts
+                .Select(a =>
+                {
+                    var txs = a.Transactions.Where(TxInPeriod).ToList();
+                    var cr = txs.Sum(t => t.CreditAmount);
+                    var dr = txs.Sum(t => t.DebitAmount);
+                    return new
+                    {
+                        HasPeriodTx = txs.Count > 0,
+                        Row = new FinanceReportAccountRow(
+                            a.AccountCode,
+                            a.AccountName,
+                            a.Category,
+                            a.Building?.Name ?? a.Company,
+                            cr,
+                            dr,
+                            cr - dr)
+                    };
+                })
+                .Where(x => !rangeStart.HasValue || x.HasPeriodTx)
+                .Select(x => x.Row)
+                .ToList();
+
+            var voucherRows = accounts
+                .SelectMany(a => a.Transactions.Where(TxInPeriod).Select(t => new { Account = a, Tx = t }))
+                .OrderByDescending(x => x.Tx.EntryDate)
+                .ThenByDescending(x => x.Tx.Id)
+                .Select(x => new FinanceReportVoucherRow(
+                    x.Tx.EntryDate,
+                    string.IsNullOrWhiteSpace(x.Tx.VoucherNo) ? "-" : x.Tx.VoucherNo,
+                    x.Account.AccountName,
+                    x.Tx.Description,
+                    x.Tx.PaymentMethod,
+                    x.Tx.CreditAmount,
+                    x.Tx.DebitAmount))
+                .ToList();
+
+            var filters = new List<string>();
+            if (!string.IsNullOrWhiteSpace(company)) filters.Add(company);
+            if (!string.IsNullOrWhiteSpace(category)) filters.Add(category);
+            if (buildingId.HasValue)
+            {
+                var siteName = accounts.Select(a => a.Building?.Name).FirstOrDefault(n => !string.IsNullOrEmpty(n)) ?? $"Site #{buildingId}";
+                filters.Add(siteName);
+            }
+
+            var pdfBytes = _pdfReportService.BuildFinanceReport(new FinanceReportPdfModel
+            {
+                PeriodLabel = periodLabel,
+                FilterSummary = filters.Count > 0 ? string.Join(" • ", filters) : "All Companies & Sites",
+                Categories = categoryRows,
+                ProjectBreakdown = projectRows,
+                Accounts = accountRows,
+                Vouchers = voucherRows
+            });
+
+            var fileSlug = normalizedPeriod switch
+            {
+                "monthly" => $"finance-monthly-{targetYear}-{targetMonth:D2}",
+                "yearly" => $"finance-yearly-{targetYear}",
+                _ => "finance-all-periods"
+            };
+            return File(pdfBytes, "application/pdf", $"{fileSlug}.pdf");
         }
 
         private async Task<string> GenerateNextCodeAsync(string category, string company)

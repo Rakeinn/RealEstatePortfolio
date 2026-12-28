@@ -1,8 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { useApp } from '../context/AppContext';
 import FinancePanel from '../components/FinancePanel';
+import CmsPanel from '../components/CmsPanel';
+import PdfExportBar from '../components/PdfExportBar';
 
 const EMPTY_PROJECT_FORM = {
   name: '',
@@ -77,8 +79,86 @@ const MATERIAL_CATEGORIES = [
 export default function AdminPage() {
   const { user, notify } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [tab, setTab] = useState('dashboard');
+  const resolveSectionFromPath = useCallback((pathname) => {
+    const p = (pathname || '').toLowerCase();
+    if (p.includes('/admin/inventory')) return 'inventory';
+    if (p.includes('/admin/finance')) return 'finance';
+    if (p.includes('/admin/content')) return 'content';
+    if (p.includes('/admin/projects')) return 'projects';
+    if (p.includes('/admin/leads')) return 'leads';
+    return 'dashboard';
+  }, []);
+
+  const [tab, setTabState] = useState(() => resolveSectionFromPath(location.pathname));
+  const [invSubTab, setInvSubTab] = useState('flats'); // 'rollup' | 'flats' | 'materials'
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const setTab = useCallback(
+    (next) => {
+      setMobileMenuOpen(false);
+      if (next === 'flats') {
+        setInvSubTab('flats');
+        setTabState('flats');
+        if (!location.pathname.toLowerCase().includes('/admin/inventory')) navigate('/admin/inventory');
+        return;
+      }
+      if (next === 'materials') {
+        setInvSubTab('materials');
+        setTabState('materials');
+        if (!location.pathname.toLowerCase().includes('/admin/inventory')) navigate('/admin/inventory');
+        return;
+      }
+      if (next === 'inventory') {
+        setTabState(invSubTab === 'rollup' ? 'inventory-rollup' : invSubTab);
+        navigate('/admin/inventory');
+        return;
+      }
+      if (next === 'finance') {
+        setTabState('finance');
+        navigate('/admin/finance');
+        return;
+      }
+      if (next === 'content') {
+        setTabState('content');
+        navigate('/admin/content');
+        return;
+      }
+      if (next === 'projects' || next === 'editor') {
+        setTabState(next);
+        if (!location.pathname.toLowerCase().includes('/admin/projects')) navigate('/admin/projects');
+        return;
+      }
+      if (next === 'leads') {
+        setTabState('leads');
+        navigate('/admin/leads');
+        return;
+      }
+      setTabState('dashboard');
+      navigate('/admin');
+    },
+    [invSubTab, location.pathname, navigate]
+  );
+
+  useEffect(() => {
+    const section = resolveSectionFromPath(location.pathname);
+    if (section === 'inventory') {
+      setTabState((prev) => (prev === 'flats' || prev === 'materials' || prev === 'inventory-rollup' ? prev : invSubTab));
+    } else if (section === 'projects') {
+      setTabState((prev) => (prev === 'editor' ? 'editor' : 'projects'));
+    } else {
+      setTabState(section);
+    }
+  }, [location.pathname, invSubTab, resolveSectionFromPath]);
+
+  const handleFinanceToast = useCallback(
+    (msg, type = 'success') => {
+      setStatusMsg(msg);
+      notify(msg, type === 'error' ? 'danger' : type);
+    },
+    [notify]
+  );
   const [dashboard, setDashboard] = useState(null);
   const [inventorySummary, setInventorySummary] = useState(null);
   const [projects, setProjects] = useState([]);
@@ -421,74 +501,235 @@ export default function AdminPage() {
   const buildingRows = inventorySummary?.buildingsSummary?.items || [];
   const flatsSum = inventorySummary?.flatsSummary || {};
   const matSum = inventorySummary?.materialsSummary || {};
+  const isInventoryActive = tab === 'flats' || tab === 'materials' || tab === 'inventory-rollup';
+  const unreadLeadsCount = leads.filter((l) => !l.isRead).length;
+
+  const sidebarItems = [
+    { key: 'dashboard', label: 'Dashboard Overview', icon: 'bi-speedometer2', to: '/admin', active: tab === 'dashboard' },
+    { key: 'projects', label: `Manage Projects (${projects.length})`, icon: 'bi-buildings', to: '/admin/projects', active: tab === 'projects' || tab === 'editor' },
+    {
+      key: 'inventory',
+      label: 'Inventory System',
+      icon: 'bi-boxes',
+      to: '/admin/inventory',
+      active: isInventoryActive,
+      badge: matSum.lowStockCount > 0 ? matSum.lowStockCount : null,
+      badgeCls: 'bg-danger',
+    },
+    { key: 'finance', label: 'Finance & Accounting', icon: 'bi-cash-coin', to: '/admin/finance', active: tab === 'finance' },
+    { key: 'content', label: 'Edit Website (CMS)', icon: 'bi-file-earmark-richtext', to: '/admin/content', active: tab === 'content' },
+    {
+      key: 'leads',
+      label: `Lead Inbox (${leads.length})`,
+      icon: 'bi-inbox',
+      to: '/admin/leads',
+      active: tab === 'leads',
+      badge: unreadLeadsCount > 0 ? unreadLeadsCount : null,
+      badgeCls: 'bg-warning text-dark',
+    },
+  ];
 
   return (
-    <div className="container py-5">
-      {/* Header & Module Navigation */}
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-          <span className="badge-editorial d-inline-block mb-1">Neon PostgreSQL Inventory System</span>
-          <h2 className="fw-bold font-serif mb-0">Inventory &amp; Portfolio Management</h2>
-          <p className="text-muted small mb-0">
-            Track buildings, flat unit allocations, construction materials, and client inquiries in one panel.
-          </p>
+    <div className="d-flex flex-column flex-lg-row min-vh-100">
+      {/* Classic Left Vertical Admin Sidebar */}
+      <aside className="admin-sidebar d-none d-lg-flex flex-column p-3 flex-shrink-0">
+        <div className="px-2 py-2 mb-3 border-bottom pb-3">
+          <div className="small text-uppercase fw-bold text-muted tracking-wider" style={{ fontSize: '0.7rem' }}>
+            Management Portal
+          </div>
+          <div className="fw-bold fs-5 font-serif mt-1">
+            <span className="text-primary">RECENT</span> <span className="text-success">ADMIN</span>
+          </div>
         </div>
 
-        <div className="d-flex flex-wrap gap-2">
-          <button
-            type="button"
-            className={`btn btn-sm rounded-pill px-3 ${tab === 'dashboard' ? 'btn-primary' : 'btn-outline-secondary'}`}
-            onClick={() => setTab('dashboard')}
-          >
-            <i className="bi bi-speedometer2 me-1" />Overview
-          </button>
-          <button
-            type="button"
-            className={`btn btn-sm rounded-pill px-3 ${tab === 'projects' || tab === 'editor' ? 'btn-primary' : 'btn-outline-secondary'}`}
-            onClick={() => setTab('projects')}
-          >
-            <i className="bi bi-buildings me-1" />Buildings ({projects.length})
-          </button>
-          <button
-            type="button"
-            className={`btn btn-sm rounded-pill px-3 ${tab === 'flats' ? 'btn-primary' : 'btn-outline-secondary'}`}
-            onClick={() => setTab('flats')}
-          >
-            <i className="bi bi-door-open me-1" />Flats ({flats.length})
-          </button>
-          <button
-            type="button"
-            className={`btn btn-sm rounded-pill px-3 ${tab === 'materials' ? 'btn-primary' : 'btn-outline-secondary'}`}
-            onClick={() => setTab('materials')}
-          >
-            <i className="bi bi-boxes me-1" />Materials ({materials.length})
-            {matSum.lowStockCount > 0 && (
-              <span className="badge bg-danger rounded-pill ms-1">{matSum.lowStockCount}</span>
+        <nav className="nav flex-column gap-1 mb-auto">
+          {sidebarItems.map((item) => (
+            <NavLink
+              key={item.key}
+              to={item.to}
+              end={item.key === 'dashboard'}
+              className={`admin-nav-link justify-content-between ${item.active ? 'active fw-semibold' : ''}`}
+              onClick={() => {
+                if (item.key === 'projects' && tab === 'editor') setTabState('projects');
+              }}
+            >
+              <span className="d-flex align-items-center gap-2">
+                <i className={`bi ${item.icon} fs-5`} />
+                <span>{item.label}</span>
+              </span>
+              {item.badge && <span className={`badge rounded-pill ${item.badgeCls}`}>{item.badge}</span>}
+            </NavLink>
+          ))}
+        </nav>
+
+        <hr className="my-3" />
+        <div className="d-grid gap-2 px-1">
+          <Link to="/" className="btn btn-outline-secondary rounded-pill btn-sm d-flex align-items-center justify-content-center gap-2">
+            <i className="bi bi-box-arrow-up-right" /> View Public Site
+          </Link>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-grow-1 p-3 p-md-4 p-xl-5 overflow-hidden">
+        {/* Mobile / Tablet Admin Section Bar */}
+        <div className="d-lg-none mb-4">
+          <div className="glass-card p-3">
+            <div className="d-flex justify-content-between align-items-center">
+              <div>
+                <div className="small text-muted fw-semibold">Admin Portal</div>
+                <div className="fw-bold">{sidebarItems.find((i) => i.active)?.label || 'Dashboard'}</div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-outline-primary btn-sm rounded-pill px-3"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+              >
+                <i className={`bi ${mobileMenuOpen ? 'bi-x-lg' : 'bi-list'} me-1`} /> Menu
+              </button>
+            </div>
+            {mobileMenuOpen && (
+              <div className="nav flex-column gap-1 mt-3 pt-3 border-top">
+                {sidebarItems.map((item) => (
+                  <Link
+                    key={item.key}
+                    to={item.to}
+                    className={`admin-nav-link justify-content-between ${item.active ? 'active fw-semibold' : ''}`}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <span className="d-flex align-items-center gap-2">
+                      <i className={`bi ${item.icon}`} />
+                      <span>{item.label}</span>
+                    </span>
+                    {item.badge && <span className={`badge rounded-pill ${item.badgeCls}`}>{item.badge}</span>}
+                  </Link>
+                ))}
+              </div>
             )}
-          </button>
-          <button
-            type="button"
-            className={`btn btn-sm rounded-pill px-3 ${tab === 'finance' ? 'btn-primary' : 'btn-outline-secondary'}`}
-            onClick={() => setTab('finance')}
-          >
-            <i className="bi bi-cash-coin me-1" />Finance &amp; Accounts
-          </button>
-          <button
-            type="button"
-            className={`btn btn-sm rounded-pill px-3 ${tab === 'leads' ? 'btn-primary' : 'btn-outline-secondary'}`}
-            onClick={() => setTab('leads')}
-          >
-            <i className="bi bi-inbox me-1" />Inquiries ({leads.length})
-          </button>
+          </div>
         </div>
-      </div>
 
-      {statusMsg && (
-        <div className="alert alert-info alert-dismissible fade show">
-          {statusMsg}
-          <button type="button" className="btn-close" onClick={() => setStatusMsg('')} />
-        </div>
-      )}
+        {statusMsg && (
+          <div className="alert alert-info alert-dismissible fade show">
+            {statusMsg}
+            <button type="button" className="btn-close" onClick={() => setStatusMsg('')} />
+          </div>
+        )}
+
+        {/* Dedicated Inventory System Header + Sub-Tabs + Monthly/Yearly/All PDF Export */}
+        {isInventoryActive && (
+          <div className="d-flex flex-column gap-3 mb-4">
+            <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <span className="badge-editorial d-inline-block mb-1">Neon PostgreSQL Inventory System</span>
+                <h2 className="fw-bold font-serif mb-1">Inventory Management System</h2>
+                <p className="text-muted small mb-0">
+                  Manage building stock, flat unit allocations, construction materials, low-stock alerts, and PDF reports.
+                </p>
+              </div>
+              <div className="d-flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className={`btn btn-sm rounded-pill px-3 ${tab === 'inventory-rollup' ? 'btn-primary' : 'btn-outline-secondary'}`}
+                  onClick={() => { setInvSubTab('rollup'); setTabState('inventory-rollup'); }}
+                >
+                  <i className="bi bi-bar-chart-line me-1" />Building Rollup ({buildingRows.length})
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm rounded-pill px-3 ${tab === 'flats' ? 'btn-primary' : 'btn-outline-secondary'}`}
+                  onClick={() => { setInvSubTab('flats'); setTabState('flats'); }}
+                >
+                  <i className="bi bi-door-open me-1" />Flats ({flats.length})
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm rounded-pill px-3 ${tab === 'materials' ? 'btn-primary' : 'btn-outline-secondary'}`}
+                  onClick={() => { setInvSubTab('materials'); setTabState('materials'); }}
+                >
+                  <i className="bi bi-boxes me-1" />Materials ({materials.length})
+                  {matSum.lowStockCount > 0 && (
+                    <span className="badge bg-danger rounded-pill ms-1">{matSum.lowStockCount}</span>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <PdfExportBar
+              label="Inventory Report PDF"
+              notify={notify}
+              buildUrl={({ period, year, month }) =>
+                api.getInventoryReportPdfUrl({
+                  period,
+                  year,
+                  month,
+                  buildingId: (tab === 'flats' ? flatFilter.buildingId : matFilter.buildingId) || undefined,
+                })
+              }
+            />
+          </div>
+        )}
+
+        {/* Inventory Building Rollup Sub-View */}
+        {tab === 'inventory-rollup' && (
+          <div className="glass-card p-4">
+            <h5 className="fw-bold font-serif mb-3">Building-by-Building Stock Summary</h5>
+            <div className="table-responsive">
+              <table className="table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Building</th>
+                    <th>Type &amp; Concern</th>
+                    <th>Flats (Avail / Sold / Total)</th>
+                    <th>Materials &amp; Low Alerts</th>
+                    <th className="text-end">Manage</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {buildingRows.map((b) => (
+                    <tr key={b.id}>
+                      <td>
+                        <div className="fw-bold">{b.name}</div>
+                        <small className="text-muted">{b.storied} {b.landSize ? `• ${b.landSize}` : ''}</small>
+                      </td>
+                      <td>
+                        <span className="badge bg-primary bg-opacity-10 text-primary me-1">{b.propertyType}</span>
+                        <span className="small text-muted">{b.sisterConcern}</span>
+                      </td>
+                      <td>
+                        <span className="badge bg-success me-1">{b.availableFlats} Avail</span>
+                        <span className="badge bg-primary me-1">{b.soldFlats} Sold</span>
+                        <span className="small text-muted">/ {b.flatCount}</span>
+                      </td>
+                      <td>
+                        <span className="small">{b.materialCount} items</span>
+                        {b.lowStockMaterials > 0 && (
+                          <span className="badge bg-danger ms-2">{b.lowStockMaterials} Low</span>
+                        )}
+                      </td>
+                      <td className="text-end text-nowrap">
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-primary rounded-pill px-2 me-1"
+                          onClick={() => { setFlatFilter({ buildingId: String(b.id), status: '', search: '' }); setTab('flats'); }}
+                        >
+                          Flats
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-secondary rounded-pill px-2"
+                          onClick={() => { setMatFilter({ buildingId: String(b.id), category: '', lowStockOnly: false, search: '' }); setTab('materials'); }}
+                        >
+                          Materials
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
       {/* ==================== 1. OVERVIEW DASHBOARD ==================== */}
       {tab === 'dashboard' && dashboard && (
@@ -1351,13 +1592,13 @@ export default function AdminPage() {
       {/* ==================== 5. FINANCE & ACCOUNTING ==================== */}
       {tab === 'finance' && (
         <FinancePanel
-          buildings={buildings}
-          showToast={(msg, type) => {
-            setStatusMsg(msg);
-            notify(msg, type);
-          }}
+          buildings={projects}
+          showToast={handleFinanceToast}
         />
       )}
+
+      {/* ==================== 5B. WEBSITE CMS (DYNAMIC CONTENT) ==================== */}
+      {tab === 'content' && <CmsPanel />}
 
       {/* ==================== 6. INQUIRIES / LEADS ==================== */}
       {tab === 'leads' && (
@@ -1576,6 +1817,7 @@ export default function AdminPage() {
           </div>
         </form>
       )}
+      </div>
     </div>
   );
 }

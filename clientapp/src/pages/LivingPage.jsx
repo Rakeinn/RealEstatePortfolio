@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
+import { useApp } from '../context/AppContext';
 import ProjectCard from '../components/ProjectCard';
 
 export default function LivingPage() {
+  const { siteContent } = useApp();
+  const cms = siteContent?.living || {};
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -33,12 +36,12 @@ export default function LivingPage() {
           <div className="row align-items-center g-5">
             <div className="col-lg-7" data-aos="fade-right">
               <div className="d-inline-flex align-items-center gap-2 mb-3 px-3 py-1 rounded-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25 small fw-bold">
-                <i className="bi bi-patch-check-fill" /> A Sister Concern of Recent Group
+                <i className="bi bi-patch-check-fill" /> {cms.Hero_Badge || 'A Sister Concern of Recent Group'}
               </div>
-              <h1 className="display-3 fw-bold font-serif mb-2 text-body">Recent Living Ltd.</h1>
-              <p className="display-6 text-success fst-italic font-serif mb-4">Better Lifestyle…</p>
+              <h1 className="display-3 fw-bold font-serif mb-2 text-body">{cms.Hero_Title || 'Recent Living Ltd.'}</h1>
+              <p className="display-6 text-success fst-italic font-serif mb-4">{cms.Hero_Tagline || 'Better Lifestyle…'}</p>
               <p className="lead text-muted mb-5 lh-lg">
-                Creating thoughtfully designed homes and commercial spaces across Bangladesh that enrich people&apos;s lives and contribute to thriving communities through quality, trust, and lasting value.
+                {cms.Hero_Description || "Creating thoughtfully designed homes and commercial spaces across Bangladesh that enrich people's lives and contribute to thriving communities through quality, trust, and lasting value."}
               </p>
               <div className="d-flex flex-wrap gap-3">
                 <Link to="/projects?sisterConcern=Recent%20Living%20Ltd" className="btn btn-success btn-lg rounded-pill px-4 py-3 shadow-sm">

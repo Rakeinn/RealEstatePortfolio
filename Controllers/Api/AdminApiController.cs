@@ -377,6 +377,30 @@ namespace RealEstatePortfolio.Controllers.Api
             return Ok(new { success = true });
         }
 
+        [HttpPost("content")]
+        public async Task<IActionResult> UpsertContent([FromBody] ContentUpsertDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.PageName) || string.IsNullOrWhiteSpace(dto.SectionKey))
+            {
+                return BadRequest(new { error = "PageName and SectionKey are required." });
+            }
+            await _contentService.UpdateContentAsync(dto.PageName.Trim(), dto.SectionKey.Trim(), dto.ContentValue ?? string.Empty);
+            var saved = await _db.PageContents.AsNoTracking()
+                .FirstOrDefaultAsync(c => c.PageName.ToLower() == dto.PageName.Trim().ToLower() &&
+                                          c.SectionKey.ToLower() == dto.SectionKey.Trim().ToLower());
+            return Ok(new { success = true, item = saved });
+        }
+
+        [HttpDelete("content/{id:int}")]
+        public async Task<IActionResult> DeleteContent(int id)
+        {
+            var item = await _db.PageContents.FindAsync(id);
+            if (item == null) return NotFound();
+            _db.PageContents.Remove(item);
+            await _db.SaveChangesAsync();
+            return Ok(new { success = true });
+        }
+
         private static string GenerateSlug(string phrase)
         {
             if (string.IsNullOrWhiteSpace(phrase)) return Guid.NewGuid().ToString("n")[..8];
@@ -390,6 +414,13 @@ namespace RealEstatePortfolio.Controllers.Api
 
     public class ContentUpdateDto
     {
+        public string ContentValue { get; set; } = string.Empty;
+    }
+
+    public class ContentUpsertDto
+    {
+        public string PageName { get; set; } = string.Empty;
+        public string SectionKey { get; set; } = string.Empty;
         public string ContentValue { get; set; } = string.Empty;
     }
 }
