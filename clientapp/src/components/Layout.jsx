@@ -83,20 +83,17 @@ export default function Layout({ children }) {
       {/* Navbar */}
       <nav className={`navbar navbar-expand-lg glass-nav sticky-top py-3 ${scrolled ? 'navbar-scrolled' : ''}`}>
         <div className="container">
-          <Link className="navbar-brand d-flex align-items-center gap-2 text-decoration-none text-body" to="/">
+          <Link className="navbar-brand d-flex align-items-center text-decoration-none text-body py-1" to="/">
             <img
               src="/images/logo.png"
-              alt="Recent Living Ltd Logo"
+              alt="Recent Living Ltd. — Better Lifestyle"
               className="brand-logo-img brand-logo-light brand-logo-navbar"
             />
             <img
               src="/images/logo-dark.png"
-              alt="Recent Living Ltd Logo"
+              alt="Recent Living Ltd. — Better Lifestyle"
               className="brand-logo-img brand-logo-dark brand-logo-navbar"
             />
-            <span className="fw-bold tracking-wider brand-wordmark lh-1">
-              <span className="text-primary">RECENT</span> <span className="text-success">LIVING LTD</span>
-            </span>
           </Link>
 
           <button
@@ -234,28 +231,19 @@ export default function Layout({ children }) {
         <div className="container">
           <div className="row g-4 justify-content-between align-items-start">
             <div className="col-lg-5 col-md-6">
-              <Link className="d-inline-flex align-items-center gap-3 text-decoration-none text-body mb-3" to="/">
+              <Link className="d-inline-flex align-items-center text-decoration-none text-body mb-3" to="/">
                 <img
                   src="/images/logo.png"
-                  alt="Recent Living Ltd Logo"
-                  style={{ height: '60px', width: 'auto', objectFit: 'contain' }}
+                  alt="Recent Living Ltd. — Better Lifestyle"
+                  style={{ height: '54px', width: 'auto', maxWidth: '100%', objectFit: 'contain' }}
                   className="brand-logo-img brand-logo-light"
                 />
                 <img
                   src="/images/logo-dark.png"
-                  alt="Recent Living Ltd Logo"
-                  style={{ height: '60px', width: 'auto', objectFit: 'contain' }}
+                  alt="Recent Living Ltd. — Better Lifestyle"
+                  style={{ height: '54px', width: 'auto', maxWidth: '100%', objectFit: 'contain' }}
                   className="brand-logo-img brand-logo-dark"
                 />
-                <div>
-                  <span className="fw-bold fs-5 tracking-wider lh-1 d-block">
-                    <span className="text-primary">{footerCms.Brand_Primary || 'RECENT'}</span>{' '}
-                    <span className="text-success">{footerCms.Brand_Secondary || 'LIVING LTD'}</span>
-                  </span>
-                  <small className="text-muted" style={{ fontSize: '11px' }}>
-                    Recent Living Ltd. &bull; <em>Better Lifestyle…</em>
-                  </small>
-                </div>
               </Link>
               <p className="text-muted small pe-lg-4 lh-lg mb-3">
                 {footerCms.Footer_Summary || "Creating thoughtfully designed homes and commercial spaces across Bangladesh that enrich people's lives and contribute to better communities through quality, trust, and lasting value."}

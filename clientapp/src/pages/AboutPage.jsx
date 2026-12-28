@@ -27,18 +27,16 @@ export default function AboutPage() {
               <div className="glass-card p-4 p-lg-5 text-center shadow-lg">
                 <img
                   src="/images/logo.png"
-                  alt="Recent Group Logo"
-                  className="img-fluid mb-3 brand-logo-img brand-logo-light"
-                  style={{ maxHeight: '220px', objectFit: 'contain' }}
+                  alt="Recent Living Ltd. — Better Lifestyle"
+                  className="img-fluid brand-logo-img brand-logo-light mx-auto"
+                  style={{ maxHeight: '110px', objectFit: 'contain' }}
                 />
                 <img
                   src="/images/logo-dark.png"
-                  alt="Recent Group Logo"
-                  className="img-fluid mb-3 brand-logo-img brand-logo-dark"
-                  style={{ maxHeight: '220px', objectFit: 'contain' }}
+                  alt="Recent Living Ltd. — Better Lifestyle"
+                  className="img-fluid brand-logo-img brand-logo-dark mx-auto"
+                  style={{ maxHeight: '110px', objectFit: 'contain' }}
                 />
-                <h4 className="fw-bold font-serif mb-1">{cms.Company_Heading || 'Recent Living Ltd.'}</h4>
-                <p className="text-success fw-bold fs-5 fst-italic mb-0">{cms.Company_Tagline || 'Better Lifestyle…'}</p>
               </div>
             </div>
 

@@ -191,6 +191,102 @@ namespace RealEstatePortfolio.Controllers.Api
             return Ok(new { success = true, id = flat.Id });
         }
 
+        [HttpPost("flats/bulk")]
+        public async Task<IActionResult> BulkCreateFlats([FromBody] FlatBulkCreateDto dto)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+
+            if (!await _db.Buildings.AnyAsync(b => b.Id == dto.BuildingId))
+                return BadRequest(new { message = "Selected building was not found." });
+
+            if (dto.FloorStart < 0 || dto.FloorEnd < dto.FloorStart || dto.FloorEnd > 35)
+                return BadRequest(new { message = "Floor range must be between 0 and 35." });
+
+            var prefixes = (dto.UnitPrefixes ?? new List<string>())
+                .Select(p => (p ?? "").Trim().ToUpperInvariant())
+                .Where(p => !string.IsNullOrEmpty(p))
+                .Distinct()
+                .Take(12)
+                .ToList();
+
+            if (prefixes.Count == 0)
+                return BadRequest(new { message = "Enter at least one unit prefix (e.g. A, B)." });
+
+            var landownerSet = (dto.LandownerPrefixes ?? new List<string>())
+                .Select(p => (p ?? "").Trim().ToUpperInvariant())
+                .Where(p => !string.IsNullOrEmpty(p))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var existingUnits = (await _db.FlatUnits
+                .AsNoTracking()
+                .Where(f => f.BuildingId == dto.BuildingId)
+                .Select(f => f.UnitNumber)
+                .ToListAsync())
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            static string FormatFloorLabel(int floor) => floor switch
+            {
+                0 => "Ground Floor",
+                1 => "1st Floor",
+                2 => "2nd Floor",
+                3 => "3rd Floor",
+                _ => $"{floor}th Floor"
+            };
+
+            var toAdd = new List<FlatUnit>();
+            var skipped = 0;
+
+            for (int floor = dto.FloorStart; floor <= dto.FloorEnd; floor++)
+            {
+                var floorTag = floor == 0 ? "G" : floor.ToString();
+                var floorLabel = FormatFloorLabel(floor);
+
+                foreach (var prefix in prefixes)
+                {
+                    var unitNo = $"{prefix}-{floorTag}";
+                    if (existingUnits.Contains(unitNo))
+                    {
+                        skipped++;
+                        continue;
+                    }
+
+                    existingUnits.Add(unitNo);
+                    var status = landownerSet.Contains(prefix)
+                        ? FlatAvailabilityStatuses.Landowner
+                        : NormalizeFlatStatus(dto.DefaultStatus);
+
+                    toAdd.Add(new FlatUnit
+                    {
+                        BuildingId = dto.BuildingId,
+                        UnitNumber = unitNo,
+                        FloorLabel = floorLabel,
+                        UnitType = string.IsNullOrWhiteSpace(dto.UnitType) ? "Residential" : dto.UnitType.Trim(),
+                        AreaSqFt = dto.AreaSqFt,
+                        Bedrooms = dto.Bedrooms,
+                        Bathrooms = dto.Bathrooms,
+                        Balconies = dto.Balconies,
+                        Facing = dto.Facing?.Trim(),
+                        AvailabilityStatus = status,
+                        UpdatedAt = DateTime.UtcNow
+                    });
+                }
+            }
+
+            if (toAdd.Count > 0)
+            {
+                _db.FlatUnits.AddRange(toAdd);
+                await _db.SaveChangesAsync();
+            }
+
+            return Ok(new
+            {
+                success = true,
+                createdCount = toAdd.Count,
+                skippedCount = skipped,
+                message = $"Generated {toAdd.Count} flat unit(s)" + (skipped > 0 ? $" ({skipped} existing skipped)." : ".")
+            });
+        }
+
         [HttpPut("flats/{id:int}")]
         public async Task<IActionResult> UpdateFlat(int id, [FromBody] FlatUnitDto dto)
         {
@@ -540,6 +636,79 @@ namespace RealEstatePortfolio.Controllers.Api
             return File(pdfBytes, "application/pdf", $"{fileSlug}.pdf");
         }
 
+        [HttpGet("report/csv")]
+        public async Task<IActionResult> DownloadCsvReport([FromQuery] int? buildingId = null)
+        {
+            var flatsQuery = _db.FlatUnits.AsNoTracking().Include(f => f.Building).AsQueryable();
+            var matsQuery = _db.BuildingMaterials.AsNoTracking().Include(m => m.Building).AsQueryable();
+
+            if (buildingId.HasValue && buildingId.Value > 0)
+            {
+                flatsQuery = flatsQuery.Where(f => f.BuildingId == buildingId.Value);
+                matsQuery = matsQuery.Where(m => m.BuildingId == buildingId.Value);
+            }
+
+            var flats = await flatsQuery
+                .OrderBy(f => f.Building != null ? f.Building.Name : "")
+                .ThenBy(f => f.FloorLabel)
+                .ThenBy(f => f.UnitNumber)
+                .ToListAsync();
+
+            var mats = await matsQuery
+                .OrderBy(m => m.Building != null ? m.Building.Name : "")
+                .ThenBy(m => m.MaterialName)
+                .ToListAsync();
+
+            static string CsvEscape(string? val)
+            {
+                var s = val ?? "";
+                if (s.Contains('"') || s.Contains(',') || s.Contains('\n') || s.Contains('\r'))
+                    return $"\"{s.Replace("\"", "\"\"")}\"";
+                return s;
+            }
+
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("FLAT UNITS INVENTORY");
+            sb.AppendLine("Building,Unit No,Floor,Type,Area (Sq Ft),Beds,Baths,Facing,Status,Allottee / Buyer,Phone,Notes");
+            foreach (var f in flats)
+            {
+                sb.AppendLine(string.Join(",",
+                    CsvEscape(f.Building?.Name),
+                    CsvEscape(f.UnitNumber),
+                    CsvEscape(f.FloorLabel),
+                    CsvEscape(f.UnitType),
+                    f.AreaSqFt?.ToString() ?? "",
+                    f.Bedrooms?.ToString() ?? "",
+                    f.Bathrooms?.ToString() ?? "",
+                    CsvEscape(f.Facing),
+                    CsvEscape(f.AvailabilityStatus),
+                    CsvEscape(f.AllotteeName),
+                    CsvEscape(f.AllotteePhone),
+                    CsvEscape(f.Notes)));
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("BUILDING MATERIALS INVENTORY");
+            sb.AppendLine("Site / Warehouse,Material,Category,Current Stock,Unit,Reorder Level,Low Stock Alert,Supplier,Storage Location,Notes");
+            foreach (var m in mats)
+            {
+                sb.AppendLine(string.Join(",",
+                    CsvEscape(m.Building?.Name ?? "Central Warehouse"),
+                    CsvEscape(m.MaterialName),
+                    CsvEscape(m.Category),
+                    m.QuantityInStock.ToString("0.##"),
+                    CsvEscape(m.Unit),
+                    m.ReorderLevel.ToString("0.##"),
+                    m.QuantityInStock <= m.ReorderLevel ? "LOW STOCK" : "OK",
+                    CsvEscape(m.SupplierName),
+                    CsvEscape(m.StorageLocation),
+                    CsvEscape(m.Notes)));
+            }
+
+            var bytes = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true).GetBytes(sb.ToString());
+            return File(bytes, "text/csv; charset=utf-8", "inventory-report.csv");
+        }
+
         private static string NormalizeFlatStatus(string? raw)
         {
             if (string.IsNullOrWhiteSpace(raw)) return FlatAvailabilityStatuses.Available;
@@ -588,6 +757,32 @@ namespace RealEstatePortfolio.Controllers.Api
     {
         public string? AvailabilityStatus { get; set; }
         public string? AllotteeName { get; set; }
+    }
+
+    public class FlatBulkCreateDto
+    {
+        [Required]
+        public int BuildingId { get; set; }
+
+        public int FloorStart { get; set; } = 1;
+        public int FloorEnd { get; set; } = 8;
+
+        public List<string> UnitPrefixes { get; set; } = new() { "A", "B" };
+        public List<string>? LandownerPrefixes { get; set; }
+
+        [StringLength(40)]
+        public string? UnitType { get; set; } = "Residential";
+
+        public int? AreaSqFt { get; set; }
+        public int? Bedrooms { get; set; } = 3;
+        public int? Bathrooms { get; set; } = 3;
+        public int? Balconies { get; set; } = 2;
+
+        [StringLength(50)]
+        public string? Facing { get; set; }
+
+        [StringLength(30)]
+        public string? DefaultStatus { get; set; } = FlatAvailabilityStatuses.Available;
     }
 
     public class BuildingMaterialDto

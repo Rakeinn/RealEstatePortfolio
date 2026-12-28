@@ -539,19 +539,17 @@ select.form-select::picker-icon {
   }
 }
 
-.brand-wordmark {
-  font-size: clamp(0.95rem, 3.6vw, 1.25rem);
-}
-
 .brand-logo-navbar {
-  height: 44px;
+  height: 36px;
   width: auto;
+  max-width: 215px;
   object-fit: contain;
 }
 
 @media (min-width: 576px) {
   .brand-logo-navbar {
-    height: 54px;
+    height: 44px;
+    max-width: 260px;
   }
 }
 

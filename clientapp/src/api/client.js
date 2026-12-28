@@ -100,6 +100,12 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     }),
+  bulkCreateFlats: (payload) =>
+    request('/api/admin/inventory/flats/bulk', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
   updateFlat: (id, payload) =>
     request(`/api/admin/inventory/flats/${id}`, {
       method: 'PUT',
@@ -238,5 +244,11 @@ export const api = {
     if (params.buildingId) qs.set('buildingId', params.buildingId);
     const q = qs.toString();
     return `/api/admin/inventory/report/pdf${q ? `?${q}` : ''}`;
+  },
+  getInventoryReportCsvUrl: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.buildingId) qs.set('buildingId', params.buildingId);
+    const q = qs.toString();
+    return `/api/admin/inventory/report/csv${q ? `?${q}` : ''}`;
   },
 };

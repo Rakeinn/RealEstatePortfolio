@@ -57,20 +57,16 @@ export default function LivingPage() {
               <div className="glass-card p-4 p-lg-5 shadow-lg">
                 <img
                   src="/images/logo.png"
-                  alt="Recent Living Ltd Logo"
-                  className="img-fluid mb-3 brand-logo-img brand-logo-light"
-                  style={{ maxHeight: '220px', objectFit: 'contain' }}
+                  alt="Recent Living Ltd. — Better Lifestyle"
+                  className="img-fluid brand-logo-img brand-logo-light mx-auto"
+                  style={{ maxHeight: '110px', objectFit: 'contain' }}
                 />
                 <img
                   src="/images/logo-dark.png"
-                  alt="Recent Living Ltd Logo"
-                  className="img-fluid mb-3 brand-logo-img brand-logo-dark"
-                  style={{ maxHeight: '220px', objectFit: 'contain' }}
+                  alt="Recent Living Ltd. — Better Lifestyle"
+                  className="img-fluid brand-logo-img brand-logo-dark mx-auto"
+                  style={{ maxHeight: '110px', objectFit: 'contain' }}
                 />
-                <div className="border-top pt-3 mt-3">
-                  <h5 className="fw-bold font-serif mb-1">Recent Living Ltd.</h5>
-                  <small className="text-success fw-bold text-uppercase tracking-wider">Better Lifestyle…</small>
-                </div>
               </div>
             </div>
           </div>

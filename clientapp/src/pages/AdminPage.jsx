@@ -175,7 +175,23 @@ export default function AdminPage() {
 
   // Flats Filter & Form State
   const [flatFilter, setFlatFilter] = useState({ buildingId: '', status: '', search: '' });
+  const [flatViewMode, setFlatViewMode] = useState('grid'); // 'grid' | 'table'
   const [showFlatForm, setShowFlatForm] = useState(false);
+  const [showBulkFlatForm, setShowBulkFlatForm] = useState(false);
+  const [bulkFlatForm, setBulkFlatForm] = useState({
+    buildingId: '',
+    floorStart: 1,
+    floorEnd: 8,
+    unitPrefixes: 'A, B',
+    landownerPrefixes: '',
+    unitType: 'Residential',
+    areaSqFt: 1350,
+    bedrooms: 3,
+    bathrooms: 3,
+    balconies: 2,
+    facing: 'South Facing',
+    defaultStatus: 'Available',
+  });
   const [editingFlatId, setEditingFlatId] = useState(null);
   const [flatForm, setFlatForm] = useState(EMPTY_FLAT_FORM);
 
@@ -415,6 +431,56 @@ export default function AdminPage() {
     await loadAll();
   };
 
+  const handleBulkCreateFlats = async (e) => {
+    e.preventDefault();
+    try {
+      const prefixes = bulkFlatForm.unitPrefixes
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const landowner = bulkFlatForm.landownerPrefixes
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const res = await api.bulkCreateFlats({
+        buildingId: Number(bulkFlatForm.buildingId),
+        floorStart: Number(bulkFlatForm.floorStart),
+        floorEnd: Number(bulkFlatForm.floorEnd),
+        unitPrefixes: prefixes,
+        landownerPrefixes: landowner,
+        unitType: bulkFlatForm.unitType,
+        areaSqFt: bulkFlatForm.areaSqFt ? Number(bulkFlatForm.areaSqFt) : null,
+        bedrooms: bulkFlatForm.bedrooms ? Number(bulkFlatForm.bedrooms) : null,
+        bathrooms: bulkFlatForm.bathrooms ? Number(bulkFlatForm.bathrooms) : null,
+        balconies: bulkFlatForm.balconies ? Number(bulkFlatForm.balconies) : null,
+        facing: bulkFlatForm.facing || null,
+        defaultStatus: bulkFlatForm.defaultStatus,
+      });
+      notify(res.message || `Generated ${res.createdCount} flats`);
+      setShowBulkFlatForm(false);
+      await loadAll();
+    } catch (err) {
+      setStatusMsg(err.message);
+    }
+  };
+
+  const flatsByBuilding = useMemo(() => {
+    const map = new Map();
+    filteredFlats.forEach((f) => {
+      const bKey = f.buildingName || 'Unassigned';
+      if (!map.has(bKey)) map.set(bKey, new Map());
+      const floorMap = map.get(bKey);
+      const flKey = f.floorLabel || 'Unassigned Floor';
+      if (!floorMap.has(flKey)) floorMap.set(flKey, []);
+      floorMap.get(flKey).push(f);
+    });
+    return Array.from(map.entries()).map(([bName, floorMap]) => ({
+      buildingName: bName,
+      floors: Array.from(floorMap.entries()),
+    }));
+  }, [filteredFlats]);
+
   // ==================== MATERIALS HANDLERS ====================
   const openCreateMaterial = (preselectBuildingId = '') => {
     setEditingMatId(null);
@@ -616,31 +682,23 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* Dedicated Inventory System Header + Sub-Tabs + Monthly/Yearly/All PDF Export */}
+        {/* Dedicated Inventory System Header + KPI Summary + Sub-Tabs + Export */}
         {isInventoryActive && (
           <div className="d-flex flex-column gap-3 mb-4">
             <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
               <div>
-                <span className="badge-editorial d-inline-block mb-1">Neon PostgreSQL Inventory System</span>
-                <h2 className="fw-bold font-serif mb-1">Inventory Management System</h2>
+                <h2 className="fw-bold font-serif mb-1">Inventory Management</h2>
                 <p className="text-muted small mb-0">
-                  Manage building stock, flat unit allocations, construction materials, low-stock alerts, and PDF reports.
+                  Manage apartments floor-by-floor, allottee status, and construction material stock.
                 </p>
               </div>
               <div className="d-flex flex-wrap gap-2">
                 <button
                   type="button"
-                  className={`btn btn-sm rounded-pill px-3 ${tab === 'inventory-rollup' ? 'btn-primary' : 'btn-outline-secondary'}`}
-                  onClick={() => { setInvSubTab('rollup'); setTabState('inventory-rollup'); }}
-                >
-                  <i className="bi bi-bar-chart-line me-1" />Building Rollup ({buildingRows.length})
-                </button>
-                <button
-                  type="button"
                   className={`btn btn-sm rounded-pill px-3 ${tab === 'flats' ? 'btn-primary' : 'btn-outline-secondary'}`}
                   onClick={() => { setInvSubTab('flats'); setTabState('flats'); }}
                 >
-                  <i className="bi bi-door-open me-1" />Flats ({flats.length})
+                  <i className="bi bi-door-open me-1" />Flats &amp; Floors ({flats.length})
                 </button>
                 <button
                   type="button"
@@ -652,17 +710,71 @@ export default function AdminPage() {
                     <span className="badge bg-danger rounded-pill ms-1">{matSum.lowStockCount}</span>
                   )}
                 </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm rounded-pill px-3 ${tab === 'inventory-rollup' ? 'btn-primary' : 'btn-outline-secondary'}`}
+                  onClick={() => { setInvSubTab('rollup'); setTabState('inventory-rollup'); }}
+                >
+                  <i className="bi bi-building-check me-1" />By Building ({buildingRows.length})
+                </button>
+              </div>
+            </div>
+
+            {/* Clean Inventory 4-KPI Strip */}
+            <div className="row g-3">
+              <div className="col-6 col-xl-3">
+                <div className="glass-card p-3 h-100">
+                  <div className="small text-muted fw-semibold">Buildings</div>
+                  <div className="fs-4 fw-bold font-serif text-primary">{buildingRows.length}</div>
+                  <div className="small text-muted">{dashboard?.ongoingProjects ?? 0} Ongoing · {dashboard?.completedProjects ?? 0} Done</div>
+                </div>
+              </div>
+              <div className="col-6 col-xl-3">
+                <div className="glass-card p-3 h-100">
+                  <div className="small text-muted fw-semibold">Flat Availability</div>
+                  <div className="fs-4 fw-bold font-serif text-success">
+                    {flatsSum.available ?? 0} <span className="fs-6 fw-normal text-muted">/ {flatsSum.total ?? flats.length} Open</span>
+                  </div>
+                  <div className="small text-muted">{flatsSum.sold ?? 0} Sold · {flatsSum.reserved ?? 0} Reserved · {flatsSum.landowner ?? 0} Landowner</div>
+                </div>
+              </div>
+              <div className="col-6 col-xl-3">
+                <div className="glass-card p-3 h-100">
+                  <div className="small text-muted fw-semibold">Tracked Flat Area</div>
+                  <div className="fs-4 fw-bold font-serif">{Number(flatsSum.totalSqFt || 0).toLocaleString()} <span className="fs-6 fw-normal text-muted">Sq. Ft.</span></div>
+                  <div className="small text-muted">Across all units</div>
+                </div>
+              </div>
+              <div className="col-6 col-xl-3">
+                <div className="glass-card p-3 h-100">
+                  <div className="small text-muted fw-semibold">Material Stock Health</div>
+                  <div className={`fs-4 fw-bold font-serif ${matSum.lowStockCount > 0 ? 'text-danger' : 'text-success'}`}>
+                    {matSum.lowStockCount > 0 ? `${matSum.lowStockCount} Low Alerts` : 'All Healthy'}
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-link btn-sm p-0 text-decoration-none small"
+                    onClick={() => { setMatFilter({ buildingId: '', category: '', lowStockOnly: true, search: '' }); setTab('materials'); }}
+                  >
+                    {matSum.total ?? materials.length} items tracked →
+                  </button>
+                </div>
               </div>
             </div>
 
             <PdfExportBar
-              label="Inventory Report PDF"
+              label="Inventory Report"
               notify={notify}
               buildUrl={({ period, year, month }) =>
                 api.getInventoryReportPdfUrl({
                   period,
                   year,
                   month,
+                  buildingId: (tab === 'flats' ? flatFilter.buildingId : matFilter.buildingId) || undefined,
+                })
+              }
+              buildCsvUrl={() =>
+                api.getInventoryReportCsvUrl({
                   buildingId: (tab === 'flats' ? flatFilter.buildingId : matFilter.buildingId) || undefined,
                 })
               }
@@ -1013,14 +1125,46 @@ export default function AdminPage() {
           <div className="glass-card p-4 mb-4 projects-filter-bar">
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <div>
-                <h5 className="fw-bold font-serif mb-0">Flat Units Inventory ({filteredFlats.length})</h5>
+                <h5 className="fw-bold font-serif mb-0">Flat Units ({filteredFlats.length})</h5>
                 <small className="text-muted">
-                  Track individual apartment/commercial units, sizes, floors, availability, and buyer/landowner allocations.
+                  Click any flat tile in Floor Grid view or use Table view to assign buyers and change availability.
                 </small>
               </div>
-              <button type="button" className="btn btn-sm btn-success rounded-pill px-3" onClick={() => openCreateFlat(flatFilter.buildingId)}>
-                <i className="bi bi-plus-lg me-1" />Add Flat Unit
-              </button>
+              <div className="d-flex flex-wrap align-items-center gap-2">
+                <div className="btn-group btn-group-sm" role="group" aria-label="Flats View Mode">
+                  <button
+                    type="button"
+                    className={`btn ${flatViewMode === 'grid' ? 'btn-primary' : 'btn-outline-secondary'}`}
+                    onClick={() => setFlatViewMode('grid')}
+                  >
+                    <i className="bi bi-grid-3x3-gap me-1" />Floor Grid
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn ${flatViewMode === 'table' ? 'btn-primary' : 'btn-outline-secondary'}`}
+                    onClick={() => setFlatViewMode('table')}
+                  >
+                    <i className="bi bi-list-ul me-1" />Table
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-primary rounded-pill px-3"
+                  onClick={() => {
+                    setBulkFlatForm((prev) => ({
+                      ...prev,
+                      buildingId: flatFilter.buildingId || (projects[0]?.id ? String(projects[0].id) : ''),
+                    }));
+                    setShowBulkFlatForm((v) => !v);
+                    setShowFlatForm(false);
+                  }}
+                >
+                  <i className="bi bi-layers me-1" />Bulk Generate Floors
+                </button>
+                <button type="button" className="btn btn-sm btn-success rounded-pill px-3" onClick={() => openCreateFlat(flatFilter.buildingId)}>
+                  <i className="bi bi-plus-lg me-1" />Add Flat
+                </button>
+              </div>
             </div>
 
             <div className="row g-3 align-items-center">
@@ -1064,6 +1208,78 @@ export default function AdminPage() {
               </div>
             </div>
           </div>
+
+          {showBulkFlatForm && (
+            <form onSubmit={handleBulkCreateFlats} className="glass-card p-4 mb-4 border-primary">
+              <div className="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h5 className="fw-bold font-serif mb-0">Bulk Generate Building Floor Units</h5>
+                  <small className="text-muted">Automatically generate A-1, B-1 ... A-8, B-8 across floors (existing units are safely kept).</small>
+                </div>
+                <button type="button" className="btn-close" onClick={() => setShowBulkFlatForm(false)} />
+              </div>
+              <div className="row g-3">
+                <div className="col-md-4">
+                  <label className="form-label small fw-semibold">Building *</label>
+                  <select
+                    className="form-select"
+                    required
+                    value={bulkFlatForm.buildingId}
+                    onChange={(e) => setBulkFlatForm({ ...bulkFlatForm, buildingId: e.target.value })}
+                  >
+                    <option value="">Select Building</option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>{p.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="col-6 col-md-2">
+                  <label className="form-label small fw-semibold">From Floor</label>
+                  <input type="number" min="0" max="35" className="form-control" value={bulkFlatForm.floorStart} onChange={(e) => setBulkFlatForm({ ...bulkFlatForm, floorStart: e.target.value })} />
+                </div>
+                <div className="col-6 col-md-2">
+                  <label className="form-label small fw-semibold">To Floor</label>
+                  <input type="number" min="0" max="35" className="form-control" value={bulkFlatForm.floorEnd} onChange={(e) => setBulkFlatForm({ ...bulkFlatForm, floorEnd: e.target.value })} />
+                </div>
+                <div className="col-6 col-md-2">
+                  <label className="form-label small fw-semibold">Unit Series</label>
+                  <input className="form-control" placeholder="A, B, C" value={bulkFlatForm.unitPrefixes} onChange={(e) => setBulkFlatForm({ ...bulkFlatForm, unitPrefixes: e.target.value })} required />
+                </div>
+                <div className="col-6 col-md-2">
+                  <label className="form-label small fw-semibold">Landowner Units</label>
+                  <input className="form-control" placeholder="e.g. C (opt)" value={bulkFlatForm.landownerPrefixes} onChange={(e) => setBulkFlatForm({ ...bulkFlatForm, landownerPrefixes: e.target.value })} />
+                </div>
+                <div className="col-4 col-md-2">
+                  <label className="form-label small fw-semibold">Sq. Ft.</label>
+                  <input type="number" className="form-control" value={bulkFlatForm.areaSqFt} onChange={(e) => setBulkFlatForm({ ...bulkFlatForm, areaSqFt: e.target.value })} />
+                </div>
+                <div className="col-4 col-md-2">
+                  <label className="form-label small fw-semibold">Beds</label>
+                  <input type="number" className="form-control" value={bulkFlatForm.bedrooms} onChange={(e) => setBulkFlatForm({ ...bulkFlatForm, bedrooms: e.target.value })} />
+                </div>
+                <div className="col-4 col-md-2">
+                  <label className="form-label small fw-semibold">Baths</label>
+                  <input type="number" className="form-control" value={bulkFlatForm.bathrooms} onChange={(e) => setBulkFlatForm({ ...bulkFlatForm, bathrooms: e.target.value })} />
+                </div>
+                <div className="col-6 col-md-3">
+                  <label className="form-label small fw-semibold">Facing</label>
+                  <input className="form-control" value={bulkFlatForm.facing} onChange={(e) => setBulkFlatForm({ ...bulkFlatForm, facing: e.target.value })} />
+                </div>
+                <div className="col-6 col-md-3">
+                  <label className="form-label small fw-semibold">Unit Type</label>
+                  <select className="form-select" value={bulkFlatForm.unitType} onChange={(e) => setBulkFlatForm({ ...bulkFlatForm, unitType: e.target.value })}>
+                    <option value="Residential">Residential</option>
+                    <option value="Commercial">Commercial</option>
+                    <option value="Mix">Mix</option>
+                  </select>
+                </div>
+                <div className="col-12 d-flex gap-2">
+                  <button type="submit" className="btn btn-primary rounded-pill px-4 fw-semibold">Generate Units</button>
+                  <button type="button" className="btn btn-outline-secondary rounded-pill px-4" onClick={() => setShowBulkFlatForm(false)}>Cancel</button>
+                </div>
+              </div>
+            </form>
+          )}
 
           {showFlatForm && (
             <form onSubmit={handleSaveFlat} className="glass-card p-4 mb-4 border-primary">
@@ -1220,6 +1436,62 @@ export default function AdminPage() {
             </form>
           )}
 
+          {flatViewMode === 'grid' ? (
+            <div className="d-flex flex-column gap-4">
+              {flatsByBuilding.length === 0 ? (
+                <div className="glass-card p-5 text-center text-muted">
+                  No flat units match your filters. Use &quot;Bulk Generate Floors&quot; to set up units quickly.
+                </div>
+              ) : (
+                flatsByBuilding.map((bGroup) => (
+                  <div key={bGroup.buildingName} className="glass-card p-4">
+                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+                      <h5 className="fw-bold font-serif mb-0">{bGroup.buildingName}</h5>
+                      <div className="d-flex flex-wrap gap-2 small">
+                        <span className="badge bg-success">Available</span>
+                        <span className="badge bg-warning text-dark">Reserved</span>
+                        <span className="badge bg-primary">Sold</span>
+                        <span className="badge bg-info text-dark">Landowner</span>
+                      </div>
+                    </div>
+                    <div className="d-flex flex-column gap-2">
+                      {bGroup.floors.map(([floorLabel, units]) => (
+                        <div key={floorLabel} className="row g-2 align-items-center py-1 border-bottom border-opacity-10">
+                          <div className="col-12 col-md-2 small fw-bold text-muted">{floorLabel}</div>
+                          <div className="col-12 col-md-10 d-flex flex-wrap gap-2">
+                            {units.map((f) => {
+                              const badgeCls = FLAT_BADGE[f.availabilityStatus] || 'bg-secondary';
+                              return (
+                                <button
+                                  key={f.id}
+                                  type="button"
+                                  onClick={() => openEditFlat(f)}
+                                  className="btn btn-sm text-start border rounded-3 p-2"
+                                  style={{ minWidth: '150px', background: 'var(--bg-card)' }}
+                                  title="Click to edit unit or assign buyer"
+                                >
+                                  <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                    <span className="fw-bold">{f.unitNumber}</span>
+                                    <span className={`badge ${badgeCls}`} style={{ fontSize: '0.68rem' }}>{f.availabilityStatus}</span>
+                                  </div>
+                                  <div className="text-muted" style={{ fontSize: '0.74rem' }}>
+                                    {f.areaSqFt ? `${f.areaSqFt} Sq.Ft.` : f.unitType}
+                                  </div>
+                                  <div className="text-truncate small fw-semibold mt-1" style={{ maxWidth: '140px', fontSize: '0.75rem' }}>
+                                    {f.allotteeName || <span className="text-muted fw-normal">Unassigned</span>}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          ) : (
           <div className="glass-card p-4">
             <div className="table-responsive">
               <table className="table align-middle mb-0">
@@ -1259,23 +1531,26 @@ export default function AdminPage() {
                             {f.facing ? ` · ${f.facing}` : ''}
                           </span>
                         </td>
-                        <td style={{ minWidth: '140px' }}>
-                          <div className="d-flex align-items-center gap-2">
-                            <span className={`badge ${FLAT_BADGE[f.availabilityStatus] || 'bg-secondary'}`}>
-                              {f.availabilityStatus}
-                            </span>
-                            <select
-                              className="form-select form-select-sm"
-                              aria-label={`Change status for ${f.unitNumber}`}
-                              value={f.availabilityStatus}
-                              onChange={(e) => handleQuickFlatStatus(f, e.target.value)}
-                            >
-                              <option value="Available">Available</option>
-                              <option value="Reserved">Reserved</option>
-                              <option value="Sold">Sold</option>
-                              <option value="Landowner">Landowner</option>
-                            </select>
-                          </div>
+                        <td style={{ minWidth: '130px' }}>
+                          <select
+                            className={`form-select form-select-sm fw-semibold ${
+                              f.availabilityStatus === 'Available'
+                                ? 'border-success text-success'
+                                : f.availabilityStatus === 'Sold'
+                                ? 'border-primary text-primary'
+                                : f.availabilityStatus === 'Reserved'
+                                ? 'border-warning'
+                                : 'border-info'
+                            }`}
+                            aria-label={`Change status for ${f.unitNumber}`}
+                            value={f.availabilityStatus}
+                            onChange={(e) => handleQuickFlatStatus(f, e.target.value)}
+                          >
+                            <option value="Available">Available</option>
+                            <option value="Reserved">Reserved</option>
+                            <option value="Sold">Sold</option>
+                            <option value="Landowner">Landowner</option>
+                          </select>
                         </td>
                         <td className="small">
                           <div>{f.allotteeName || <span className="text-muted">—</span>}</div>
@@ -1296,6 +1571,7 @@ export default function AdminPage() {
               </table>
             </div>
           </div>
+          )}
         </div>
       )}
 
