@@ -1,10 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
 
 export default function ProjectCard({ project, accent = 'primary', delay = 0 }) {
-  const { isSaved, toggleSaveProject } = useApp();
-  const saved = isSaved(project.slug);
   const statusClass = (project.statusText || 'Ongoing').toLowerCase();
   const features = (project.structuralFeatures || '')
     .split(/[,;|]/)
@@ -73,23 +70,6 @@ export default function ProjectCard({ project, accent = 'primary', delay = 0 }) 
               <span>View Project Details</span>
               <i className="bi bi-arrow-right" />
             </span>
-            <button
-              type="button"
-              className={`btn btn-sm rounded-circle d-inline-flex align-items-center justify-content-center ${
-                saved ? 'btn-danger text-white' : 'btn-outline-secondary'
-              }`}
-              style={{ width: '36px', height: '36px', padding: 0, position: 'relative', zIndex: 2 }}
-              title={saved ? 'Remove from Favorites' : 'Save to Favorites'}
-              aria-label={saved ? 'Remove from Favorites' : 'Save to Favorites'}
-              aria-pressed={saved}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                toggleSaveProject(project);
-              }}
-            >
-              <i className={`bi ${saved ? 'bi-heart-fill' : 'bi-heart'}`} />
-            </button>
           </div>
         </div>
       </div>

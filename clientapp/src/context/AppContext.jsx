@@ -7,14 +7,6 @@ export function AppProvider({ children }) {
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
   const [user, setUser] = useState({ isAuthenticated: false, loading: true });
   const [toasts, setToasts] = useState([]);
-  const [savedSlugs, setSavedSlugs] = useState(() => {
-    try {
-      const raw = localStorage.getItem('saved_project_slugs');
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-bs-theme', theme);
@@ -53,31 +45,6 @@ export function AppProvider({ children }) {
     }
   };
 
-  const isSaved = useCallback((slug) => savedSlugs.includes(slug), [savedSlugs]);
-
-  const toggleSaveProject = useCallback(
-    (project) => {
-      if (!project?.slug) return;
-      setSavedSlugs((prev) => {
-        const exists = prev.includes(project.slug);
-        const next = exists ? prev.filter((s) => s !== project.slug) : [...prev, project.slug];
-        try {
-          localStorage.setItem('saved_project_slugs', JSON.stringify(next));
-        } catch {
-          // Ignore storage quota errors
-        }
-        notify(
-          exists
-            ? `Removed ${project.name || 'project'} from favorites`
-            : `Saved ${project.name || 'project'} to favorites`,
-          exists ? 'info' : 'success'
-        );
-        return next;
-      });
-    },
-    [notify]
-  );
-
   return (
     <AppContext.Provider
       value={{
@@ -89,9 +56,6 @@ export function AppProvider({ children }) {
         logout,
         toasts,
         notify,
-        savedSlugs,
-        isSaved,
-        toggleSaveProject,
       }}
     >
       {children}
