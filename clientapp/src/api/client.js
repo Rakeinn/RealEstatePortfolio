@@ -129,4 +129,60 @@ export const api = {
       body: JSON.stringify(payload),
     }),
   deleteMaterial: (id) => request(`/api/admin/inventory/materials/${id}`, { method: 'DELETE' }),
+
+  // Finance & Accounting (Admin/Editor)
+  getFinanceSummary: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.company) qs.set('company', params.company);
+    if (params.buildingId) qs.set('buildingId', params.buildingId);
+    const q = qs.toString();
+    return request(`/api/admin/finance/summary${q ? `?${q}` : ''}`);
+  },
+  getFinanceAccounts: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.category) qs.set('category', params.category);
+    if (params.company) qs.set('company', params.company);
+    if (params.buildingId) qs.set('buildingId', params.buildingId);
+    if (params.search) qs.set('search', params.search);
+    if (params.onlyNonZero) qs.set('onlyNonZero', 'true');
+    const q = qs.toString();
+    return request(`/api/admin/finance/accounts${q ? `?${q}` : ''}`);
+  },
+  getFinanceAccountLedger: (id) => request(`/api/admin/finance/accounts/${id}`),
+  createFinanceAccount: (payload) =>
+    request('/api/admin/finance/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  updateFinanceAccount: (id, payload) =>
+    request(`/api/admin/finance/accounts/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  deleteFinanceAccount: (id) => request(`/api/admin/finance/accounts/${id}`, { method: 'DELETE' }),
+  getFinanceTransactions: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.accountId) qs.set('accountId', params.accountId);
+    if (params.category) qs.set('category', params.category);
+    if (params.company) qs.set('company', params.company);
+    if (params.buildingId) qs.set('buildingId', params.buildingId);
+    if (params.search) qs.set('search', params.search);
+    const q = qs.toString();
+    return request(`/api/admin/finance/transactions${q ? `?${q}` : ''}`);
+  },
+  createFinanceTransaction: (payload) =>
+    request('/api/admin/finance/transactions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  updateFinanceTransaction: (id, payload) =>
+    request(`/api/admin/finance/transactions/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  deleteFinanceTransaction: (id) => request(`/api/admin/finance/transactions/${id}`, { method: 'DELETE' }),
 };

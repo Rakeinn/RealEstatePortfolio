@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { useApp } from '../context/AppContext';
+import FinancePanel from '../components/FinancePanel';
 
 const EMPTY_PROJECT_FORM = {
   name: '',
@@ -464,6 +465,13 @@ export default function AdminPage() {
             {matSum.lowStockCount > 0 && (
               <span className="badge bg-danger rounded-pill ms-1">{matSum.lowStockCount}</span>
             )}
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm rounded-pill px-3 ${tab === 'finance' ? 'btn-primary' : 'btn-outline-secondary'}`}
+            onClick={() => setTab('finance')}
+          >
+            <i className="bi bi-cash-coin me-1" />Finance &amp; Accounts
           </button>
           <button
             type="button"
@@ -1340,7 +1348,18 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* ==================== 5. INQUIRIES / LEADS ==================== */}
+      {/* ==================== 5. FINANCE & ACCOUNTING ==================== */}
+      {tab === 'finance' && (
+        <FinancePanel
+          buildings={buildings}
+          showToast={(msg, type) => {
+            setStatusMsg(msg);
+            notify(msg, type);
+          }}
+        />
+      )}
+
+      {/* ==================== 6. INQUIRIES / LEADS ==================== */}
       {tab === 'leads' && (
         <div className="glass-card p-4">
           <div className="table-responsive">

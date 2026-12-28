@@ -18,6 +18,8 @@ namespace RealEstatePortfolio.Data
         public DbSet<Review> Reviews => Set<Review>();
         public DbSet<FlatUnit> FlatUnits => Set<FlatUnit>();
         public DbSet<BuildingMaterial> BuildingMaterials => Set<BuildingMaterial>();
+        public DbSet<FinanceAccount> FinanceAccounts => Set<FinanceAccount>();
+        public DbSet<FinanceTransaction> FinanceTransactions => Set<FinanceTransaction>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -83,6 +85,35 @@ namespace RealEstatePortfolio.Data
                 entity.HasOne(m => m.Building)
                       .WithMany(b => b.Materials)
                       .HasForeignKey(m => m.BuildingId)
+                      .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // FinanceAccount configuration
+            builder.Entity<FinanceAccount>(entity =>
+            {
+                entity.HasIndex(a => a.Category);
+                entity.HasIndex(a => a.Company);
+                entity.HasIndex(a => new { a.AccountCode, a.Category, a.Company }).IsUnique();
+                entity.HasOne(a => a.Building)
+                      .WithMany()
+                      .HasForeignKey(a => a.BuildingId)
+                      .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // FinanceTransaction configuration
+            builder.Entity<FinanceTransaction>(entity =>
+            {
+                entity.HasIndex(t => t.EntryDate);
+                entity.HasIndex(t => t.VoucherNo);
+                entity.Property(t => t.CreditAmount).HasColumnType("decimal(18,2)");
+                entity.Property(t => t.DebitAmount).HasColumnType("decimal(18,2)");
+                entity.HasOne(t => t.Account)
+                      .WithMany(a => a.Transactions)
+                      .HasForeignKey(t => t.AccountId)
+                      .OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(t => t.Building)
+                      .WithMany()
+                      .HasForeignKey(t => t.BuildingId)
                       .OnDelete(DeleteBehavior.SetNull);
             });
         }
