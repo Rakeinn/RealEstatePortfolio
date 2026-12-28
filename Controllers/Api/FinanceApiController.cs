@@ -130,6 +130,10 @@ namespace RealEstatePortfolio.Controllers.Api
                     t.VoucherNo,
                     t.Description,
                     t.PaymentMethod,
+                    t.EntryKind,
+                    t.PeriodMonth,
+                    t.UnitQty,
+                    t.UnitRate,
                     t.CreditAmount,
                     t.DebitAmount
                 })
@@ -264,6 +268,10 @@ namespace RealEstatePortfolio.Controllers.Api
                         t.VoucherNo,
                         t.Description,
                         t.PaymentMethod,
+                        t.EntryKind,
+                        t.PeriodMonth,
+                        t.UnitQty,
+                        t.UnitRate,
                         t.CreditAmount,
                         t.DebitAmount,
                         runningBalance = running,
@@ -443,8 +451,12 @@ namespace RealEstatePortfolio.Controllers.Api
             [FromQuery] string? category,
             [FromQuery] string? company,
             [FromQuery] int? buildingId,
-            [FromQuery] string? search)
+            [FromQuery] string? entryKind,
+            [FromQuery] string? periodMonth,
+            [FromQuery] string? search,
+            [FromQuery] int limit = 500)
         {
+            var safeLimit = Math.Clamp(limit, 1, 1000);
             var query = _context.FinanceTransactions
                 .AsNoTracking()
                 .Include(t => t.Account)
@@ -471,19 +483,30 @@ namespace RealEstatePortfolio.Controllers.Api
                 query = query.Where(t => t.BuildingId == buildingId.Value || (t.Account != null && t.Account.BuildingId == buildingId.Value));
             }
 
+            if (!string.IsNullOrWhiteSpace(entryKind))
+            {
+                query = query.Where(t => t.EntryKind == entryKind.Trim());
+            }
+
+            if (!string.IsNullOrWhiteSpace(periodMonth))
+            {
+                query = query.Where(t => t.PeriodMonth == periodMonth.Trim());
+            }
+
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var term = search.Trim().ToLower();
                 query = query.Where(t =>
                     t.Description.ToLower().Contains(term) ||
                     t.VoucherNo.ToLower().Contains(term) ||
+                    (t.PeriodMonth != null && t.PeriodMonth.ToLower().Contains(term)) ||
                     (t.Account != null && (t.Account.AccountName.ToLower().Contains(term) || t.Account.AccountCode.ToLower().Contains(term))));
             }
 
             var items = await query
                 .OrderByDescending(t => t.EntryDate)
                 .ThenByDescending(t => t.Id)
-                .Take(250)
+                .Take(safeLimit)
                 .Select(t => new
                 {
                     t.Id,
@@ -498,6 +521,10 @@ namespace RealEstatePortfolio.Controllers.Api
                     t.VoucherNo,
                     t.Description,
                     t.PaymentMethod,
+                    t.EntryKind,
+                    t.PeriodMonth,
+                    t.UnitQty,
+                    t.UnitRate,
                     t.CreditAmount,
                     t.DebitAmount,
                     t.Notes,
@@ -527,26 +554,22 @@ namespace RealEstatePortfolio.Controllers.Api
                 return BadRequest(new { error = "Selected project site does not exist." });
             }
 
-            if (dto.CreditAmount < 0 || dto.DebitAmount < 0)
+            var validation = NormalizeAndValidateVoucherAmounts(dto, account.Category, out var credit, out var debit, out var entryKind);
+            if (validation != null)
             {
-                return BadRequest(new { error = "Amounts cannot be negative." });
-            }
-
-            if (dto.CreditAmount == 0 && dto.DebitAmount == 0)
-            {
-                return BadRequest(new { error = "Enter either a Credit (Bill/Accrual) or Debit (Payment/Settlement) amount." });
+                return validation;
             }
 
             var entryDate = dto.EntryDate.HasValue
-                ? DateTime.SpecifyKind(dto.EntryDate.Value.Date == dto.EntryDate.Value ? dto.EntryDate.Value : dto.EntryDate.Value, DateTimeKind.Utc)
+                ? DateTime.SpecifyKind(dto.EntryDate.Value, DateTimeKind.Utc)
                 : DateTime.UtcNow;
 
             var method = string.IsNullOrWhiteSpace(dto.PaymentMethod)
-                ? FinancePaymentMethods.Cash
+                ? (debit > 0m ? FinancePaymentMethods.Cash : FinancePaymentMethods.JournalBill)
                 : dto.PaymentMethod.Trim();
 
             var voucherNo = string.IsNullOrWhiteSpace(dto.VoucherNo)
-                ? $"{(dto.DebitAmount > 0 ? "PV" : "JV")}-{DateTime.UtcNow:yyMMddHHmm}"
+                ? $"{(debit > 0m ? "PV" : "JV")}-{DateTime.UtcNow:yyMMddHHmm}"
                 : dto.VoucherNo.Trim();
 
             var tx = new FinanceTransaction
@@ -557,8 +580,12 @@ namespace RealEstatePortfolio.Controllers.Api
                 VoucherNo = voucherNo,
                 Description = dto.Description.Trim(),
                 PaymentMethod = method,
-                CreditAmount = dto.CreditAmount,
-                DebitAmount = dto.DebitAmount,
+                EntryKind = entryKind,
+                PeriodMonth = dto.PeriodMonth?.Trim(),
+                UnitQty = dto.UnitQty,
+                UnitRate = dto.UnitRate,
+                CreditAmount = credit,
+                DebitAmount = debit,
                 Notes = dto.Notes?.Trim(),
                 CreatedAt = DateTime.UtcNow
             };
@@ -584,20 +611,16 @@ namespace RealEstatePortfolio.Controllers.Api
                 return NotFound(new { error = "Voucher entry not found." });
             }
 
-            if (dto.CreditAmount < 0 || dto.DebitAmount < 0)
-            {
-                return BadRequest(new { error = "Amounts cannot be negative." });
-            }
-
-            if (dto.CreditAmount == 0 && dto.DebitAmount == 0)
-            {
-                return BadRequest(new { error = "Enter either a Credit or Debit amount." });
-            }
-
             var account = await _context.FinanceAccounts.FindAsync(dto.AccountId);
             if (account == null)
             {
                 return BadRequest(new { error = "Selected ledger account does not exist." });
+            }
+
+            var validation = NormalizeAndValidateVoucherAmounts(dto, account.Category, out var credit, out var debit, out var entryKind);
+            if (validation != null)
+            {
+                return validation;
             }
 
             tx.AccountId = dto.AccountId;
@@ -609,13 +632,170 @@ namespace RealEstatePortfolio.Controllers.Api
             tx.VoucherNo = string.IsNullOrWhiteSpace(dto.VoucherNo) ? tx.VoucherNo : dto.VoucherNo.Trim();
             tx.Description = dto.Description.Trim();
             tx.PaymentMethod = string.IsNullOrWhiteSpace(dto.PaymentMethod) ? tx.PaymentMethod : dto.PaymentMethod.Trim();
-            tx.CreditAmount = dto.CreditAmount;
-            tx.DebitAmount = dto.DebitAmount;
+            tx.EntryKind = entryKind;
+            tx.PeriodMonth = dto.PeriodMonth?.Trim();
+            tx.UnitQty = dto.UnitQty;
+            tx.UnitRate = dto.UnitRate;
+            tx.CreditAmount = credit;
+            tx.DebitAmount = debit;
             tx.Notes = dto.Notes?.Trim();
             account.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
             return Ok(new { message = "Voucher updated.", id = tx.Id });
+        }
+
+        [HttpGet("monthly-due")]
+        public async Task<IActionResult> GetMonthlyDueSheet([FromQuery] string? company, [FromQuery] int? buildingId)
+        {
+            var query = _context.FinanceAccounts
+                .AsNoTracking()
+                .Include(a => a.Building)
+                .Include(a => a.Transactions)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(company))
+            {
+                query = query.Where(a => a.Company == company.Trim());
+            }
+
+            if (buildingId.HasValue)
+            {
+                query = query.Where(a => a.BuildingId == buildingId.Value ||
+                    a.Transactions.Any(t => t.BuildingId == buildingId.Value));
+            }
+
+            var accounts = await query.OrderBy(a => a.AccountCode).ThenBy(a => a.AccountName).ToListAsync();
+
+            object MapRow(FinanceAccount a)
+            {
+                var cr = a.Transactions.Sum(t => t.CreditAmount);
+                var dr = a.Transactions.Sum(t => t.DebitAmount);
+                return new
+                {
+                    a.Id,
+                    a.AccountCode,
+                    a.AccountName,
+                    a.Category,
+                    a.Company,
+                    a.DesignationOrWork,
+                    buildingName = a.Building?.Name,
+                    totalCredit = cr,
+                    totalDebit = dr,
+                    balance = cr - dr
+                };
+            }
+
+            var contractors = accounts.Where(a => a.Category == FinanceAccountCategories.Payable).Select(MapRow).ToList();
+            var staff = accounts.Where(a => a.Category == FinanceAccountCategories.Salary).Select(MapRow).ToList();
+            var profitShares = accounts.Where(a => a.Category == FinanceAccountCategories.InvestmentProfit).Select(MapRow).ToList();
+
+            return Ok(new
+            {
+                contractors,
+                staff,
+                profitShares
+            });
+        }
+
+        [HttpGet("report/csv")]
+        public async Task<IActionResult> DownloadCsvReport(
+            [FromQuery] string period = "all",
+            [FromQuery] int? year = null,
+            [FromQuery] int? month = null,
+            [FromQuery] string? company = null,
+            [FromQuery] string? category = null,
+            [FromQuery] int? buildingId = null,
+            [FromQuery] int? accountId = null)
+        {
+            var normalizedPeriod = (period ?? "all").Trim().ToLowerInvariant();
+            var targetYear = year ?? DateTime.UtcNow.Year;
+            var targetMonth = Math.Clamp(month ?? DateTime.UtcNow.Month, 1, 12);
+
+            DateTime? rangeStart = null;
+            DateTime? rangeEnd = null;
+            if (normalizedPeriod == "monthly")
+            {
+                rangeStart = new DateTime(targetYear, targetMonth, 1, 0, 0, 0, DateTimeKind.Utc);
+                rangeEnd = rangeStart.Value.AddMonths(1);
+            }
+            else if (normalizedPeriod == "yearly")
+            {
+                rangeStart = new DateTime(targetYear, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                rangeEnd = rangeStart.Value.AddYears(1);
+            }
+
+            var query = _context.FinanceTransactions
+                .AsNoTracking()
+                .Include(t => t.Account)
+                .Include(t => t.Building)
+                .AsQueryable();
+
+            if (accountId.HasValue)
+            {
+                query = query.Where(t => t.AccountId == accountId.Value);
+            }
+            if (!string.IsNullOrWhiteSpace(company))
+            {
+                query = query.Where(t => t.Account != null && t.Account.Company == company.Trim());
+            }
+            if (!string.IsNullOrWhiteSpace(category))
+            {
+                query = query.Where(t => t.Account != null && t.Account.Category == category.Trim());
+            }
+            if (buildingId.HasValue)
+            {
+                query = query.Where(t => t.BuildingId == buildingId.Value || (t.Account != null && t.Account.BuildingId == buildingId.Value));
+            }
+            if (rangeStart.HasValue)
+            {
+                query = query.Where(t => t.EntryDate >= rangeStart.Value && t.EntryDate < rangeEnd!.Value);
+            }
+
+            var rows = await query
+                .OrderBy(t => t.Account != null ? t.Account.Category : "")
+                .ThenBy(t => t.Account != null ? t.Account.AccountCode : "")
+                .ThenBy(t => t.EntryDate)
+                .ThenBy(t => t.Id)
+                .ToListAsync();
+
+            static string CsvEscape(string? val)
+            {
+                var s = val ?? "";
+                if (s.Contains('"') || s.Contains(',') || s.Contains('\n') || s.Contains('\r'))
+                {
+                    return $"\"{s.Replace("\"", "\"\"")}\"";
+                }
+                return s;
+            }
+
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("Date,Voucher/Memo,Account Code,Party / Account Name,Category,Company,Project Site,Entry Kind,Period Month,Qty,Rate,Payment Method,Description,Credit (BDT),Debit (BDT),Notes");
+            foreach (var t in rows)
+            {
+                sb.AppendLine(string.Join(",",
+                    t.EntryDate.ToString("yyyy-MM-dd"),
+                    CsvEscape(t.VoucherNo),
+                    CsvEscape(t.Account?.AccountCode),
+                    CsvEscape(t.Account?.AccountName),
+                    CsvEscape(t.Account?.Category),
+                    CsvEscape(t.Account?.Company),
+                    CsvEscape(t.Building?.Name ?? t.Account?.Building?.Name),
+                    CsvEscape(t.EntryKind),
+                    CsvEscape(t.PeriodMonth),
+                    t.UnitQty?.ToString("0.##") ?? "",
+                    t.UnitRate?.ToString("0.##") ?? "",
+                    CsvEscape(t.PaymentMethod),
+                    CsvEscape(t.Description),
+                    t.CreditAmount.ToString("0.00"),
+                    t.DebitAmount.ToString("0.00"),
+                    CsvEscape(t.Notes)));
+            }
+
+            var utf8WithBom = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
+            var bytes = utf8WithBom.GetBytes(sb.ToString());
+            var slug = accountId.HasValue ? $"ledger-account-{accountId}" : $"finance-{normalizedPeriod}";
+            return File(bytes, "text/csv; charset=utf-8", $"{slug}.csv");
         }
 
         [HttpDelete("transactions/{id:int}")]
@@ -793,6 +973,60 @@ namespace RealEstatePortfolio.Controllers.Api
             return File(pdfBytes, "application/pdf", $"{fileSlug}.pdf");
         }
 
+        private IActionResult? NormalizeAndValidateVoucherAmounts(
+            FinanceTransactionUpsertDto dto,
+            string category,
+            out decimal credit,
+            out decimal debit,
+            out string entryKind)
+        {
+            credit = dto.CreditAmount;
+            debit = dto.DebitAmount;
+            entryKind = ResolveEntryKind(category, dto.EntryKind, credit, debit);
+
+            if ((dto.UnitQty ?? 0m) < 0m || (dto.UnitRate ?? 0m) < 0m)
+            {
+                return BadRequest(new { error = "Quantity and unit rate cannot be negative." });
+            }
+
+            if (dto.UnitQty is > 0m && dto.UnitRate is > 0m && credit == 0m && debit == 0m)
+            {
+                credit = Math.Round(dto.UnitQty.Value * dto.UnitRate.Value, 2);
+                entryKind = ResolveEntryKind(category, dto.EntryKind, credit, debit);
+            }
+
+            if (credit < 0m || debit < 0m)
+            {
+                return BadRequest(new { error = "Amounts cannot be negative." });
+            }
+
+            if (credit == 0m && debit == 0m)
+            {
+                return BadRequest(new { error = "Enter either a Credit (Bill/Accrual) or Debit (Payment/Settlement) amount." });
+            }
+
+            return null;
+        }
+
+        private static string ResolveEntryKind(string category, string? requestedKind, decimal credit, decimal debit)
+        {
+            if (!string.IsNullOrWhiteSpace(requestedKind))
+            {
+                return requestedKind.Trim();
+            }
+
+            return category switch
+            {
+                FinanceAccountCategories.Investment => credit >= debit ? "Investment" : "Withdrawal",
+                FinanceAccountCategories.InvestmentProfit => credit >= debit ? "Profit" : "Cash",
+                FinanceAccountCategories.Salary => credit >= debit ? "Salary" : "Cash",
+                FinanceAccountCategories.DirectorCapital => "Capital",
+                FinanceAccountCategories.DirectorBonus => "Bonus",
+                FinanceAccountCategories.Receivable => credit >= debit ? "Receivable" : "Collection",
+                _ => credit >= debit ? "Bill" : "Cash"
+            };
+        }
+
         private async Task<string> GenerateNextCodeAsync(string category, string company)
         {
             var prefix = category switch
@@ -801,6 +1035,7 @@ namespace RealEstatePortfolio.Controllers.Api
                 FinanceAccountCategories.Investment => "INV",
                 FinanceAccountCategories.InvestmentProfit => "PRF",
                 FinanceAccountCategories.DirectorCapital => "DC",
+                FinanceAccountCategories.DirectorBonus => "DB",
                 FinanceAccountCategories.Salary => "SAL",
                 FinanceAccountCategories.Receivable => "RCV",
                 _ => "ACC"
@@ -867,6 +1102,15 @@ namespace RealEstatePortfolio.Controllers.Api
 
         public decimal CreditAmount { get; set; }
         public decimal DebitAmount { get; set; }
+
+        [StringLength(40)]
+        public string? EntryKind { get; set; }
+
+        [StringLength(30)]
+        public string? PeriodMonth { get; set; }
+
+        public decimal? UnitQty { get; set; }
+        public decimal? UnitRate { get; set; }
 
         [StringLength(500)]
         public string? Notes { get; set; }

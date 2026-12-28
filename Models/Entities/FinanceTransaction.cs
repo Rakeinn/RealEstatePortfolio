@@ -59,6 +59,22 @@ namespace RealEstatePortfolio.Models.Entities
 
         public decimal DebitAmount { get; set; }
 
+        /// <summary>
+        /// Workbook classification such as Bill, Cash, Advance, Investment, Withdrawal, Salary, Profit, Bonus, Opening, Receivable.
+        /// </summary>
+        [StringLength(40)]
+        public string? EntryKind { get; set; }
+
+        /// <summary>
+        /// Accounting month label (e.g. January..December) for Salary and Investment Profit schedules.
+        /// </summary>
+        [StringLength(30)]
+        public string? PeriodMonth { get; set; }
+
+        public decimal? UnitQty { get; set; }
+
+        public decimal? UnitRate { get; set; }
+
         [StringLength(500)]
         public string? Notes { get; set; }
 

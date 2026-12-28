@@ -9,6 +9,7 @@ namespace RealEstatePortfolio.Models.Entities
         public const string Investment = "Investment";
         public const string InvestmentProfit = "InvestmentProfit";
         public const string DirectorCapital = "DirectorCapital";
+        public const string DirectorBonus = "DirectorBonus";
         public const string Salary = "Salary";
         public const string Receivable = "Receivable";
 
@@ -18,6 +19,7 @@ namespace RealEstatePortfolio.Models.Entities
             Investment,
             InvestmentProfit,
             DirectorCapital,
+            DirectorBonus,
             Salary,
             Receivable
         };

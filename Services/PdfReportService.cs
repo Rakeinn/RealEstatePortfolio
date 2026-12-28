@@ -239,6 +239,20 @@ namespace RealEstatePortfolio.Services
                                 }
                             }
                         });
+
+                        // 5. Workbook Sign-off Blocks
+                        col.Item().PaddingTop(18).Row(row =>
+                        {
+                            row.Spacing(24);
+                            foreach (var role in new[] { "Accountant", "Auditor / Inspector", "Managing Director", "Chairman" })
+                            {
+                                row.RelativeItem().Column(sig =>
+                                {
+                                    sig.Item().LineHorizontal(0.8f).LineColor(Colors.Grey.Darken1);
+                                    sig.Item().PaddingTop(3).AlignCenter().Text(role).FontSize(8).SemiBold().FontColor(Colors.Grey.Darken2);
+                                });
+                            }
+                        });
                     });
 
                     page.Footer().AlignCenter().Text(x =>

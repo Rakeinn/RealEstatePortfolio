@@ -160,6 +160,13 @@ export const api = {
     return request(`/api/admin/finance/accounts${q ? `?${q}` : ''}`);
   },
   getFinanceAccountLedger: (id) => request(`/api/admin/finance/accounts/${id}`),
+  getFinanceMonthlyDue: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.company) qs.set('company', params.company);
+    if (params.buildingId) qs.set('buildingId', params.buildingId);
+    const q = qs.toString();
+    return request(`/api/admin/finance/monthly-due${q ? `?${q}` : ''}`);
+  },
   createFinanceAccount: (payload) =>
     request('/api/admin/finance/accounts', {
       method: 'POST',
@@ -179,6 +186,9 @@ export const api = {
     if (params.category) qs.set('category', params.category);
     if (params.company) qs.set('company', params.company);
     if (params.buildingId) qs.set('buildingId', params.buildingId);
+    if (params.entryKind) qs.set('entryKind', params.entryKind);
+    if (params.periodMonth) qs.set('periodMonth', params.periodMonth);
+    if (params.limit) qs.set('limit', params.limit);
     if (params.search) qs.set('search', params.search);
     const q = qs.toString();
     return request(`/api/admin/finance/transactions${q ? `?${q}` : ''}`);
@@ -207,6 +217,18 @@ export const api = {
     if (params.buildingId) qs.set('buildingId', params.buildingId);
     const q = qs.toString();
     return `/api/admin/finance/report/pdf${q ? `?${q}` : ''}`;
+  },
+  getFinanceReportCsvUrl: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.period) qs.set('period', params.period);
+    if (params.year) qs.set('year', params.year);
+    if (params.month) qs.set('month', params.month);
+    if (params.company) qs.set('company', params.company);
+    if (params.category) qs.set('category', params.category);
+    if (params.buildingId) qs.set('buildingId', params.buildingId);
+    if (params.accountId) qs.set('accountId', params.accountId);
+    const q = qs.toString();
+    return `/api/admin/finance/report/csv${q ? `?${q}` : ''}`;
   },
   getInventoryReportPdfUrl: (params = {}) => {
     const qs = new URLSearchParams();

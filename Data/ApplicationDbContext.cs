@@ -107,6 +107,8 @@ namespace RealEstatePortfolio.Data
                 entity.HasIndex(t => t.VoucherNo);
                 entity.Property(t => t.CreditAmount).HasColumnType("decimal(18,2)");
                 entity.Property(t => t.DebitAmount).HasColumnType("decimal(18,2)");
+                entity.Property(t => t.UnitQty).HasColumnType("decimal(18,2)");
+                entity.Property(t => t.UnitRate).HasColumnType("decimal(18,2)");
                 entity.HasOne(t => t.Account)
                       .WithMany(a => a.Transactions)
                       .HasForeignKey(t => t.AccountId)

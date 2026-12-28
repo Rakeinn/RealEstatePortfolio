@@ -11,25 +11,27 @@ const YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027];
  * Shared PDF report export bar allowing Monthly, Yearly, or All-Time downloads
  * for both Inventory and Finance modules.
  */
-export default function PdfExportBar({ buildUrl, label = 'PDF Report', notify }) {
+export default function PdfExportBar({ buildUrl, buildCsvUrl, label = 'PDF Report', notify }) {
   const now = new Date();
   const [period, setPeriod] = useState('all'); // 'all' | 'yearly' | 'monthly'
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
-  const [downloading, setDownloading] = useState(false);
+  const [downloading, setDownloading] = useState('');
 
-  const triggerDownload = async (selectedPeriod = period) => {
-    setDownloading(true);
+  const triggerDownload = async (format = 'pdf') => {
+    setDownloading(format);
     try {
-      const url = buildUrl({ period: selectedPeriod, year, month });
+      const builder = format === 'csv' ? buildCsvUrl : buildUrl;
+      const url = builder({ period, year, month });
       const res = await fetch(url, { credentials: 'include' });
       if (!res.ok) {
-        throw new Error(`Could not generate PDF (${res.status})`);
+        throw new Error(`Could not generate ${format.toUpperCase()} (${res.status})`);
       }
       const blob = await res.blob();
       const cd = res.headers.get('content-disposition') || '';
       const match = cd.match(/filename="?([^"]+)"?/i);
-      const filename = match?.[1] || `${label.toLowerCase().replace(/\s+/g, '-')}-${selectedPeriod}.pdf`;
+      const ext = format === 'csv' ? 'csv' : 'pdf';
+      const filename = match?.[1] || `${label.toLowerCase().replace(/\s+/g, '-')}-${period}.${ext}`;
 
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -41,9 +43,9 @@ export default function PdfExportBar({ buildUrl, label = 'PDF Report', notify })
       URL.revokeObjectURL(objectUrl);
       notify?.(`Downloaded ${filename}`);
     } catch (err) {
-      notify?.(err.message || 'Failed to download PDF report.', 'danger');
+      notify?.(err.message || `Failed to download ${format.toUpperCase()} report.`, 'danger');
     } finally {
-      setDownloading(false);
+      setDownloading('');
     }
   };
 
@@ -53,7 +55,9 @@ export default function PdfExportBar({ buildUrl, label = 'PDF Report', notify })
         <i className="bi bi-file-earmark-pdf-fill text-danger fs-5" />
         <div>
           <div className="small fw-bold">{label} Export</div>
-          <div className="text-muted" style={{ fontSize: '0.75rem' }}>Download Monthly, Yearly, or Complete statement PDF</div>
+          <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+            Download Monthly, Yearly, or Complete statement PDF{buildCsvUrl ? ' / Excel CSV' : ''}
+          </div>
         </div>
       </div>
 
@@ -101,12 +105,24 @@ export default function PdfExportBar({ buildUrl, label = 'PDF Report', notify })
         <button
           type="button"
           className="btn btn-danger btn-sm rounded-pill px-3 fw-semibold"
-          disabled={downloading}
-          onClick={() => triggerDownload(period)}
+          disabled={Boolean(downloading)}
+          onClick={() => triggerDownload('pdf')}
         >
           <i className="bi bi-download me-1" />
-          {downloading ? 'Generating...' : 'Download PDF'}
+          {downloading === 'pdf' ? 'Generating...' : 'Download PDF'}
         </button>
+
+        {buildCsvUrl && (
+          <button
+            type="button"
+            className="btn btn-success btn-sm rounded-pill px-3 fw-semibold"
+            disabled={Boolean(downloading)}
+            onClick={() => triggerDownload('csv')}
+          >
+            <i className="bi bi-file-earmark-spreadsheet me-1" />
+            {downloading === 'csv' ? 'Exporting...' : 'Excel CSV'}
+          </button>
+        )}
       </div>
     </div>
   );
