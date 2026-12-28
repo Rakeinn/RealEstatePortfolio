@@ -14,94 +14,90 @@ const ENTRY_KINDS = [
   'Salary', 'Profit', 'Bonus', 'Opening', 'Receivable', 'Collection',
 ];
 
-const WORKBOOK_TABS = [
-  { id: 'master', label: 'Master Balance Sheet', subtitle: 'All 6 Books & Monthly Due', icon: 'bi-grid-1x2-fill', category: '' },
-  { id: 'Payable', label: 'Payables (Contractors)', subtitle: 'Bills, Memos & Cash Paid', icon: 'bi-truck', category: 'Payable' },
-  { id: 'Investment', label: 'Investments (Principal)', subtitle: 'Deposits & Withdrawals', icon: 'bi-piggy-bank', category: 'Investment' },
-  { id: 'InvestmentProfit', label: 'Investment Profit', subtitle: 'Monthly Profit & Payouts', icon: 'bi-graph-up-arrow', category: 'InvestmentProfit' },
-  { id: 'Director', label: 'Director Capital & Bonus', subtitle: 'Share Capital & Bonus Books', icon: 'bi-award', category: 'DirectorCapital' },
-  { id: 'Salary', label: 'Salary & Allowances', subtitle: 'Monthly Payroll & Advances', icon: 'bi-people-fill', category: 'Salary' },
-  { id: 'Receivable', label: 'Client Receivables', subtitle: 'Flat Sales & Collections', icon: 'bi-house-check', category: 'Receivable' },
-  { id: 'vouchers', label: 'All Vouchers', subtitle: 'Cross-Book Journal', icon: 'bi-journal-text', category: '' },
+const WORKBOOKS = [
+  { id: 'Payable', fileName: 'Payable_Payment_2024-2025.xlsx', shortLabel: 'Payables', sheetTitle: 'Payable Account (Contractor & Supplier Bills)', defaultCompany: 'Recent Living Ltd', defaultFiscal: '01.06.2024 - 14.09.2025 FY', category: 'Payable' },
+  { id: 'Investment', fileName: 'Investment_2024-2025.xlsx', shortLabel: 'Investment', sheetTitle: 'Investment Principal Account', defaultCompany: 'Recent Living Ltd', defaultFiscal: '01.06.2024 - 30.06.2025 FY', category: 'Investment' },
+  { id: 'InvestmentProfit', fileName: 'Investment_Profit_2024-2025.xlsx', shortLabel: 'Inv. Profit', sheetTitle: 'Profit of Investment Account', defaultCompany: 'Recent Living Ltd', defaultFiscal: '01.06.2024 - 30.06.2025 FY', category: 'InvestmentProfit' },
+  { id: 'DirectorCapital', fileName: 'Share_Capital_2019-2020.xlsx', shortLabel: 'Share Capital', sheetTitle: 'Director Share Capital Account', defaultCompany: 'Recent Properties Ltd', defaultFiscal: '01-07-2019 to 30-06-2020 FY', category: 'DirectorCapital' },
+  { id: 'DirectorBonus', fileName: 'Share_Capital_Bonus_2019-2020.xlsx', shortLabel: 'Capital Bonus', sheetTitle: 'Director Share Capital Bonus Account', defaultCompany: 'Recent Properties Ltd', defaultFiscal: '01-07-2019 to 30-06-2020 FY', category: 'DirectorBonus' },
+  { id: 'Salary', fileName: 'Salary_&_Allowances_2026-2027.xlsx', shortLabel: 'Salary & Allowances', sheetTitle: 'Salary & Allowances Account', defaultCompany: 'Recent Living Ltd', defaultFiscal: '2026-2027 Financial Year', category: 'Salary' },
+  { id: 'Receivable', fileName: 'Client_Receivables.xlsx', shortLabel: 'Receivables', sheetTitle: 'Client Flat Receivables Account', defaultCompany: 'Recent Living Ltd', defaultFiscal: '2025-2026 Financial Year', category: 'Receivable' },
+  { id: 'master', fileName: 'All_Books_Master.xlsx', shortLabel: 'Master Overview', sheetTitle: 'Group Balance Sheet & Cross-Book Journal', defaultCompany: 'Recent Group', defaultFiscal: 'Cumulative All Years', category: '' },
 ];
 
 const CATEGORY_META = {
   Payable: {
-    label: 'Payables (Contractors & Suppliers)',
+    label: 'Payables (Contractors)',
     creditLabel: 'Payable / Bill (Cr)',
     debitLabel: 'Paid / Cash (Dr)',
-    balancePositiveLabel: 'Payable Due',
-    balanceNegativeLabel: 'Advance Paid',
-    workLabel: 'Work / Trade',
-    defaultKindCr: 'Bill',
-    defaultKindDr: 'Cash',
-    badge: 'text-warning bg-warning bg-opacity-10 border-warning border-opacity-25',
+    workLabel: 'Work / Supply',
+    presets: [
+      { label: '+ Memo Bill', description: 'Brick / Material Supply Memo #', entryKind: 'Bill', paymentMethod: 'Journal / Bill', side: 'cr' },
+      { label: '- Cash Paid', description: 'Cash Account Payment', entryKind: 'Cash', paymentMethod: 'Cash', side: 'dr' },
+      { label: '- Bank / Cheque', description: 'Bank Transfer Payment', entryKind: 'Cash', paymentMethod: 'Bank Transfer', side: 'dr' },
+      { label: 'Opening Bal', description: 'Brought forward opening balance', entryKind: 'Opening', paymentMethod: 'Adjustment', side: 'cr' },
+    ],
   },
   Investment: {
     label: 'Investments (Principal)',
     creditLabel: 'Invested (Cr)',
     debitLabel: 'Withdrawn (Dr)',
-    balancePositiveLabel: 'Net Invested',
-    balanceNegativeLabel: 'Overdrawn',
-    workLabel: 'Portfolio Role',
-    defaultKindCr: 'Investment',
-    defaultKindDr: 'Withdrawal',
-    badge: 'text-primary bg-primary bg-opacity-10 border-primary border-opacity-25',
+    workLabel: 'Portfolio',
+    presets: [
+      { label: '+ Investment Deposit', description: 'Investor Principal Deposit', entryKind: 'Investment', paymentMethod: 'Bank Transfer', side: 'cr' },
+      { label: '- Withdrawal', description: 'Principal Withdrawal / Settlement', entryKind: 'Withdrawal', paymentMethod: 'Cash', side: 'dr' },
+    ],
   },
   InvestmentProfit: {
-    label: 'Investment Profit Share',
+    label: 'Investment Profit',
     creditLabel: 'Profit Accrued (Cr)',
-    debitLabel: 'Profit Paid (Dr)',
-    balancePositiveLabel: 'Profit Payable',
-    balanceNegativeLabel: 'Advance Profit',
-    workLabel: 'Profit Basis',
-    defaultKindCr: 'Profit',
-    defaultKindDr: 'Cash',
-    badge: 'text-success bg-success bg-opacity-10 border-success border-opacity-25',
+    debitLabel: 'Cash Paid (Dr)',
+    workLabel: 'Basis',
+    presets: [
+      { label: '+ March Profit', description: 'Monthly Investment Profit - March', periodMonth: 'March', entryKind: 'Profit', paymentMethod: 'Journal / Bill', side: 'cr' },
+      { label: '+ April Profit', description: 'Monthly Investment Profit - April', periodMonth: 'April', entryKind: 'Profit', paymentMethod: 'Journal / Bill', side: 'cr' },
+      { label: '- Cash Profit Paid', description: 'Cash Account Payment', entryKind: 'Cash', paymentMethod: 'Cash', side: 'dr' },
+    ],
   },
   DirectorCapital: {
     label: 'Director Share Capital',
-    creditLabel: 'Paid-in Capital (Cr)',
-    debitLabel: 'Capital Returned (Dr)',
-    balancePositiveLabel: 'Capital Held',
-    balanceNegativeLabel: 'Receivable',
+    creditLabel: 'Capital Paid-in (Cr)',
+    debitLabel: 'Returned (Dr)',
     workLabel: 'Director Role',
-    defaultKindCr: 'Capital',
-    defaultKindDr: 'Withdrawal',
-    badge: 'text-info bg-info bg-opacity-10 border-info border-opacity-25',
+    presets: [
+      { label: '+ Paid-in Capital', description: 'Paid-in Share Capital (Cash)', entryKind: 'Capital', paymentMethod: 'Cash', side: 'cr' },
+    ],
   },
   DirectorBonus: {
     label: 'Director Capital Bonus',
     creditLabel: 'Bonus Declared (Cr)',
     debitLabel: 'Bonus Paid (Dr)',
-    balancePositiveLabel: 'Bonus Payable',
-    balanceNegativeLabel: 'Advance Bonus',
     workLabel: 'Director Role',
-    defaultKindCr: 'Bonus',
-    defaultKindDr: 'Cash',
-    badge: 'text-info bg-info bg-opacity-10 border-info border-opacity-25',
+    presets: [
+      { label: '+ Bonus Declared', description: 'Director Share Capital Bonus', entryKind: 'Bonus', paymentMethod: 'Journal / Bill', side: 'cr' },
+      { label: '- Bonus Cash Paid', description: 'Cash Account Payment', entryKind: 'Cash', paymentMethod: 'Cash', side: 'dr' },
+    ],
   },
   Salary: {
-    label: 'Staff Salary & Allowances',
-    creditLabel: 'Salary Accrued (Cr)',
-    debitLabel: 'Cash / Advance (Dr)',
-    balancePositiveLabel: 'Salary Due',
-    balanceNegativeLabel: 'Advance Taken',
+    label: 'Salary & Allowances',
+    creditLabel: 'Salary Due (Cr)',
+    debitLabel: 'Cash / Adv (Dr)',
     workLabel: 'Designation',
-    defaultKindCr: 'Salary',
-    defaultKindDr: 'Cash',
-    badge: 'text-secondary bg-secondary bg-opacity-10 border-secondary border-opacity-25',
+    presets: [
+      { label: '+ Monthly Salary', description: 'Monthly Salary Accrued', periodMonth: MONTHS[new Date().getMonth()], entryKind: 'Salary', paymentMethod: 'Journal / Bill', side: 'cr' },
+      { label: '- Cash Salary Paid', description: 'Cash Account Payment', entryKind: 'Cash', paymentMethod: 'Cash', side: 'dr' },
+      { label: '- Advance (Ogriim)', description: 'Advance Payment (Cash)', entryKind: 'Advance', paymentMethod: 'Cash', side: 'dr' },
+    ],
   },
   Receivable: {
-    label: 'Client Flat Receivables',
+    label: 'Client Receivables',
     creditLabel: 'Installment Billed (Cr)',
     debitLabel: 'Collected (Dr)',
-    balancePositiveLabel: 'Receivable Due',
-    balanceNegativeLabel: 'Advance Credit',
-    workLabel: 'Unit / Contract',
-    defaultKindCr: 'Receivable',
-    defaultKindDr: 'Collection',
-    badge: 'text-danger bg-danger bg-opacity-10 border-danger border-opacity-25',
+    workLabel: 'Flat / Unit',
+    presets: [
+      { label: '+ Installment Due', description: 'Client Installment Billed', entryKind: 'Receivable', paymentMethod: 'Journal / Bill', side: 'cr' },
+      { label: '- Payment Received', description: 'Client Collection Received', entryKind: 'Collection', paymentMethod: 'Bank Transfer', side: 'dr' },
+    ],
   },
 };
 
@@ -112,39 +108,44 @@ function formatBdt(amount) {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(abs);
-  return num < 0 ? `-৳${formatted}` : `৳${formatted}`;
+  return num < 0 ? `-${formatted}` : formatted;
+}
+
+function formatBdtCurrency(amount) {
+  const num = Number(amount || 0);
+  return num < 0 ? `-৳${formatBdt(Math.abs(num))}` : `৳${formatBdt(num)}`;
 }
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function formatBalanceBadge(category, balance) {
-  const val = Number(balance || 0);
-  if (val === 0) return { text: 'Settled (0)', cls: 'bg-secondary bg-opacity-10 text-secondary' };
-  const meta = CATEGORY_META[category];
-  if (val > 0) {
-    const isEquity = category === 'Investment' || category === 'DirectorCapital';
-    return {
-      text: meta?.balancePositiveLabel || 'Credit Balance',
-      cls: isEquity ? 'bg-primary bg-opacity-10 text-primary' : 'bg-danger bg-opacity-10 text-danger',
-    };
+function applyQtyRateChange(prev, field, value) {
+  const next = { ...prev, [field]: value };
+  const q = Number(field === 'unitQty' ? value : prev.unitQty || 0);
+  const r = Number(field === 'unitRate' ? value : prev.unitRate || 0);
+  if (q > 0 && r > 0) {
+    next.creditAmount = String(Math.round(q * r * 100) / 100);
   }
-  return {
-    text: meta?.balanceNegativeLabel || 'Advance',
-    cls: 'bg-success bg-opacity-10 text-success',
-  };
+  return next;
+}
+
+function excelColLetters(count) {
+  return Array.from({ length: count }, (_, i) => String.fromCharCode(65 + i));
 }
 
 /**
- * Full Excel-faithful Finance & Accounting Management console.
- * Supports all 6 company workbooks (Payable, Investment, Investment Profit, Director Share Capital,
- * Director Capital Bonus, Salary & Allowances) plus Client Receivables, inline party editing,
- * inline spreadsheet row entry/editing, Qty x Rate auto-calculation, Monthly Due Summary, PDF & CSV exports.
+ * Microsoft Excel-faithful Finance & Accounting Workbook Console.
+ * Provides authentic workbook ribbon switching, formula bar, grid coordinates,
+ * bottom sheet tabs (Summary, 01..N individual party sheets, Monthly Pending),
+ * inline cell editing, and Monthly/Yearly/All PDF & CSV exports.
  */
 export default function FinancePanel({ buildings = [], showToast }) {
-  const [activeTab, setActiveTab] = useState('master');
-  const [directorSubBook, setDirectorSubBook] = useState('DirectorCapital');
+  const [activeWorkbookId, setActiveWorkbookId] = useState('Payable');
+  // activeSheetView: 'summary' | 'pending' | 'vouchers' | number (accountId)
+  const [activeSheetView, setActiveSheetView] = useState('summary');
+  const [selectedCellInfo, setSelectedCellInfo] = useState({ ref: 'Summary!E', formula: '=SUM(Credit)-SUM(Debit)' });
+
   const [filterCompany, setFilterCompany] = useState('');
   const [filterBuildingId, setFilterBuildingId] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
@@ -154,56 +155,55 @@ export default function FinancePanel({ buildings = [], showToast }) {
   const [accounts, setAccounts] = useState([]);
   const [monthlyDue, setMonthlyDue] = useState(null);
   const [vouchers, setVouchers] = useState([]);
-  const [voucherKindFilter, setVoucherKindFilter] = useState('');
-  const [voucherMonthFilter, setVoucherMonthFilter] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // Open Excel Subsidiary Sheet state
+  // Selected individual party sheet
   const [selectedLedger, setSelectedLedger] = useState(null);
   const [sheetHeaderForm, setSheetHeaderForm] = useState(null);
   const [savingHeader, setSavingHeader] = useState(false);
   const [ledgerLoading, setLedgerLoading] = useState(false);
 
-  // Inline Spreadsheet Add Row state inside Open Sheet
+  // Inline bottom spreadsheet row entry
   const [newRow, setNewRow] = useState(createEmptyRow('Payable'));
   const [savingNewRow, setSavingNewRow] = useState(false);
+  const newDescRef = useRef(null);
 
-  // Inline Spreadsheet Edit Row state inside Open Sheet
+  // Inline row edit inside spreadsheet
   const [editingTxId, setEditingTxId] = useState(null);
   const [editTxForm, setEditTxForm] = useState(null);
   const [savingEditRow, setSavingEditRow] = useState(false);
 
-  // Account Create / Edit Modal
+  // Modals (+ New Party Sheet / Quick Entry from Summary Row)
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [savingAccount, setSavingAccount] = useState(false);
   const [accountForm, setAccountForm] = useState(createDefaultAccountForm('Payable'));
 
-  // Quick Voucher Modal (triggered from +Cr / -Dr buttons in register table)
   const [showVoucherModal, setShowVoucherModal] = useState(false);
   const [savingVoucher, setSavingVoucher] = useState(false);
   const [voucherForm, setVoucherForm] = useState(createDefaultVoucherForm(''));
 
-  const tabRefs = useRef({});
+  const wbTabRefs = useRef({});
+  const sheetTabRefs = useRef({});
 
-  const activeCategory = useMemo(() => {
-    if (activeTab === 'Director') return directorSubBook;
-    if (activeTab === 'master' || activeTab === 'vouchers') return '';
-    return activeTab;
-  }, [activeTab, directorSubBook]);
+  const activeWorkbook = useMemo(
+    () => WORKBOOKS.find((w) => w.id === activeWorkbookId) || WORKBOOKS[0],
+    [activeWorkbookId]
+  );
 
+  const activeCategory = activeWorkbook.category;
   const activeMeta = CATEGORY_META[activeCategory] || CATEGORY_META.Payable;
 
-  function createDefaultAccountForm(category) {
+  function createDefaultAccountForm(cat) {
     return {
       id: null,
       accountCode: '',
       accountName: '',
-      category: category || 'Payable',
-      company: category === 'DirectorCapital' || category === 'DirectorBonus' ? 'Recent Properties Ltd' : 'Recent Living Ltd',
+      category: cat || 'Payable',
+      company: cat === 'DirectorCapital' || cat === 'DirectorBonus' ? 'Recent Properties Ltd' : 'Recent Living Ltd',
       buildingId: '',
       designationOrWork: '',
       phone: '',
-      fiscalPeriod: category === 'Salary' ? '2026-2027' : category?.startsWith('Director') ? '2019-2020' : '2024-2025',
+      fiscalPeriod: cat === 'Salary' ? '2026-2027' : cat?.startsWith('Director') ? '2019-2020' : '2024-2025',
       notes: '',
       isActive: true,
       openingCredit: '',
@@ -211,8 +211,7 @@ export default function FinancePanel({ buildings = [], showToast }) {
     };
   }
 
-  function createDefaultVoucherForm(accountId, category = 'Payable', mode = 'debit') {
-    const meta = CATEGORY_META[category] || CATEGORY_META.Payable;
+  function createDefaultVoucherForm(accountId, cat = 'Payable', mode = 'debit') {
     return {
       id: null,
       accountId: accountId ? String(accountId) : '',
@@ -221,7 +220,7 @@ export default function FinancePanel({ buildings = [], showToast }) {
       voucherNo: '',
       description: '',
       paymentMethod: mode === 'debit' ? 'Cash' : 'Journal / Bill',
-      entryKind: mode === 'debit' ? meta.defaultKindDr : meta.defaultKindCr,
+      entryKind: mode === 'debit' ? 'Cash' : 'Bill',
       periodMonth: '',
       unitQty: '',
       unitRate: '',
@@ -231,14 +230,13 @@ export default function FinancePanel({ buildings = [], showToast }) {
     };
   }
 
-  function createEmptyRow(category = 'Payable') {
-    const meta = CATEGORY_META[category] || CATEGORY_META.Payable;
+  function createEmptyRow(cat = 'Payable') {
     return {
       entryDate: todayIso(),
       voucherNo: '',
       description: '',
       paymentMethod: 'Cash',
-      entryKind: meta.defaultKindCr,
+      entryKind: cat === 'Investment' ? 'Investment' : cat === 'Salary' ? 'Salary' : cat === 'InvestmentProfit' ? 'Profit' : 'Bill',
       periodMonth: '',
       unitQty: '',
       unitRate: '',
@@ -266,8 +264,6 @@ export default function FinancePanel({ buildings = [], showToast }) {
           category: activeCategory,
           company: filterCompany,
           buildingId: filterBuildingId,
-          entryKind: voucherKindFilter,
-          periodMonth: voucherMonthFilter,
           search: searchTerm,
           limit: 500,
         }),
@@ -277,17 +273,18 @@ export default function FinancePanel({ buildings = [], showToast }) {
       setMonthlyDue(dueData);
       setVouchers(txData || []);
     } catch (err) {
-      showToast?.(err.message || 'Failed to load finance & accounting ledgers.', 'danger');
+      showToast?.(err.message || 'Failed to load Excel workbook data.', 'danger');
     } finally {
       setLoading(false);
     }
-  }, [activeCategory, filterCompany, filterBuildingId, searchTerm, hideZero, voucherKindFilter, voucherMonthFilter, showToast]);
+  }, [activeCategory, filterCompany, filterBuildingId, searchTerm, hideZero, showToast]);
 
   useEffect(() => {
     loadFinanceData();
   }, [loadFinanceData]);
 
-  const openLedgerSheet = async (accountId) => {
+  const openPartySheet = async (accountId) => {
+    setActiveSheetView(accountId);
     setLedgerLoading(true);
     setEditingTxId(null);
     setEditTxForm(null);
@@ -312,11 +309,29 @@ export default function FinancePanel({ buildings = [], showToast }) {
         ...createEmptyRow(a.category),
         buildingId: a.buildingId ? String(a.buildingId) : '',
       });
+      setSelectedCellInfo({
+        ref: `'${a.accountCode}'!E${(data.transactions?.length || 0) + 7}`,
+        formula: `=SUM(Credit)-SUM(Debit) => ${formatBdtCurrency(a.balance)} (${a.accountName})`,
+      });
+      sheetTabRefs.current[accountId]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     } catch (err) {
-      showToast?.(err.message || 'Failed to open subsidiary sheet.', 'danger');
+      showToast?.(err.message || 'Failed to open Excel sheet.', 'danger');
     } finally {
       setLedgerLoading(false);
     }
+  };
+
+  const switchWorkbook = (wbId) => {
+    setActiveWorkbookId(wbId);
+    setActiveSheetView('summary');
+    setSelectedLedger(null);
+    setEditingTxId(null);
+    const wb = WORKBOOKS.find((w) => w.id === wbId);
+    setSelectedCellInfo({
+      ref: 'Summary!E',
+      formula: `=${wb?.fileName || 'Workbook'}!TotalBalance`,
+    });
+    wbTabRefs.current[wbId]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
   const handleSaveSheetHeader = async (e) => {
@@ -328,13 +343,26 @@ export default function FinancePanel({ buildings = [], showToast }) {
         ...sheetHeaderForm,
         buildingId: sheetHeaderForm.buildingId ? Number(sheetHeaderForm.buildingId) : null,
       });
-      showToast?.('Account header fields saved.');
-      await Promise.all([loadFinanceData(), openLedgerSheet(sheetHeaderForm.id)]);
+      showToast?.('Sheet header saved.');
+      await Promise.all([loadFinanceData(), openPartySheet(sheetHeaderForm.id)]);
     } catch (err) {
-      showToast?.(err.message || 'Failed to update account header.', 'danger');
+      showToast?.(err.message || 'Failed to save sheet header.', 'danger');
     } finally {
       setSavingHeader(false);
     }
+  };
+
+  const applyPresetToNewRow = (preset) => {
+    setNewRow((prev) => ({
+      ...prev,
+      description: preset.description,
+      entryKind: preset.entryKind,
+      paymentMethod: preset.paymentMethod,
+      periodMonth: preset.periodMonth || prev.periodMonth,
+      creditAmount: preset.side === 'cr' ? prev.creditAmount : '',
+      debitAmount: preset.side === 'dr' ? prev.debitAmount : '',
+    }));
+    newDescRef.current?.focus();
   };
 
   const handleAddInlineRow = async (e) => {
@@ -356,7 +384,7 @@ export default function FinancePanel({ buildings = [], showToast }) {
         buildingId: newRow.buildingId ? Number(newRow.buildingId) : (acc.buildingId || null),
         entryDate: newRow.entryDate || null,
         voucherNo: newRow.voucherNo || null,
-        description: newRow.description || `${newRow.entryKind || 'Ledger'} entry${newRow.periodMonth ? ` - ${newRow.periodMonth}` : ''}`,
+        description: newRow.description || `${newRow.entryKind || 'Entry'}${newRow.periodMonth ? ` - ${newRow.periodMonth}` : ''}`,
         paymentMethod: newRow.paymentMethod,
         entryKind: newRow.entryKind || null,
         periodMonth: newRow.periodMonth || null,
@@ -366,8 +394,8 @@ export default function FinancePanel({ buildings = [], showToast }) {
         debitAmount: dr,
         notes: newRow.notes || null,
       });
-      showToast?.('Spreadsheet row added.');
-      await Promise.all([loadFinanceData(), openLedgerSheet(acc.id)]);
+      showToast?.('Added new row to Excel sheet.');
+      await Promise.all([loadFinanceData(), openPartySheet(acc.id)]);
     } catch (err) {
       showToast?.(err.message || 'Failed to add row.', 'danger');
     } finally {
@@ -415,37 +443,36 @@ export default function FinancePanel({ buildings = [], showToast }) {
         debitAmount: Number(editTxForm.debitAmount || 0),
         notes: editTxForm.notes || null,
       });
-      showToast?.('Row updated.');
+      showToast?.('Cell row saved.');
       setEditingTxId(null);
       setEditTxForm(null);
       await loadFinanceData();
       if (selectedLedger?.account?.id === Number(editTxForm.accountId)) {
-        await openLedgerSheet(selectedLedger.account.id);
+        await openPartySheet(selectedLedger.account.id);
       }
     } catch (err) {
-      showToast?.(err.message || 'Failed to update row.', 'danger');
+      showToast?.(err.message || 'Failed to save edited row.', 'danger');
     } finally {
       setSavingEditRow(false);
     }
   };
 
   const handleDeleteVoucher = async (tx) => {
-    if (!window.confirm(`Delete row "${tx.description}" (${tx.voucherNo || 'No voucher'})?`)) return;
+    if (!window.confirm(`Delete row "${tx.description}" (${tx.voucherNo || 'No memo'})?`)) return;
     try {
       await api.deleteFinanceTransaction(tx.id);
       showToast?.('Row deleted.');
       await loadFinanceData();
       if (selectedLedger?.account?.id === tx.accountId) {
-        await openLedgerSheet(tx.accountId);
+        await openPartySheet(tx.accountId);
       }
     } catch (err) {
       showToast?.(err.message || 'Failed to delete row.', 'danger');
     }
   };
 
-  const openCreateAccountModal = (categoryOverride) => {
-    const cat = categoryOverride || activeCategory || 'Payable';
-    setAccountForm(createDefaultAccountForm(cat));
+  const openCreateAccountModal = () => {
+    setAccountForm(createDefaultAccountForm(activeCategory || 'Payable'));
     setShowAccountModal(true);
   };
 
@@ -488,33 +515,32 @@ export default function FinancePanel({ buildings = [], showToast }) {
       };
       if (accountForm.id) {
         await api.updateFinanceAccount(accountForm.id, payload);
-        showToast?.('Account updated.');
+        showToast?.('Sheet account updated.');
       } else {
         await api.createFinanceAccount(payload);
-        showToast?.('New party / ledger account created.');
+        showToast?.('New Excel sheet created.');
       }
       setShowAccountModal(false);
       await loadFinanceData();
     } catch (err) {
-      showToast?.(err.message || 'Failed to save ledger account.', 'danger');
+      showToast?.(err.message || 'Failed to save sheet account.', 'danger');
     } finally {
       setSavingAccount(false);
     }
   };
 
   const handleDeleteAccount = async (acc) => {
-    if (!window.confirm(`Delete "${acc.accountName}" (${acc.accountCode}) and all its ${acc.transactionCount} rows?`)) {
-      return;
-    }
+    if (!window.confirm(`Delete sheet "${acc.accountCode} - ${acc.accountName}" and all ${acc.transactionCount} rows?`)) return;
     try {
       await api.deleteFinanceAccount(acc.id);
-      showToast?.('Account deleted.');
+      showToast?.('Sheet deleted.');
       if (selectedLedger?.account?.id === acc.id) {
         setSelectedLedger(null);
+        setActiveSheetView('summary');
       }
       await loadFinanceData();
     } catch (err) {
-      showToast?.(err.message || 'Failed to delete account.', 'danger');
+      showToast?.(err.message || 'Failed to delete sheet.', 'danger');
     }
   };
 
@@ -523,17 +549,23 @@ export default function FinancePanel({ buildings = [], showToast }) {
     f.buildingId = acc?.buildingId ? String(acc.buildingId) : '';
     if (acc?.category === 'Payable' && mode === 'debit') {
       f.description = 'Cash Account Payment';
-      f.paymentMethod = 'Cash';
+      f.entryKind = 'Cash';
     } else if (acc?.category === 'Investment') {
       f.description = mode === 'credit' ? 'Investor Principal Deposit' : 'Principal Withdrawal';
+      f.entryKind = mode === 'credit' ? 'Investment' : 'Withdrawal';
     } else if (acc?.category === 'Salary') {
-      f.description = mode === 'credit' ? `Monthly Salary Accrued - ${MONTHS[new Date().getMonth()]}` : 'Salary / Advance Cash Paid';
-      f.periodMonth = mode === 'credit' ? MONTHS[new Date().getMonth()] : '';
+      const m = MONTHS[new Date().getMonth()];
+      f.description = mode === 'credit' ? `Monthly Salary Accrued - ${m}` : 'Cash Account Payment';
+      f.periodMonth = mode === 'credit' ? m : '';
+      f.entryKind = mode === 'credit' ? 'Salary' : 'Cash';
     } else if (acc?.category === 'InvestmentProfit') {
-      f.description = mode === 'credit' ? `Monthly Profit - ${MONTHS[new Date().getMonth()]}` : 'Cash Profit Payout';
-      f.periodMonth = mode === 'credit' ? MONTHS[new Date().getMonth()] : '';
+      const m = MONTHS[new Date().getMonth()];
+      f.description = mode === 'credit' ? `Monthly Profit - ${m}` : 'Cash Account Payment';
+      f.periodMonth = mode === 'credit' ? m : '';
+      f.entryKind = mode === 'credit' ? 'Profit' : 'Cash';
     } else if (acc?.category === 'DirectorBonus') {
-      f.description = mode === 'credit' ? 'Director Capital Bonus Declared' : 'Director Bonus Paid';
+      f.description = mode === 'credit' ? 'Director Share Capital Bonus' : 'Cash Account Payment';
+      f.entryKind = mode === 'credit' ? 'Bonus' : 'Cash';
     }
     setVoucherForm(f);
     setShowVoucherModal(true);
@@ -558,24 +590,17 @@ export default function FinancePanel({ buildings = [], showToast }) {
         debitAmount: Number(voucherForm.debitAmount || 0),
         notes: voucherForm.notes || null,
       });
-      showToast?.('Voucher entry saved.');
+      showToast?.('Entry recorded.');
       setShowVoucherModal(false);
       await loadFinanceData();
       if (selectedLedger?.account?.id === Number(voucherForm.accountId)) {
-        await openLedgerSheet(selectedLedger.account.id);
+        await openPartySheet(selectedLedger.account.id);
       }
     } catch (err) {
-      showToast?.(err.message || 'Failed to save voucher.', 'danger');
+      showToast?.(err.message || 'Failed to save entry.', 'danger');
     } finally {
       setSavingVoucher(false);
     }
-  };
-
-  const switchTab = (tabId) => {
-    setActiveTab(tabId);
-    setSelectedLedger(null);
-    setEditingTxId(null);
-    tabRefs.current[tabId]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
   const categoryTotals = useMemo(() => {
@@ -590,119 +615,41 @@ export default function FinancePanel({ buildings = [], showToast }) {
     balance: accounts.reduce((s, a) => s + Number(a.balance || 0), 0),
   }), [accounts]);
 
-  const downloadSheetCsv = async (accountId) => {
+  const downloadCsv = async (accountId = null) => {
     try {
-      const url = api.getFinanceReportCsvUrl({ accountId });
+      const url = api.getFinanceReportCsvUrl({
+        accountId: accountId || undefined,
+        company: filterCompany || undefined,
+        category: !accountId ? (activeCategory || undefined) : undefined,
+        buildingId: filterBuildingId || undefined,
+      });
       const res = await fetch(url, { credentials: 'include' });
-      if (!res.ok) throw new Error('Export failed');
+      if (!res.ok) throw new Error('CSV export failed');
       const blob = await res.blob();
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = objectUrl;
-      link.download = `ledger-sheet-${accountId}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(objectUrl);
-      showToast?.('Downloaded Excel CSV sheet.');
+      const obj = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = obj;
+      a.download = accountId ? `sheet-${accountId}.csv` : activeWorkbook.fileName.replace('.xlsx', '.csv');
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(obj);
+      showToast?.('Exported Excel CSV.');
     } catch (err) {
-      showToast?.(err.message || 'CSV export failed.', 'danger');
+      showToast?.(err.message || 'Export failed.', 'danger');
     }
   };
 
+  const showMonthSidebar =
+    (activeCategory === 'Salary' || activeCategory === 'InvestmentProfit') && activeSheetView !== 'vouchers';
+
+  // Ensure clicking a workbook clears any stray voucher subview except summary/pending/vouchers/id
   return (
     <div className="fade-in-up">
-      {/* 1. Workbook Navigation Tab Strip (All 6 Excel Workbooks + Receivables + All Vouchers) */}
-      <div className="glass-card p-3 mb-3">
-        <div
-          className="finance-tablist"
-          role="tablist"
-          aria-label="Finance & Accounting Workbooks"
-        >
-          {WORKBOOK_TABS.map((tab) => {
-            const selected = activeTab === tab.id;
-            const catCount = tab.id === 'Director'
-              ? (categoryTotals.DirectorCapital?.accountCount || 0) + (categoryTotals.DirectorBonus?.accountCount || 0)
-              : tab.category
-                ? (categoryTotals[tab.category]?.accountCount || 0)
-                : null;
-            return (
-              <button
-                key={tab.id}
-                ref={(el) => { tabRefs.current[tab.id] = el; }}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                className="finance-tab-btn d-inline-flex align-items-center gap-2"
-                onClick={() => switchTab(tab.id)}
-              >
-                <i className={`bi ${tab.icon}`} />
-                <span>{tab.label}</span>
-                {catCount !== null && (
-                  <span className="badge rounded-pill bg-secondary bg-opacity-25 text-body" style={{ fontSize: '0.7rem' }}>
-                    {catCount}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Company, Site, Search & Quick Create Bar */}
-        <div className="row g-2 align-items-center mt-2">
-          <div className="col-12 col-md-3">
-            <select
-              className="form-select form-select-sm"
-              value={filterCompany}
-              onChange={(e) => setFilterCompany(e.target.value)}
-              aria-label="Filter by Company"
-            >
-              <option value="">All Group Companies</option>
-              <option value="Recent Living Ltd">Recent Living Ltd</option>
-              <option value="Recent Properties Ltd">Recent Properties Ltd</option>
-            </select>
-          </div>
-          <div className="col-12 col-md-3">
-            <select
-              className="form-select form-select-sm"
-              value={filterBuildingId}
-              onChange={(e) => setFilterBuildingId(e.target.value)}
-              aria-label="Filter by Project Site"
-            >
-              <option value="">All Project Sites</option>
-              {buildings.map((b) => (
-                <option key={b.id} value={String(b.id)}>{b.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="col-12 col-md-4">
-            <div className="input-group input-group-sm">
-              <span className="input-group-text"><i className="bi bi-search" /></span>
-              <input
-                type="search"
-                className="form-control"
-                placeholder="Search party name, code, memo # or description..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="col-12 col-md-2 d-grid">
-            <button
-              type="button"
-              className="btn btn-primary btn-sm rounded-pill fw-semibold"
-              onClick={() => openCreateAccountModal()}
-            >
-              <i className="bi bi-plus-lg me-1" />New Party
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Monthly / Yearly / All PDF & Excel CSV Report Export Bar */}
+      {/* 1. Monthly / Yearly / All Export Bar */}
       <div className="mb-3">
         <PdfExportBar
-          label={activeCategory ? activeMeta.label : 'Group Finance & Accounting'}
+          label={activeWorkbook.fileName}
           buildUrl={({ period, year, month }) =>
             api.getFinanceReportPdfUrl({
               period,
@@ -721,224 +668,717 @@ export default function FinancePanel({ buildings = [], showToast }) {
               company: filterCompany,
               category: activeCategory,
               buildingId: filterBuildingId,
+              accountId: typeof activeSheetView === 'number' ? activeSheetView : undefined,
             })
           }
           notify={showToast}
         />
       </div>
 
-      {/* 3. Open Individual Excel Party Sheet (When user clicks "Open Sheet" on any party) */}
-      {selectedLedger?.account && sheetHeaderForm && (
-        <div className="glass-card p-3 p-md-4 mb-4 border-primary border-opacity-50">
-          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
-            <div>
-              <span className="badge bg-primary bg-opacity-10 text-primary mb-1">
-                EXCEL SHEET {sheetHeaderForm.accountCode} • {CATEGORY_META[sheetHeaderForm.category]?.label || sheetHeaderForm.category}
+      {/* 2. Authentic Excel Workbook Window */}
+      <div className="excel-workbook-shell">
+        {/* Green Excel Titlebar + Workbook Selector Pills */}
+        <div className="excel-titlebar">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div className="d-flex align-items-center gap-2">
+              <i className="bi bi-file-earmark-excel-fill fs-5" />
+              <span className="fw-bold">{activeWorkbook.fileName}</span>
+              <span className="badge bg-white bg-opacity-25 text-white fw-normal">
+                {accounts.length} sheets
               </span>
-              <h5 className="fw-bold mb-0">{sheetHeaderForm.accountName}</h5>
             </div>
-            <div className="d-flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-success rounded-pill px-3"
-                onClick={() => downloadSheetCsv(selectedLedger.account.id)}
-              >
-                <i className="bi bi-file-earmark-spreadsheet me-1" />Export Sheet CSV
-              </button>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-secondary rounded-pill px-3"
-                onClick={() => { setSelectedLedger(null); setEditingTxId(null); }}
-              >
-                <i className="bi bi-arrow-left me-1" />Back to Summary Register
-              </button>
+            <div className="small opacity-75">
+              Recent Living Ltd &amp; Recent Properties Ltd • Live Neon Ledger
             </div>
           </div>
 
-          {/* Inline Editable Sheet Header Fields */}
-          <form onSubmit={handleSaveSheetHeader} className="row g-2 mb-3 p-3 rounded border" style={{ backgroundColor: 'rgba(148,163,184,0.06)' }}>
+          <div
+            className="excel-wb-switcher"
+            role="tablist"
+            aria-label="Company Excel Workbooks"
+          >
+            {WORKBOOKS.map((wb) => {
+              const selected = activeWorkbookId === wb.id;
+              return (
+                <button
+                  key={wb.id}
+                  ref={(el) => { wbTabRefs.current[wb.id] = el; }}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  className="excel-wb-pill"
+                  onClick={() => switchWorkbook(wb.id)}
+                >
+                  <i className="bi bi-table me-1" />
+                  {wb.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Ribbon Filter & Actions Bar */}
+        <div className="excel-toolbar">
+          <div className="row g-2 align-items-center">
             <div className="col-6 col-md-2">
-              <label className="form-label small fw-semibold mb-1">Sl / Code</label>
-              <input
-                type="text"
-                className="form-control form-control-sm"
-                value={sheetHeaderForm.accountCode}
-                onChange={(e) => setSheetHeaderForm({ ...sheetHeaderForm, accountCode: e.target.value })}
-                required
-              />
-            </div>
-            <div className="col-6 col-md-3">
-              <label className="form-label small fw-semibold mb-1">Party / Person Name</label>
-              <input
-                type="text"
-                className="form-control form-control-sm"
-                value={sheetHeaderForm.accountName}
-                onChange={(e) => setSheetHeaderForm({ ...sheetHeaderForm, accountName: e.target.value })}
-                required
-              />
-            </div>
-            <div className="col-6 col-md-3">
-              <label className="form-label small fw-semibold mb-1">{CATEGORY_META[sheetHeaderForm.category]?.workLabel || 'Work / Designation'}</label>
-              <input
-                type="text"
-                className="form-control form-control-sm"
-                value={sheetHeaderForm.designationOrWork}
-                onChange={(e) => setSheetHeaderForm({ ...sheetHeaderForm, designationOrWork: e.target.value })}
-              />
-            </div>
-            <div className="col-6 col-md-2">
-              <label className="form-label small fw-semibold mb-1">Company</label>
               <select
-                className="form-select form-select-sm"
-                value={sheetHeaderForm.company}
-                onChange={(e) => setSheetHeaderForm({ ...sheetHeaderForm, company: e.target.value })}
+                className="form-select form-select-sm excel-cell-input"
+                value={filterCompany}
+                onChange={(e) => setFilterCompany(e.target.value)}
+                aria-label="Filter company"
               >
+                <option value="">All Companies</option>
                 <option value="Recent Living Ltd">Recent Living Ltd</option>
                 <option value="Recent Properties Ltd">Recent Properties Ltd</option>
               </select>
             </div>
             <div className="col-6 col-md-2">
-              <label className="form-label small fw-semibold mb-1">Linked Site</label>
               <select
-                className="form-select form-select-sm"
-                value={sheetHeaderForm.buildingId}
-                onChange={(e) => setSheetHeaderForm({ ...sheetHeaderForm, buildingId: e.target.value })}
+                className="form-select form-select-sm excel-cell-input"
+                value={filterBuildingId}
+                onChange={(e) => setFilterBuildingId(e.target.value)}
+                aria-label="Filter building"
               >
-                <option value="">General</option>
+                <option value="">All Sites</option>
                 {buildings.map((b) => (
                   <option key={b.id} value={String(b.id)}>{b.name}</option>
                 ))}
               </select>
             </div>
-            <div className="col-4 col-md-2">
-              <label className="form-label small fw-semibold mb-1">Fiscal Year</label>
+            <div className="col-12 col-md-3">
               <input
-                type="text"
-                className="form-control form-control-sm"
-                value={sheetHeaderForm.fiscalPeriod}
-                onChange={(e) => setSheetHeaderForm({ ...sheetHeaderForm, fiscalPeriod: e.target.value })}
+                type="search"
+                className="form-control form-control-sm excel-cell-input"
+                placeholder="Find name, code, memo #..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                aria-label="Search workbook"
               />
             </div>
-            <div className="col-8 col-md-3">
-              <label className="form-label small fw-semibold mb-1">Phone</label>
-              <input
-                type="text"
-                className="form-control form-control-sm"
-                placeholder="01..."
-                value={sheetHeaderForm.phone}
-                onChange={(e) => setSheetHeaderForm({ ...sheetHeaderForm, phone: e.target.value })}
-              />
+            <div className="col-6 col-md-2">
+              <div className="form-check form-switch mb-0">
+                <input
+                  className="form-check-input"
+                  type="checkbox"
+                  id="excelHideZero"
+                  checked={hideZero}
+                  onChange={(e) => setHideZero(e.target.checked)}
+                />
+                <label className="form-check-label small" htmlFor="excelHideZero">Hide ৳0</label>
+              </div>
             </div>
-            <div className="col-12 col-md-5">
-              <label className="form-label small fw-semibold mb-1">Ledger Notes</label>
-              <input
-                type="text"
-                className="form-control form-control-sm"
-                value={sheetHeaderForm.notes}
-                onChange={(e) => setSheetHeaderForm({ ...sheetHeaderForm, notes: e.target.value })}
-              />
-            </div>
-            <div className="col-12 col-md-2 d-flex align-items-end">
-              <button type="submit" className="btn btn-sm btn-primary w-100 rounded-pill fw-semibold" disabled={savingHeader}>
-                {savingHeader ? 'Saving...' : 'Save Header'}
+            <div className="col-6 col-md-3 d-flex justify-content-md-end gap-1">
+              <button
+                type="button"
+                className="btn btn-sm btn-success fw-semibold"
+                style={{ backgroundColor: '#217346', borderColor: '#185c37' }}
+                onClick={openCreateAccountModal}
+              >
+                <i className="bi bi-plus-square me-1" />New Sheet
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-success"
+                onClick={() => downloadCsv(typeof activeSheetView === 'number' ? activeSheetView : null)}
+                title="Download current view as Excel CSV"
+              >
+                <i className="bi bi-download me-1" />CSV
               </button>
             </div>
-          </form>
-
-          {/* Sheet Running KPIs */}
-          <div className="row g-2 mb-3">
-            <div className="col-4">
-              <div className="p-2 rounded border text-center">
-                <div className="small text-muted">{CATEGORY_META[selectedLedger.account.category]?.creditLabel || 'Credit'}</div>
-                <div className="fw-bold fs-6 text-primary">{formatBdt(selectedLedger.account.totalCredit)}</div>
-              </div>
-            </div>
-            <div className="col-4">
-              <div className="p-2 rounded border text-center">
-                <div className="small text-muted">{CATEGORY_META[selectedLedger.account.category]?.debitLabel || 'Debit'}</div>
-                <div className="fw-bold fs-6 text-success">{formatBdt(selectedLedger.account.totalDebit)}</div>
-              </div>
-            </div>
-            <div className="col-4">
-              <div className="p-2 rounded border text-center">
-                <div className="small text-muted">Net Closing Balance</div>
-                <div className={`fw-bold fs-6 ${selectedLedger.account.balance < 0 ? 'text-success' : 'text-danger'}`}>
-                  {formatBdt(selectedLedger.account.balance)}
-                </div>
-              </div>
-            </div>
           </div>
+        </div>
 
-          {/* Excel-Style Spreadsheet Ledger Table + Inline Row Entry */}
-          {ledgerLoading ? (
-            <div className="text-center py-4 text-muted">Loading sheet rows...</div>
-          ) : (
-            <form onSubmit={handleAddInlineRow}>
-              <div className="finance-sheet-wrapper border rounded" tabIndex={0} role="region" aria-label="Subsidiary account ledger rows">
-                <table className="table table-sm table-hover align-middle mb-0">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Memo / Vch</th>
-                      <th>Particulars / Description</th>
-                      <th>Kind</th>
-                      <th>Month</th>
-                      <th className="text-end">Qty × Rate</th>
-                      <th>Site</th>
-                      <th>Method</th>
-                      <th className="text-end">{CATEGORY_META[selectedLedger.account.category]?.creditLabel || 'Credit (৳)'}</th>
-                      <th className="text-end">{CATEGORY_META[selectedLedger.account.category]?.debitLabel || 'Debit (৳)'}</th>
-                      <th className="text-end">Balance (৳)</th>
-                      <th className="text-end">Actions</th>
+        {/* Excel Name Box + fx Formula Bar */}
+        <div className="excel-formula-bar">
+          <div className="excel-name-box">{selectedCellInfo.ref}</div>
+          <div className="excel-fx-badge">fx</div>
+          <div className="text-truncate font-monospace small">{selectedCellInfo.formula}</div>
+        </div>
+
+        {/* Main Spreadsheet Canvas (+ optional Right K/M Month Helper Column matching Excel) */}
+        <div className="d-flex flex-column flex-xl-row">
+          <div className="flex-grow-1 excel-grid-scroll" tabIndex={0} role="region" aria-label="Excel ledger grid">
+
+            {/* VIEW A: MASTER OVERVIEW ACROSS ALL 6 WORKBOOKS */}
+            {activeWorkbookId === 'master' && activeSheetView === 'summary' && (
+              <table className="excel-table">
+                <thead>
+                  <tr className="excel-col-letters">
+                    <th></th>
+                    {excelColLetters(6).map((l) => <th key={l}>{l}</th>)}
+                  </tr>
+                  <tr className="excel-col-titles">
+                    <th className="excel-row-num">#</th>
+                    <th>Workbook (.xlsx)</th>
+                    <th className="text-end">Sheets</th>
+                    <th className="text-end">Total Credit (৳)</th>
+                    <th className="text-end">Total Debit (৳)</th>
+                    <th className="text-end">Closing Net (৳)</th>
+                    <th className="text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="excel-sheet-banner">
+                    <td className="excel-row-num">1</td>
+                    <td colSpan={6} className="fw-bold fs-6">RECENT LIVING LTD &amp; RECENT PROPERTIES LTD</td>
+                  </tr>
+                  <tr className="excel-sheet-banner">
+                    <td className="excel-row-num">2</td>
+                    <td colSpan={6} className="small text-muted">Group Master Balance Sheet — All 6 Excel Workbooks + Receivables</td>
+                  </tr>
+                  {WORKBOOKS.filter((w) => w.category).map((w, idx) => {
+                    const c = categoryTotals[w.category] || { accountCount: 0, totalCredit: 0, totalDebit: 0, netBalance: 0 };
+                    return (
+                      <tr
+                        key={w.id}
+                        onClick={() => setSelectedCellInfo({
+                          ref: `Master!F${idx + 4}`,
+                          formula: `='${w.fileName}'!NetBalance => ${formatBdtCurrency(c.netBalance)}`,
+                        })}
+                      >
+                        <td className="excel-row-num">{idx + 4}</td>
+                        <td className="fw-semibold">
+                          <i className="bi bi-file-earmark-excel text-success me-2" />
+                          {w.fileName}
+                        </td>
+                        <td className="text-end">{c.accountCount}</td>
+                        <td className="text-end font-monospace">{formatBdt(c.totalCredit)}</td>
+                        <td className="text-end font-monospace">{formatBdt(c.totalDebit)}</td>
+                        <td className={`text-end font-monospace fw-bold ${c.netBalance < 0 ? 'text-success' : 'text-danger'}`}>
+                          {formatBdt(c.netBalance)}
+                        </td>
+                        <td className="text-center">
+                          <button type="button" className="btn btn-sm btn-outline-success py-0 px-2" onClick={() => switchWorkbook(w.id)}>
+                            Open Book
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  <tr className="excel-sheet-banner">
+                    <td className="excel-row-num">12</td>
+                    <td colSpan={6} className="fw-bold text-start ps-3" style={{ backgroundColor: 'var(--excel-chrome-bg)' }}>
+                      Project Site Costing Breakdown
+                    </td>
+                  </tr>
+                  {(summary?.projectBreakdown || []).map((p, i) => (
+                    <tr key={p.buildingId}>
+                      <td className="excel-row-num">{i + 13}</td>
+                      <td className="fw-semibold">{p.buildingName}</td>
+                      <td className="text-end">{p.voucherCount} rows</td>
+                      <td className="text-end font-monospace">{formatBdt(p.payableBilled)}</td>
+                      <td className="text-end font-monospace">{formatBdt(p.payablePaid)}</td>
+                      <td className="text-end font-monospace fw-bold">{formatBdt(p.payableNet)}</td>
+                      <td className="text-center">
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-link p-0 text-decoration-none"
+                          onClick={() => {
+                            setFilterBuildingId(String(p.buildingId));
+                            switchWorkbook('Payable');
+                          }}
+                        >
+                          Filter Site
+                        </button>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {selectedLedger.transactions.map((t) => (
-                      editingTxId === t.id && editTxForm ? (
-                        <tr key={t.id} className="table-warning">
+                  ))}
+                </tbody>
+              </table>
+            )}
+
+            {/* VIEW A2: CROSS-BOOK ALL VOUCHERS SHEET (Inside Master Workbook) */}
+            {activeWorkbookId === 'master' && activeSheetView === 'vouchers' && (
+              <table className="excel-table">
+                <thead>
+                  <tr className="excel-col-letters">
+                    <th></th>
+                    {excelColLetters(9).map((l) => <th key={l}>{l}</th>)}
+                  </tr>
+                  <tr className="excel-col-titles">
+                    <th className="excel-row-num">#</th>
+                    <th>Date</th>
+                    <th>Memo / Vch</th>
+                    <th>Party / Account</th>
+                    <th>Book</th>
+                    <th>Description</th>
+                    <th>Kind / Month</th>
+                    <th className="text-end">Credit (৳)</th>
+                    <th className="text-end">Debit (৳)</th>
+                    <th className="text-center">Open</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="excel-sheet-banner">
+                    <td className="excel-row-num">1</td>
+                    <td colSpan={9} className="fw-bold fs-6">ALL BOOKS VOUCHER JOURNAL (Latest {vouchers.length} Rows)</td>
+                  </tr>
+                  {vouchers.map((v, i) => (
+                    <tr key={v.id}>
+                      <td className="excel-row-num">{i + 3}</td>
+                      <td className="text-nowrap font-monospace small">{String(v.entryDate).slice(0, 10)}</td>
+                      <td className="font-monospace small">{v.voucherNo || '—'}</td>
+                      <td className="small fw-semibold">{v.accountCode}. {v.accountName}</td>
+                      <td className="small text-muted">{v.category}</td>
+                      <td className="small">{v.description}</td>
+                      <td className="small">{v.entryKind || '—'}{v.periodMonth ? ` (${v.periodMonth})` : ''}</td>
+                      <td className="text-end font-monospace">{v.creditAmount > 0 ? formatBdt(v.creditAmount) : ''}</td>
+                      <td className="text-end font-monospace">{v.debitAmount > 0 ? formatBdt(v.debitAmount) : ''}</td>
+                      <td className="text-center">
+                        <button type="button" className="btn btn-sm btn-outline-success py-0 px-2" onClick={() => openPartySheet(v.accountId)}>
+                          Sheet
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+
+            {/* VIEW B: MONTHLY PENDING SHEET (Payable Workbook's Sheet1) */}
+            {activeSheetView === 'pending' && (
+              <table className="excel-table">
+                <thead>
+                  <tr className="excel-col-letters">
+                    <th></th>
+                    {excelColLetters(5).map((l) => <th key={l}>{l}</th>)}
+                  </tr>
+                  <tr className="excel-col-titles">
+                    <th className="excel-row-num">#</th>
+                    <th>Section / Sl</th>
+                    <th>Party / Person Name</th>
+                    <th>Designation / Work</th>
+                    <th className="text-end">Total Due / Balance (৳)</th>
+                    <th className="text-center">Open Sheet</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="excel-sheet-banner">
+                    <td className="excel-row-num">1</td>
+                    <td colSpan={5} className="fw-bold fs-6">MONTHLY PENDING PAYMENT REQUIREMENT (Workbook Sheet1)</td>
+                  </tr>
+                  {[
+                    { title: 'Contractors & Suppliers (Payable)', rows: (monthlyDue?.contractors || []).filter((r) => r.balance !== 0) },
+                    { title: 'Staff Salary Due / Advance', rows: (monthlyDue?.staff || []).filter((r) => r.balance !== 0) },
+                    { title: 'Investment Profit Due', rows: (monthlyDue?.profitShares || []).filter((r) => r.balance !== 0) },
+                  ].map((sec, sIdx) => (
+                    <React.Fragment key={sec.title}>
+                      <tr>
+                        <td className="excel-row-num">S{sIdx + 1}</td>
+                        <td colSpan={5} className="fw-bold" style={{ backgroundColor: 'var(--excel-chrome-bg)' }}>{sec.title}</td>
+                      </tr>
+                      {sec.rows.map((r, idx) => (
+                        <tr key={r.id}>
+                          <td className="excel-row-num">{idx + 1}</td>
+                          <td className="font-monospace">{r.accountCode}</td>
+                          <td className="fw-semibold">{r.accountName}</td>
+                          <td className="small text-muted">{r.designationOrWork || '—'}</td>
+                          <td className={`text-end font-monospace fw-bold ${r.balance < 0 ? 'text-success' : 'text-danger'}`}>
+                            {formatBdt(r.balance)}
+                          </td>
+                          <td className="text-center">
+                            <button type="button" className="btn btn-sm btn-outline-success py-0 px-2" onClick={() => openPartySheet(r.id)}>
+                              Sheet {r.accountCode}
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </React.Fragment>
+                  ))}
+                </tbody>
+              </table>
+            )}
+
+            {/* VIEW C: WORKBOOK SUMMARY SHEET (Sheet 1 matching Payable, Investment, Profit, Share Capital, Salary) */}
+            {activeWorkbookId !== 'master' && activeSheetView === 'summary' && (
+              <table className="excel-table">
+                <thead>
+                  <tr className="excel-col-letters">
+                    <th></th>
+                    {excelColLetters(8).map((l) => <th key={l}>{l}</th>)}
+                  </tr>
+                  <tr className="excel-col-titles">
+                    <th className="excel-row-num">#</th>
+                    <th style={{ width: '72px' }}>Sl. No</th>
+                    <th>Name</th>
+                    <th>{activeMeta.workLabel}</th>
+                    <th>Site / Company</th>
+                    <th className="text-end">{activeMeta.creditLabel}</th>
+                    <th className="text-end">{activeMeta.debitLabel}</th>
+                    <th className="text-end">Total / Balance (৳)</th>
+                    <th className="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="excel-sheet-banner">
+                    <td className="excel-row-num">1</td>
+                    <td colSpan={8} className="fw-bold fs-6 text-uppercase">
+                      {filterCompany || activeWorkbook.defaultCompany}
+                    </td>
+                  </tr>
+                  <tr className="excel-sheet-banner">
+                    <td className="excel-row-num">2</td>
+                    <td colSpan={8} className="small text-muted">{activeWorkbook.defaultFiscal}</td>
+                  </tr>
+                  <tr className="excel-sheet-banner">
+                    <td className="excel-row-num">3</td>
+                    <td colSpan={8} className="fw-semibold" style={{ color: 'var(--excel-green)' }}>
+                      {activeWorkbook.sheetTitle}
+                    </td>
+                  </tr>
+                  {loading ? (
+                    <tr><td colSpan={9} className="text-center py-4 text-muted">Loading Excel sheet...</td></tr>
+                  ) : accounts.length === 0 ? (
+                    <tr><td colSpan={9} className="text-center py-4 text-muted">No rows found in {activeWorkbook.fileName}. Click &quot;New Sheet&quot; to add one.</td></tr>
+                  ) : (
+                    accounts.map((acc, idx) => (
+                      <tr
+                        key={acc.id}
+                        onClick={() => setSelectedCellInfo({
+                          ref: `E${idx + 6}`,
+                          formula: `='${acc.accountCode}'!Total (${acc.accountName}) = SUM(Cr) - SUM(Dr) = ${formatBdtCurrency(acc.balance)}`,
+                        })}
+                      >
+                        <td className="excel-row-num">{idx + 6}</td>
+                        <td className="font-monospace text-center fw-semibold">{acc.accountCode}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-link btn-sm p-0 text-start fw-bold text-decoration-none"
+                            style={{ color: 'var(--text-main)' }}
+                            onClick={() => openPartySheet(acc.id)}
+                          >
+                            {acc.accountName}
+                          </button>
+                        </td>
+                        <td className="small">{acc.designationOrWork || '—'}</td>
+                        <td className="small text-muted">{acc.buildingName || acc.company}</td>
+                        <td className="text-end font-monospace">{formatBdt(acc.totalCredit)}</td>
+                        <td className="text-end font-monospace">{formatBdt(acc.totalDebit)}</td>
+                        <td className={`text-end font-monospace fw-bold ${acc.balance < 0 ? 'text-success' : acc.balance > 0 ? 'text-danger' : ''}`}>
+                          {formatBdt(acc.balance)}
+                        </td>
+                        <td className="text-center text-nowrap">
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-primary py-0 px-1 me-1"
+                            onClick={() => openQuickVoucher(acc, 'credit')}
+                            title="Add Credit / Bill row"
+                          >
+                            +Cr
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-success py-0 px-1 me-1"
+                            onClick={() => openQuickVoucher(acc, 'debit')}
+                            title="Add Debit / Cash row"
+                          >
+                            -Dr
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-success py-0 px-2 me-1"
+                            style={{ backgroundColor: '#217346', borderColor: '#185c37' }}
+                            onClick={() => openPartySheet(acc.id)}
+                          >
+                            Sheet ({acc.transactionCount})
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-secondary py-0 px-1 me-1"
+                            onClick={() => openEditAccountModal(acc)}
+                            title="Edit party details"
+                          >
+                            <i className="bi bi-pencil" />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-danger py-0 px-1"
+                            onClick={() => handleDeleteAccount(acc)}
+                            title="Delete party sheet"
+                          >
+                            <i className="bi bi-trash" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                  {accounts.length > 0 && (
+                    <tr className="excel-total-row">
+                      <td className="excel-row-num">{accounts.length + 7}</td>
+                      <td colSpan={4} className="text-end">Total Amount =</td>
+                      <td className="text-end font-monospace">{formatBdt(registerTotals.credit)}</td>
+                      <td className="text-end font-monospace">{formatBdt(registerTotals.debit)}</td>
+                      <td className="text-end font-monospace">{formatBdt(registerTotals.balance)}</td>
+                      <td />
+                    </tr>
+                  )}
+                  <tr>
+                    <td className="excel-row-num">{accounts.length + 10}</td>
+                    <td colSpan={8} className="py-3 small text-muted">
+                      <div className="d-flex flex-wrap justify-content-around text-center">
+                        <span><strong>Accountant</strong> (Hishab Rokkhok)</span>
+                        <span><strong>Auditor / Inspector</strong> (Poridorshok)</span>
+                        {activeCategory.startsWith('Director') && (
+                          <>
+                            <span><strong>Managing Director</strong></span>
+                            <span><strong>Chairman</strong></span>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            )}
+
+            {/* VIEW D: SUBSIDIARY PARTY SHEET ('01', '02', ... EXACT EXCEL LEDGER) */}
+            {typeof activeSheetView === 'number' && selectedLedger?.account && sheetHeaderForm && (
+              <div>
+                {/* Inline Row 4-5 Party Sheet Header Editor */}
+                <form onSubmit={handleSaveSheetHeader} className="p-2 border-bottom" style={{ backgroundColor: 'var(--excel-chrome-bg)' }}>
+                  <div className="row g-2 align-items-end">
+                    <div className="col-4 col-md-1">
+                      <label className="form-label small fw-bold mb-0">Sl/Code</label>
+                      <input
+                        type="text"
+                        className="form-control form-control-sm excel-cell-input"
+                        value={sheetHeaderForm.accountCode}
+                        onChange={(e) => setSheetHeaderForm({ ...sheetHeaderForm, accountCode: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div className="col-8 col-md-3">
+                      <label className="form-label small fw-bold mb-0">Row 4: Party / Person Name</label>
+                      <input
+                        type="text"
+                        className="form-control form-control-sm excel-cell-input fw-bold"
+                        value={sheetHeaderForm.accountName}
+                        onChange={(e) => setSheetHeaderForm({ ...sheetHeaderForm, accountName: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div className="col-6 col-md-2">
+                      <label className="form-label small fw-bold mb-0">Row 5: {activeMeta.workLabel}</label>
+                      <input
+                        type="text"
+                        className="form-control form-control-sm excel-cell-input"
+                        value={sheetHeaderForm.designationOrWork}
+                        onChange={(e) => setSheetHeaderForm({ ...sheetHeaderForm, designationOrWork: e.target.value })}
+                      />
+                    </div>
+                    <div className="col-6 col-md-2">
+                      <label className="form-label small fw-bold mb-0">Company</label>
+                      <select
+                        className="form-select form-select-sm excel-cell-input"
+                        value={sheetHeaderForm.company}
+                        onChange={(e) => setSheetHeaderForm({ ...sheetHeaderForm, company: e.target.value })}
+                      >
+                        <option value="Recent Living Ltd">Recent Living Ltd</option>
+                        <option value="Recent Properties Ltd">Recent Properties Ltd</option>
+                      </select>
+                    </div>
+                    <div className="col-6 col-md-2">
+                      <label className="form-label small fw-bold mb-0">Site</label>
+                      <select
+                        className="form-select form-select-sm excel-cell-input"
+                        value={sheetHeaderForm.buildingId}
+                        onChange={(e) => setSheetHeaderForm({ ...sheetHeaderForm, buildingId: e.target.value })}
+                      >
+                        <option value="">General</option>
+                        {buildings.map((b) => <option key={b.id} value={String(b.id)}>{b.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="col-6 col-md-2 d-flex gap-1">
+                      <button type="submit" className="btn btn-sm btn-success w-100" disabled={savingHeader}>
+                        {savingHeader ? 'Saving...' : 'Save Header'}
+                      </button>
+                      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setActiveSheetView('summary')} title="Back to Summary Sheet">
+                        <i className="bi bi-grid" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 1-Click Excel Quick Preset Buttons for New Row */}
+                  <div className="d-flex flex-wrap align-items-center gap-1 mt-2 pt-2 border-top">
+                    <span className="small fw-semibold text-muted me-1">Quick Row Preset:</span>
+                    {(CATEGORY_META[selectedLedger.account.category]?.presets || []).map((p) => (
+                      <button
+                        key={p.label}
+                        type="button"
+                        className="btn btn-sm btn-outline-success py-0 px-2"
+                        onClick={() => applyPresetToNewRow(p)}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </form>
+
+                {ledgerLoading ? (
+                  <div className="text-center py-5 text-muted">Loading Excel sheet rows...</div>
+                ) : (
+                  <form onSubmit={handleAddInlineRow}>
+                    <table className="excel-table">
+                      <thead>
+                        <tr className="excel-col-letters">
+                          <th></th>
+                          {excelColLetters(12).map((l) => <th key={l}>{l}</th>)}
+                        </tr>
+                        <tr className="excel-col-titles">
+                          <th className="excel-row-num">#</th>
+                          <th>Date (Tarikh)</th>
+                          <th>Particulars / Description (Biboron)</th>
+                          <th>Memo / Vch</th>
+                          <th>Month</th>
+                          <th>Qty × Rate</th>
+                          <th>Kind</th>
+                          <th>Site</th>
+                          <th>Method</th>
+                          <th className="text-end">{CATEGORY_META[selectedLedger.account.category]?.creditLabel || 'Credit (৳)'}</th>
+                          <th className="text-end">{CATEGORY_META[selectedLedger.account.category]?.debitLabel || 'Debit (৳)'}</th>
+                          <th className="text-end">Total / Balance</th>
+                          <th className="text-center">Edit</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr className="excel-sheet-banner">
+                          <td className="excel-row-num">1</td>
+                          <td colSpan={12} className="fw-bold">{sheetHeaderForm.company} — {sheetHeaderForm.fiscalPeriod}</td>
+                        </tr>
+                        <tr className="excel-sheet-banner">
+                          <td className="excel-row-num">4</td>
+                          <td colSpan={12} className="fw-bold" style={{ color: 'var(--excel-green)' }}>
+                            Sheet {sheetHeaderForm.accountCode}: {sheetHeaderForm.accountName} {sheetHeaderForm.designationOrWork ? `(${sheetHeaderForm.designationOrWork})` : ''}
+                          </td>
+                        </tr>
+
+                        {selectedLedger.transactions.map((t, idx) => (
+                          editingTxId === t.id && editTxForm ? (
+                            <tr key={t.id} className="table-warning">
+                              <td className="excel-row-num">{idx + 7}</td>
+                              <td><input type="date" className="form-control form-control-sm excel-cell-input" value={editTxForm.entryDate} onChange={(e) => setEditTxForm({ ...editTxForm, entryDate: e.target.value })} /></td>
+                              <td><input type="text" className="form-control form-control-sm excel-cell-input" style={{ minWidth: '165px' }} value={editTxForm.description} onChange={(e) => setEditTxForm({ ...editTxForm, description: e.target.value })} required /></td>
+                              <td><input type="text" className="form-control form-control-sm excel-cell-input" style={{ width: '90px' }} value={editTxForm.voucherNo} onChange={(e) => setEditTxForm({ ...editTxForm, voucherNo: e.target.value })} /></td>
+                              <td>
+                                <select className="form-select form-select-sm excel-cell-input" value={editTxForm.periodMonth} onChange={(e) => setEditTxForm({ ...editTxForm, periodMonth: e.target.value })}>
+                                  <option value="">—</option>
+                                  {MONTHS.map((m) => <option key={m} value={m}>{m}</option>)}
+                                </select>
+                              </td>
+                              <td>
+                                <div className="d-flex gap-1">
+                                  <input type="number" step="0.01" placeholder="Qty" className="form-control form-control-sm excel-cell-input" style={{ width: '55px' }} value={editTxForm.unitQty} onChange={(e) => setEditTxForm({ ...editTxForm, unitQty: e.target.value })} />
+                                  <input type="number" step="0.01" placeholder="Rate" className="form-control form-control-sm excel-cell-input" style={{ width: '70px' }} value={editTxForm.unitRate} onChange={(e) => setEditTxForm({ ...editTxForm, unitRate: e.target.value })} />
+                                </div>
+                              </td>
+                              <td>
+                                <select className="form-select form-select-sm excel-cell-input" value={editTxForm.entryKind} onChange={(e) => setEditTxForm({ ...editTxForm, entryKind: e.target.value })}>
+                                  <option value="">Auto</option>
+                                  {ENTRY_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
+                                </select>
+                              </td>
+                              <td>
+                                <select className="form-select form-select-sm excel-cell-input" value={editTxForm.buildingId} onChange={(e) => setEditTxForm({ ...editTxForm, buildingId: e.target.value })}>
+                                  <option value="">—</option>
+                                  {buildings.map((b) => <option key={b.id} value={String(b.id)}>{b.name}</option>)}
+                                </select>
+                              </td>
+                              <td>
+                                <select className="form-select form-select-sm excel-cell-input" value={editTxForm.paymentMethod} onChange={(e) => setEditTxForm({ ...editTxForm, paymentMethod: e.target.value })}>
+                                  {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
+                                </select>
+                              </td>
+                              <td><input type="number" step="0.01" min="0" className="form-control form-control-sm excel-cell-input text-end" style={{ width: '95px' }} value={editTxForm.creditAmount} onChange={(e) => setEditTxForm({ ...editTxForm, creditAmount: e.target.value })} /></td>
+                              <td><input type="number" step="0.01" min="0" className="form-control form-control-sm excel-cell-input text-end" style={{ width: '95px' }} value={editTxForm.debitAmount} onChange={(e) => setEditTxForm({ ...editTxForm, debitAmount: e.target.value })} /></td>
+                              <td className="text-end small text-muted">—</td>
+                              <td className="text-center text-nowrap">
+                                <button type="button" className="btn btn-sm btn-success py-0 px-2 me-1" onClick={handleSaveInlineEdit} disabled={savingEditRow}>Save</button>
+                                <button type="button" className="btn btn-sm btn-outline-secondary py-0 px-1" onClick={() => setEditingTxId(null)}>Esc</button>
+                              </td>
+                            </tr>
+                          ) : (
+                            <tr
+                              key={t.id}
+                              onClick={() => setSelectedCellInfo({
+                                ref: `'${sheetHeaderForm.accountCode}'!K${idx + 7}`,
+                                formula: `=PreviousBal + (${t.creditAmount}) - (${t.debitAmount}) => ${formatBdtCurrency(t.runningBalance)}`,
+                              })}
+                              onDoubleClick={() => startInlineEdit(t)}
+                              title="Double-click row to edit cell values inline"
+                            >
+                              <td className="excel-row-num">{idx + 7}</td>
+                              <td className="text-nowrap font-monospace small">{String(t.entryDate).slice(0, 10)}</td>
+                              <td className="small">{t.description}</td>
+                              <td className="font-monospace small">{t.voucherNo || '—'}</td>
+                              <td className="small">{t.periodMonth || '—'}</td>
+                              <td className="small font-monospace text-nowrap">
+                                {t.unitQty && t.unitRate ? `${t.unitQty} × ${Number(t.unitRate).toLocaleString()}` : '—'}
+                              </td>
+                              <td className="small">{t.entryKind || '—'}</td>
+                              <td className="small text-muted">{t.buildingName || '—'}</td>
+                              <td className="small text-muted">{t.paymentMethod}</td>
+                              <td className="text-end font-monospace">{t.creditAmount > 0 ? formatBdt(t.creditAmount) : ''}</td>
+                              <td className="text-end font-monospace">{t.debitAmount > 0 ? formatBdt(t.debitAmount) : ''}</td>
+                              <td className={`text-end font-monospace fw-bold ${t.runningBalance < 0 ? 'text-success' : 'text-danger'}`}>
+                                {formatBdt(t.runningBalance)}
+                              </td>
+                              <td className="text-center text-nowrap">
+                                <button type="button" className="btn btn-sm btn-outline-primary py-0 px-1 me-1" onClick={() => startInlineEdit(t)} title="Edit row">
+                                  <i className="bi bi-pencil" />
+                                </button>
+                                <button type="button" className="btn btn-sm btn-outline-danger py-0 px-1" onClick={() => handleDeleteVoucher(t)} title="Delete row">
+                                  <i className="bi bi-trash" />
+                                </button>
+                              </td>
+                            </tr>
+                          )
+                        ))}
+
+                        {/* Next Blank Excel Row (N+1) Ready to Type */}
+                        <tr style={{ backgroundColor: 'var(--excel-green-tint)' }}>
+                          <td className="excel-row-num">+</td>
                           <td>
                             <input
                               type="date"
-                              className="form-control form-control-sm finance-inline-cell"
-                              value={editTxForm.entryDate}
-                              onChange={(e) => setEditTxForm({ ...editTxForm, entryDate: e.target.value })}
+                              className="form-control form-control-sm excel-cell-input"
+                              value={newRow.entryDate}
+                              onChange={(e) => setNewRow({ ...newRow, entryDate: e.target.value })}
+                              aria-label="New entry date"
                             />
                           </td>
                           <td>
                             <input
+                              ref={newDescRef}
                               type="text"
-                              className="form-control form-control-sm finance-inline-cell"
-                              value={editTxForm.voucherNo}
-                              onChange={(e) => setEditTxForm({ ...editTxForm, voucherNo: e.target.value })}
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="text"
-                              className="form-control form-control-sm"
-                              style={{ minWidth: '170px' }}
-                              value={editTxForm.description}
-                              onChange={(e) => setEditTxForm({ ...editTxForm, description: e.target.value })}
+                              placeholder="Type particulars (Bill / Memo / Cash)..."
+                              className="form-control form-control-sm excel-cell-input"
+                              style={{ minWidth: '175px' }}
+                              value={newRow.description}
+                              onChange={(e) => setNewRow({ ...newRow, description: e.target.value })}
+                              aria-label="New entry description"
                               required
                             />
                           </td>
                           <td>
-                            <select
-                              className="form-select form-select-sm finance-inline-cell"
-                              value={editTxForm.entryKind}
-                              onChange={(e) => setEditTxForm({ ...editTxForm, entryKind: e.target.value })}
-                            >
-                              <option value="">Auto</option>
-                              {ENTRY_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
-                            </select>
+                            <input
+                              type="text"
+                              placeholder="Memo #"
+                              className="form-control form-control-sm excel-cell-input"
+                              style={{ width: '90px' }}
+                              value={newRow.voucherNo}
+                              onChange={(e) => setNewRow({ ...newRow, voucherNo: e.target.value })}
+                              aria-label="New memo number"
+                            />
                           </td>
                           <td>
                             <select
-                              className="form-select form-select-sm finance-inline-cell"
-                              value={editTxForm.periodMonth}
-                              onChange={(e) => setEditTxForm({ ...editTxForm, periodMonth: e.target.value })}
+                              className="form-select form-select-sm excel-cell-input"
+                              value={newRow.periodMonth}
+                              onChange={(e) => setNewRow({ ...newRow, periodMonth: e.target.value })}
+                              aria-label="Month"
                             >
-                              <option value="">—</option>
+                              <option value="">Month</option>
                               {MONTHS.map((m) => <option key={m} value={m}>{m}</option>)}
                             </select>
                           </td>
@@ -947,38 +1387,54 @@ export default function FinancePanel({ buildings = [], showToast }) {
                               <input
                                 type="number"
                                 step="0.01"
+                                min="0"
                                 placeholder="Qty"
-                                className="form-control form-control-sm"
-                                style={{ width: '58px' }}
-                                value={editTxForm.unitQty}
-                                onChange={(e) => setEditTxForm({ ...editTxForm, unitQty: e.target.value })}
+                                className="form-control form-control-sm excel-cell-input"
+                                style={{ width: '55px' }}
+                                value={newRow.unitQty}
+                                onChange={(e) => setNewRow((prev) => applyQtyRateChange(prev, 'unitQty', e.target.value))}
+                                aria-label="Qty"
                               />
                               <input
                                 type="number"
                                 step="0.01"
+                                min="0"
                                 placeholder="Rate"
-                                className="form-control form-control-sm"
-                                style={{ width: '74px' }}
-                                value={editTxForm.unitRate}
-                                onChange={(e) => setEditTxForm({ ...editTxForm, unitRate: e.target.value })}
+                                className="form-control form-control-sm excel-cell-input"
+                                style={{ width: '70px' }}
+                                value={newRow.unitRate}
+                                onChange={(e) => setNewRow((prev) => applyQtyRateChange(prev, 'unitRate', e.target.value))}
+                                aria-label="Rate"
                               />
                             </div>
                           </td>
                           <td>
                             <select
-                              className="form-select form-select-sm finance-inline-cell"
-                              value={editTxForm.buildingId}
-                              onChange={(e) => setEditTxForm({ ...editTxForm, buildingId: e.target.value })}
+                              className="form-select form-select-sm excel-cell-input"
+                              value={newRow.entryKind}
+                              onChange={(e) => setNewRow({ ...newRow, entryKind: e.target.value })}
+                              aria-label="Entry kind"
                             >
-                              <option value="">None</option>
+                              {ENTRY_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
+                            </select>
+                          </td>
+                          <td>
+                            <select
+                              className="form-select form-select-sm excel-cell-input"
+                              value={newRow.buildingId}
+                              onChange={(e) => setNewRow({ ...newRow, buildingId: e.target.value })}
+                              aria-label="Site"
+                            >
+                              <option value="">Site</option>
                               {buildings.map((b) => <option key={b.id} value={String(b.id)}>{b.name}</option>)}
                             </select>
                           </td>
                           <td>
                             <select
-                              className="form-select form-select-sm finance-inline-cell"
-                              value={editTxForm.paymentMethod}
-                              onChange={(e) => setEditTxForm({ ...editTxForm, paymentMethod: e.target.value })}
+                              className="form-select form-select-sm excel-cell-input"
+                              value={newRow.paymentMethod}
+                              onChange={(e) => setNewRow({ ...newRow, paymentMethod: e.target.value })}
+                              aria-label="Payment method"
                             >
                               {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
                             </select>
@@ -988,9 +1444,12 @@ export default function FinancePanel({ buildings = [], showToast }) {
                               type="number"
                               step="0.01"
                               min="0"
-                              className="form-control form-control-sm text-end finance-inline-cell"
-                              value={editTxForm.creditAmount}
-                              onChange={(e) => setEditTxForm({ ...editTxForm, creditAmount: e.target.value })}
+                              placeholder="Cr 0"
+                              className="form-control form-control-sm excel-cell-input text-end"
+                              style={{ width: '95px' }}
+                              value={newRow.creditAmount}
+                              onChange={(e) => setNewRow({ ...newRow, creditAmount: e.target.value })}
+                              aria-label="Credit amount"
                             />
                           </td>
                           <td>
@@ -998,558 +1457,192 @@ export default function FinancePanel({ buildings = [], showToast }) {
                               type="number"
                               step="0.01"
                               min="0"
-                              className="form-control form-control-sm text-end finance-inline-cell"
-                              value={editTxForm.debitAmount}
-                              onChange={(e) => setEditTxForm({ ...editTxForm, debitAmount: e.target.value })}
+                              placeholder="Dr 0"
+                              className="form-control form-control-sm excel-cell-input text-end"
+                              style={{ width: '95px' }}
+                              value={newRow.debitAmount}
+                              onChange={(e) => setNewRow({ ...newRow, debitAmount: e.target.value })}
+                              aria-label="Debit amount"
                             />
                           </td>
-                          <td className="text-end text-muted small">—</td>
-                          <td className="text-end text-nowrap">
-                            <button type="button" className="btn btn-sm btn-success me-1" onClick={handleSaveInlineEdit} disabled={savingEditRow}>
-                              Save
-                            </button>
-                            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setEditingTxId(null)}>
-                              Cancel
-                            </button>
-                          </td>
-                        </tr>
-                      ) : (
-                        <tr key={t.id}>
-                          <td className="text-nowrap small">{String(t.entryDate).slice(0, 10)}</td>
-                          <td className="font-monospace small">{t.voucherNo || '—'}</td>
-                          <td className="small">{t.description}</td>
-                          <td>
-                            <span className="badge bg-secondary bg-opacity-10 text-body">{t.entryKind || '—'}</span>
-                          </td>
-                          <td className="small text-muted">{t.periodMonth || '—'}</td>
-                          <td className="text-end small text-muted text-nowrap">
-                            {t.unitQty && t.unitRate ? `${t.unitQty} × ${Number(t.unitRate).toLocaleString()}` : '—'}
-                          </td>
-                          <td className="small text-muted">{t.buildingName || '—'}</td>
-                          <td className="small">{t.paymentMethod}</td>
-                          <td className="text-end fw-semibold text-primary text-nowrap">
-                            {t.creditAmount > 0 ? formatBdt(t.creditAmount) : '—'}
-                          </td>
-                          <td className="text-end fw-semibold text-success text-nowrap">
-                            {t.debitAmount > 0 ? formatBdt(t.debitAmount) : '—'}
-                          </td>
-                          <td className={`text-end fw-bold text-nowrap ${t.runningBalance < 0 ? 'text-success' : 'text-danger'}`}>
-                            {formatBdt(t.runningBalance)}
-                          </td>
-                          <td className="text-end text-nowrap">
-                            <button type="button" className="btn btn-sm btn-outline-primary me-1" onClick={() => startInlineEdit(t)} title="Edit row">
-                              <i className="bi bi-pencil" />
-                            </button>
-                            <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => handleDeleteVoucher(t)} title="Delete row">
-                              <i className="bi bi-trash" />
+                          <td className="text-end small font-monospace text-muted">Auto</td>
+                          <td className="text-center">
+                            <button
+                              type="submit"
+                              className="btn btn-sm btn-success py-0 px-2 text-nowrap fw-semibold"
+                              style={{ backgroundColor: '#217346', borderColor: '#185c37' }}
+                              disabled={savingNewRow}
+                            >
+                              {savingNewRow ? '...' : '+ Add'}
                             </button>
                           </td>
                         </tr>
-                      )
-                    ))}
 
-                    {/* Excel Spreadsheet Bottom Inline "+ Add Row" Bar */}
-                    <tr style={{ backgroundColor: 'rgba(2, 132, 199, 0.06)' }}>
-                      <td>
-                        <input
-                          type="date"
-                          className="form-control form-control-sm finance-inline-cell"
-                          value={newRow.entryDate}
-                          onChange={(e) => setNewRow({ ...newRow, entryDate: e.target.value })}
-                          aria-label="New row date"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          placeholder="Memo #"
-                          className="form-control form-control-sm finance-inline-cell"
-                          value={newRow.voucherNo}
-                          onChange={(e) => setNewRow({ ...newRow, voucherNo: e.target.value })}
-                          aria-label="New row memo or voucher number"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          placeholder="Bill / Cash / Advance particulars..."
-                          className="form-control form-control-sm"
-                          style={{ minWidth: '170px' }}
-                          value={newRow.description}
-                          onChange={(e) => setNewRow({ ...newRow, description: e.target.value })}
-                          aria-label="New row description"
-                          required
-                        />
-                      </td>
-                      <td>
-                        <select
-                          className="form-select form-select-sm finance-inline-cell"
-                          value={newRow.entryKind}
-                          onChange={(e) => setNewRow({ ...newRow, entryKind: e.target.value })}
-                          aria-label="Entry kind"
-                        >
-                          {ENTRY_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
-                        </select>
-                      </td>
-                      <td>
-                        <select
-                          className="form-select form-select-sm finance-inline-cell"
-                          value={newRow.periodMonth}
-                          onChange={(e) => setNewRow({ ...newRow, periodMonth: e.target.value })}
-                          aria-label="Period month"
-                        >
-                          <option value="">Month</option>
-                          {MONTHS.map((m) => <option key={m} value={m}>{m}</option>)}
-                        </select>
-                      </td>
-                      <td>
-                        <div className="d-flex gap-1">
-                          <input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            placeholder="Qty"
-                            className="form-control form-control-sm"
-                            style={{ width: '58px' }}
-                            value={newRow.unitQty}
-                            onChange={(e) => {
-                              const q = e.target.value;
-                              const r = Number(newRow.unitRate || 0);
-                              setNewRow({
-                                ...newRow,
-                                unitQty: q,
-                                creditAmount: q && r ? String(Math.round(Number(q) * r * 100) / 100) : newRow.creditAmount,
-                              });
-                            }}
-                            aria-label="Unit quantity"
-                          />
-                          <input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            placeholder="Rate"
-                            className="form-control form-control-sm"
-                            style={{ width: '74px' }}
-                            value={newRow.unitRate}
-                            onChange={(e) => {
-                              const r = e.target.value;
-                              const q = Number(newRow.unitQty || 0);
-                              setNewRow({
-                                ...newRow,
-                                unitRate: r,
-                                creditAmount: q && r ? String(Math.round(q * Number(r) * 100) / 100) : newRow.creditAmount,
-                              });
-                            }}
-                            aria-label="Unit rate"
-                          />
-                        </div>
-                      </td>
-                      <td>
-                        <select
-                          className="form-select form-select-sm finance-inline-cell"
-                          value={newRow.buildingId}
-                          onChange={(e) => setNewRow({ ...newRow, buildingId: e.target.value })}
-                          aria-label="Project site"
-                        >
-                          <option value="">Site</option>
-                          {buildings.map((b) => <option key={b.id} value={String(b.id)}>{b.name}</option>)}
-                        </select>
-                      </td>
-                      <td>
-                        <select
-                          className="form-select form-select-sm finance-inline-cell"
-                          value={newRow.paymentMethod}
-                          onChange={(e) => setNewRow({ ...newRow, paymentMethod: e.target.value })}
-                          aria-label="Payment method"
-                        >
-                          {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
-                        </select>
-                      </td>
-                      <td>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="Cr 0"
-                          className="form-control form-control-sm text-end finance-inline-cell"
-                          value={newRow.creditAmount}
-                          onChange={(e) => setNewRow({ ...newRow, creditAmount: e.target.value })}
-                          aria-label="Credit amount"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="Dr 0"
-                          className="form-control form-control-sm text-end finance-inline-cell"
-                          value={newRow.debitAmount}
-                          onChange={(e) => setNewRow({ ...newRow, debitAmount: e.target.value })}
-                          aria-label="Debit amount"
-                        />
-                      </td>
-                      <td className="text-end small text-muted">Auto</td>
-                      <td className="text-end">
-                        <button type="submit" className="btn btn-sm btn-primary rounded-pill px-3 text-nowrap" disabled={savingNewRow}>
-                          {savingNewRow ? '...' : '+ Add Row'}
-                        </button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                        {/* Sheet Grand Total Row */}
+                        <tr className="excel-total-row">
+                          <td className="excel-row-num">{selectedLedger.transactions.length + 8}</td>
+                          <td colSpan={8} className="text-end">Total Amount =</td>
+                          <td className="text-end font-monospace">{formatBdt(selectedLedger.account.totalCredit)}</td>
+                          <td className="text-end font-monospace">{formatBdt(selectedLedger.account.totalDebit)}</td>
+                          <td className="text-end font-monospace">{formatBdt(selectedLedger.account.balance)}</td>
+                          <td />
+                        </tr>
+                      </tbody>
+                    </table>
+                  </form>
+                )}
               </div>
+            )}
+          </div>
 
-              {/* Official Excel Sign-off Strip */}
-              <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3 pt-2 border-top small text-muted">
-                <div>Total Rows: <strong>{selectedLedger.transactions.length}</strong></div>
-                <div className="d-flex flex-wrap gap-4">
-                  <span>Accountant: ___________</span>
-                  <span>Auditor / Inspector: ___________</span>
-                  <span>Managing Director: ___________</span>
-                  <span>Chairman: ___________</span>
-                </div>
+          {/* Right-side Excel Column K/M Month Helper Panel (on Salary & InvestmentProfit) */}
+          {showMonthSidebar && (
+            <div className="border-start p-2" style={{ minWidth: '175px', backgroundColor: 'var(--excel-chrome-bg)' }}>
+              <div className="small fw-bold text-center border-bottom pb-1 mb-2" style={{ color: 'var(--excel-green)' }}>
+                Col K/M Quick Schedule
               </div>
-            </form>
-          )}
-        </div>
-      )}
-
-      {/* 4. Master Balance Sheet View */}
-      {activeTab === 'master' && !selectedLedger && (
-        <div className="d-flex flex-column gap-4">
-          {/* 6 Excel Workbooks Summary Cards */}
-          <div className="row g-3">
-            {Object.entries(CATEGORY_META).map(([catKey, meta]) => {
-              const c = categoryTotals[catKey] || { accountCount: 0, totalCredit: 0, totalDebit: 0, netBalance: 0 };
-              const targetTab = catKey.startsWith('Director') ? 'Director' : catKey;
-              return (
-                <div key={catKey} className="col-12 col-sm-6 col-xl-4">
+              {activeCategory === 'Salary' && (
+                <div className="d-grid gap-1 mb-2">
                   <button
                     type="button"
-                    className="glass-card w-100 h-100 p-3 text-start border hover-lift"
+                    className="btn btn-sm btn-outline-primary py-0 text-start"
                     onClick={() => {
-                      if (catKey.startsWith('Director')) setDirectorSubBook(catKey);
-                      switchTab(targetTab);
+                      if (typeof activeSheetView === 'number') {
+                        applyPresetToNewRow({ description: 'Advance Payment (Cash)', entryKind: 'Advance', paymentMethod: 'Cash', side: 'dr' });
+                      } else if (accounts[0]) {
+                        openQuickVoucher(accounts[0], 'debit');
+                      }
                     }}
                   >
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <span className={`badge border ${meta.badge}`}>{meta.label}</span>
-                      <span className="small text-muted fw-semibold">{c.accountCount} sheets</span>
-                    </div>
-                    <div className="fs-5 fw-bold">{formatBdt(c.netBalance)}</div>
-                    <div className="d-flex justify-content-between small text-muted mt-2 pt-2 border-top">
-                      <span>Cr: {formatBdt(c.totalCredit)}</span>
-                      <span>Dr: {formatBdt(c.totalDebit)}</span>
-                    </div>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Monthly Pending / Payment Requirement Summary (Reproducing Payable Sheet1) */}
-          <div className="glass-card p-3 p-md-4">
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-              <div>
-                <h5 className="fw-bold mb-0"><i className="bi bi-calendar2-check me-2 text-primary" />Monthly Pending & Payment Sheet</h5>
-                <div className="small text-muted">Active Contractor Dues, Staff Payroll Dues, and Investor Profit Dues (mirrors Workbook Summary Sheet)</div>
-              </div>
-            </div>
-            <div className="row g-3">
-              {[
-                { title: 'Contractors & Suppliers Due', rows: (monthlyDue?.contractors || []).filter((r) => r.balance !== 0), tab: 'Payable' },
-                { title: 'Staff Salary Due / Advances', rows: (monthlyDue?.staff || []).filter((r) => r.balance !== 0), tab: 'Salary' },
-                { title: 'Investor Profit Due', rows: (monthlyDue?.profitShares || []).filter((r) => r.balance !== 0), tab: 'InvestmentProfit' },
-              ].map((section) => (
-                <div key={section.title} className="col-12 col-lg-4">
-                  <div className="border rounded p-3 h-100">
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <h6 className="fw-bold mb-0">{section.title}</h6>
-                      <button type="button" className="btn btn-sm btn-link p-0" onClick={() => switchTab(section.tab)}>
-                        Open Book
-                      </button>
-                    </div>
-                    <div className="table-responsive" style={{ maxHeight: '280px' }}>
-                      <table className="table table-sm align-middle mb-0">
-                        <tbody>
-                          {section.rows.length === 0 ? (
-                            <tr><td className="text-muted small py-3 text-center">No pending balances.</td></tr>
-                          ) : section.rows.map((r) => (
-                            <tr key={r.id}>
-                              <td className="small">
-                                <button
-                                  type="button"
-                                  className="btn btn-link btn-sm p-0 text-start fw-semibold text-decoration-none"
-                                  onClick={() => openLedgerSheet(r.id)}
-                                >
-                                  {r.accountCode}. {r.accountName}
-                                </button>
-                              </td>
-                              <td className={`text-end small fw-bold text-nowrap ${r.balance < 0 ? 'text-success' : 'text-danger'}`}>
-                                {formatBdt(r.balance)}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Site-Wise Costing Table */}
-          <div className="glass-card p-0 overflow-hidden">
-            <div className="p-3 border-bottom fw-bold">
-              <i className="bi bi-building me-2 text-primary" />Project Site Costing Breakdown
-            </div>
-            <div className="table-responsive">
-              <table className="table table-hover align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th>Project / Site</th>
-                    <th className="text-end">Contractor Bills (Cr)</th>
-                    <th className="text-end">Paid (Dr)</th>
-                    <th className="text-end">Net Payable / Adv</th>
-                    <th className="text-end">Site Salary Paid</th>
-                    <th className="text-end">Vouchers</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(summary?.projectBreakdown || []).map((p) => (
-                    <tr key={p.buildingId}>
-                      <td className="fw-bold">{p.buildingName}</td>
-                      <td className="text-end">{formatBdt(p.payableBilled)}</td>
-                      <td className="text-end">{formatBdt(p.payablePaid)}</td>
-                      <td className={`text-end fw-bold ${p.payableNet < 0 ? 'text-success' : 'text-danger'}`}>{formatBdt(p.payableNet)}</td>
-                      <td className="text-end">{formatBdt(p.salaryDisbursed)}</td>
-                      <td className="text-end">{p.voucherCount}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 5. Individual Workbook Summary Register (Payable, Investment, Profit, Director Capital/Bonus, Salary, Receivable) */}
-      {activeTab !== 'master' && activeTab !== 'vouchers' && !selectedLedger && (
-        <div className="glass-card p-0 overflow-hidden">
-          <div className="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div>
-              <h5 className="fw-bold mb-0">{activeMeta.label} Register</h5>
-              <small className="text-muted">Click any party&apos;s &quot;Open Sheet&quot; button to view and add dated Excel rows inline</small>
-            </div>
-
-            <div className="d-flex flex-wrap align-items-center gap-3">
-              {activeTab === 'Director' && (
-                <div className="btn-group btn-group-sm" role="group" aria-label="Director Share Books">
-                  <button
-                    type="button"
-                    className={`btn ${directorSubBook === 'DirectorCapital' ? 'btn-primary' : 'btn-outline-secondary'}`}
-                    onClick={() => setDirectorSubBook('DirectorCapital')}
-                  >
-                    Share Capital Book
+                    Advance (Ogriim)
                   </button>
                   <button
                     type="button"
-                    className={`btn ${directorSubBook === 'DirectorBonus' ? 'btn-primary' : 'btn-outline-secondary'}`}
-                    onClick={() => setDirectorSubBook('DirectorBonus')}
+                    className="btn btn-sm btn-outline-success py-0 text-start"
+                    onClick={() => {
+                      if (typeof activeSheetView === 'number') {
+                        applyPresetToNewRow({ description: 'Cash Account Payment', entryKind: 'Cash', paymentMethod: 'Cash', side: 'dr' });
+                      } else if (accounts[0]) {
+                        openQuickVoucher(accounts[0], 'debit');
+                      }
+                    }}
                   >
-                    Capital Bonus Book
+                    Cash (Nagadan)
                   </button>
                 </div>
               )}
-
-              <div className="form-check form-switch mb-0">
-                <input
-                  className="form-check-input"
-                  type="checkbox"
-                  id="hideZeroSwitch"
-                  checked={hideZero}
-                  onChange={(e) => setHideZero(e.target.checked)}
-                />
-                <label className="form-check-label small" htmlFor="hideZeroSwitch">Hide ৳0 rows</label>
-              </div>
-            </div>
-          </div>
-
-          <div className="finance-sheet-wrapper" tabIndex={0} role="region" aria-label={`${activeMeta.label} register table`}>
-            <table className="table table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>Sl / Code</th>
-                  <th>Party / Person Name</th>
-                  <th>{activeMeta.workLabel}</th>
-                  <th>Company</th>
-                  <th>Linked Site</th>
-                  <th className="text-end">{activeMeta.creditLabel}</th>
-                  <th className="text-end">{activeMeta.debitLabel}</th>
-                  <th className="text-end">Closing Balance</th>
-                  <th>Status</th>
-                  <th className="text-end">Manage</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr><td colSpan={10} className="text-center py-5 text-muted">Loading workbook register...</td></tr>
-                ) : accounts.length === 0 ? (
-                  <tr><td colSpan={10} className="text-center py-5 text-muted">No accounts in this workbook yet. Click &quot;+ New Party&quot; to add one.</td></tr>
-                ) : (
-                  accounts.map((acc) => {
-                    const st = formatBalanceBadge(acc.category, acc.balance);
-                    return (
-                      <tr key={acc.id}>
-                        <td className="font-monospace fw-semibold small">{acc.accountCode}</td>
-                        <td>
-                          <div className="fw-bold">{acc.accountName}</div>
-                          {acc.phone && <div className="small text-muted">{acc.phone}</div>}
-                        </td>
-                        <td className="small">{acc.designationOrWork || '—'}</td>
-                        <td className="small text-muted">{acc.company}</td>
-                        <td className="small">{acc.buildingName || '—'}</td>
-                        <td className="text-end fw-semibold text-nowrap">{formatBdt(acc.totalCredit)}</td>
-                        <td className="text-end fw-semibold text-nowrap">{formatBdt(acc.totalDebit)}</td>
-                        <td className={`text-end fw-bold text-nowrap ${acc.balance < 0 ? 'text-success' : ''}`}>
-                          {formatBdt(acc.balance)}
-                        </td>
-                        <td><span className={`badge ${st.cls}`}>{st.text}</span></td>
-                        <td className="text-end text-nowrap">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-primary me-1"
-                            onClick={() => openQuickVoucher(acc, 'credit')}
-                            title={`Record ${activeMeta.defaultKindCr}`}
-                          >
-                            +Cr
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-success me-1"
-                            onClick={() => openQuickVoucher(acc, 'debit')}
-                            title={`Record ${activeMeta.defaultKindDr}`}
-                          >
-                            -Dr
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-primary me-1"
-                            onClick={() => openLedgerSheet(acc.id)}
-                          >
-                            Open Sheet ({acc.transactionCount})
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-secondary me-1"
-                            onClick={() => openEditAccountModal(acc)}
-                            title="Edit account fields"
-                          >
-                            <i className="bi bi-pencil" />
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
-                            onClick={() => handleDeleteAccount(acc)}
-                            title="Delete account"
-                          >
-                            <i className="bi bi-trash" />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-              {accounts.length > 0 && (
-                <tfoot>
-                  <tr className="fw-bold" style={{ backgroundColor: 'rgba(148,163,184,0.12)' }}>
-                    <td colSpan={5} className="text-end">Total ({accounts.length} sheets) =</td>
-                    <td className="text-end text-primary text-nowrap">{formatBdt(registerTotals.credit)}</td>
-                    <td className="text-end text-success text-nowrap">{formatBdt(registerTotals.debit)}</td>
-                    <td className="text-end text-nowrap">{formatBdt(registerTotals.balance)}</td>
-                    <td colSpan={2} />
-                  </tr>
-                </tfoot>
-              )}
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* 6. All-Books Voucher Journal */}
-      {activeTab === 'vouchers' && !selectedLedger && (
-        <div className="glass-card p-0 overflow-hidden">
-          <div className="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <h5 className="fw-bold mb-0">Cross-Book Voucher Journal ({vouchers.length})</h5>
-            <div className="d-flex flex-wrap gap-2">
-              <select
-                className="form-select form-select-sm"
-                style={{ width: 'auto' }}
-                value={voucherKindFilter}
-                onChange={(e) => setVoucherKindFilter(e.target.value)}
-                aria-label="Filter by entry kind"
-              >
-                <option value="">All Kinds</option>
-                {ENTRY_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
-              </select>
-              <select
-                className="form-select form-select-sm"
-                style={{ width: 'auto' }}
-                value={voucherMonthFilter}
-                onChange={(e) => setVoucherMonthFilter(e.target.value)}
-                aria-label="Filter by schedule month"
-              >
-                <option value="">All Schedule Months</option>
-                {MONTHS.map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
-            </div>
-          </div>
-
-          <div className="finance-sheet-wrapper" tabIndex={0} role="region" aria-label="Cross-book voucher journal">
-            <table className="table table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Memo / Vch</th>
-                  <th>Party / Account</th>
-                  <th>Book</th>
-                  <th>Description</th>
-                  <th>Kind / Month</th>
-                  <th>Method</th>
-                  <th className="text-end">Credit (৳)</th>
-                  <th className="text-end">Debit (৳)</th>
-                  <th className="text-end">Sheet</th>
-                </tr>
-              </thead>
-              <tbody>
-                {vouchers.length === 0 ? (
-                  <tr><td colSpan={10} className="text-center py-5 text-muted">No voucher rows match your filter.</td></tr>
-                ) : vouchers.map((v) => (
-                  <tr key={v.id}>
-                    <td className="text-nowrap small">{String(v.entryDate).slice(0, 10)}</td>
-                    <td className="font-monospace small">{v.voucherNo || '—'}</td>
-                    <td className="small fw-semibold">{v.accountCode}. {v.accountName}</td>
-                    <td className="small text-muted">{v.category}</td>
-                    <td className="small">{v.description}</td>
-                    <td className="small">{v.entryKind || '—'}{v.periodMonth ? ` (${v.periodMonth})` : ''}</td>
-                    <td className="small">{v.paymentMethod}</td>
-                    <td className="text-end fw-semibold text-primary text-nowrap">{v.creditAmount > 0 ? formatBdt(v.creditAmount) : '—'}</td>
-                    <td className="text-end fw-semibold text-success text-nowrap">{v.debitAmount > 0 ? formatBdt(v.debitAmount) : '—'}</td>
-                    <td className="text-end">
-                      <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => openLedgerSheet(v.accountId)}>
-                        Sheet
-                      </button>
-                    </td>
-                  </tr>
+              <div className="d-grid gap-1">
+                {MONTHS.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className="btn btn-sm btn-outline-secondary py-0 text-start font-monospace"
+                    style={{ fontSize: '0.76rem' }}
+                    onClick={() => {
+                      if (typeof activeSheetView === 'number') {
+                        applyPresetToNewRow({
+                          description: `${activeCategory === 'Salary' ? 'Monthly Salary Accrued' : 'Monthly Investment Profit'} - ${m}`,
+                          periodMonth: m,
+                          entryKind: activeCategory === 'Salary' ? 'Salary' : 'Profit',
+                          paymentMethod: 'Journal / Bill',
+                          side: 'cr',
+                        });
+                      } else if (accounts[0]) {
+                        openPartySheet(accounts[0].id);
+                      }
+                    }}
+                  >
+                    {m}
+                  </button>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+
+        {/* 3. Authentic Bottom Excel Sheet Tabs Bar */}
+        <div
+          className="excel-bottom-tabs"
+          role="tablist"
+          aria-label="Workbook Bottom Sheet Tabs"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSheetView === 'summary'}
+            className="excel-sheet-tab"
+            onClick={() => {
+              setActiveSheetView('summary');
+              setSelectedLedger(null);
+              setSelectedCellInfo({ ref: 'Summary!E', formula: `=SUM('${activeWorkbook.shortLabel}'!Credit)-SUM(Debit)` });
+            }}
+          >
+            <i className="bi bi-table me-1" />
+            {activeWorkbookId === 'master' ? 'Master Summary' : activeWorkbookId === 'Payable' ? 'Payable' : 'Summary (Sheet1)'}
+          </button>
+
+          {(activeWorkbookId === 'Payable' || activeWorkbookId === 'master') && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSheetView === 'pending'}
+              className="excel-sheet-tab"
+              onClick={() => {
+                setActiveSheetView('pending');
+                setSelectedLedger(null);
+                setSelectedCellInfo({ ref: 'Sheet1!C', formula: '=MonthlyPendingRequirement(Payable, Salary, Profit)' });
+              }}
+            >
+              <i className="bi bi-calendar-check me-1" />Sheet1 (Monthly Pending)
+            </button>
+          )}
+
+          {activeWorkbookId === 'master' && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSheetView === 'vouchers'}
+              className="excel-sheet-tab"
+              onClick={() => {
+                setActiveSheetView('vouchers');
+                setSelectedLedger(null);
+                setSelectedCellInfo({ ref: 'Journal!A:I', formula: `=VoucherJournal(Latest ${vouchers.length} rows)` });
+              }}
+            >
+              <i className="bi bi-journal-text me-1" />All Vouchers Journal
+            </button>
+          )}
+
+          {activeWorkbookId !== 'master' && accounts.map((acc) => {
+            const selected = activeSheetView === acc.id;
+            return (
+              <button
+                key={acc.id}
+                ref={(el) => { sheetTabRefs.current[acc.id] = el; }}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className="excel-sheet-tab"
+                onClick={() => openPartySheet(acc.id)}
+                title={`${acc.accountCode}: ${acc.accountName}`}
+              >
+                {acc.accountCode} {acc.accountName.length > 18 ? `${acc.accountName.slice(0, 18)}…` : acc.accountName}
+              </button>
+            );
+          })}
+
+          {activeWorkbookId !== 'master' && (
+            <button
+              type="button"
+              className="excel-sheet-tab text-success fw-bold"
+              onClick={openCreateAccountModal}
+              title="Insert new party worksheet"
+            >
+              + New Sheet
+            </button>
+          )}
+        </div>
+      </div>
 
       {/* Account Upsert Modal */}
       {showAccountModal && (
@@ -1561,38 +1654,22 @@ export default function FinancePanel({ buildings = [], showToast }) {
               onSubmit={handleSaveAccount}
             >
               <div className="modal-header border-bottom">
-                <h5 className="modal-title fw-bold">{accountForm.id ? 'Edit Ledger Account' : 'Create Ledger Account'}</h5>
+                <h5 className="modal-title fw-bold">{accountForm.id ? 'Edit Sheet Account' : 'Insert New Worksheet / Party'}</h5>
                 <button type="button" className="btn-close" onClick={() => setShowAccountModal(false)} aria-label="Close" />
               </div>
               <div className="modal-body">
                 <div className="row g-3">
                   <div className="col-12 col-sm-4">
-                    <label className="form-label fw-semibold">Sl / Account Code</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Auto if blank"
-                      value={accountForm.accountCode}
-                      onChange={(e) => setAccountForm({ ...accountForm, accountCode: e.target.value })}
-                    />
+                    <label className="form-label fw-semibold">Sheet Tab / Sl Code</label>
+                    <input type="text" className="form-control" placeholder="Auto if blank (e.g. 25)" value={accountForm.accountCode} onChange={(e) => setAccountForm({ ...accountForm, accountCode: e.target.value })} />
                   </div>
                   <div className="col-12 col-sm-8">
                     <label className="form-label fw-semibold">Party / Person Name *</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      required
-                      value={accountForm.accountName}
-                      onChange={(e) => setAccountForm({ ...accountForm, accountName: e.target.value })}
-                    />
+                    <input type="text" className="form-control" required value={accountForm.accountName} onChange={(e) => setAccountForm({ ...accountForm, accountName: e.target.value })} />
                   </div>
                   <div className="col-12 col-sm-6">
                     <label className="form-label fw-semibold">Workbook Category</label>
-                    <select
-                      className="form-select"
-                      value={accountForm.category}
-                      onChange={(e) => setAccountForm({ ...accountForm, category: e.target.value })}
-                    >
+                    <select className="form-select" value={accountForm.category} onChange={(e) => setAccountForm({ ...accountForm, category: e.target.value })}>
                       {Object.entries(CATEGORY_META).map(([k, v]) => (
                         <option key={k} value={k}>{v.label}</option>
                       ))}
@@ -1600,94 +1677,48 @@ export default function FinancePanel({ buildings = [], showToast }) {
                   </div>
                   <div className="col-12 col-sm-6">
                     <label className="form-label fw-semibold">Company</label>
-                    <select
-                      className="form-select"
-                      value={accountForm.company}
-                      onChange={(e) => setAccountForm({ ...accountForm, company: e.target.value })}
-                    >
+                    <select className="form-select" value={accountForm.company} onChange={(e) => setAccountForm({ ...accountForm, company: e.target.value })}>
                       <option value="Recent Living Ltd">Recent Living Ltd</option>
                       <option value="Recent Properties Ltd">Recent Properties Ltd</option>
                     </select>
                   </div>
                   <div className="col-12 col-sm-6">
-                    <label className="form-label fw-semibold">Linked Building / Site</label>
-                    <select
-                      className="form-select"
-                      value={accountForm.buildingId}
-                      onChange={(e) => setAccountForm({ ...accountForm, buildingId: e.target.value })}
-                    >
+                    <label className="form-label fw-semibold">Linked Site</label>
+                    <select className="form-select" value={accountForm.buildingId} onChange={(e) => setAccountForm({ ...accountForm, buildingId: e.target.value })}>
                       <option value="">General / Head Office</option>
                       {buildings.map((b) => <option key={b.id} value={String(b.id)}>{b.name}</option>)}
                     </select>
                   </div>
                   <div className="col-12 col-sm-6">
                     <label className="form-label fw-semibold">Work / Designation</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={accountForm.designationOrWork}
-                      onChange={(e) => setAccountForm({ ...accountForm, designationOrWork: e.target.value })}
-                    />
+                    <input type="text" className="form-control" value={accountForm.designationOrWork} onChange={(e) => setAccountForm({ ...accountForm, designationOrWork: e.target.value })} />
                   </div>
                   <div className="col-6">
                     <label className="form-label fw-semibold">Phone</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={accountForm.phone}
-                      onChange={(e) => setAccountForm({ ...accountForm, phone: e.target.value })}
-                    />
+                    <input type="text" className="form-control" value={accountForm.phone} onChange={(e) => setAccountForm({ ...accountForm, phone: e.target.value })} />
                   </div>
                   <div className="col-6">
-                    <label className="form-label fw-semibold">Fiscal Period</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={accountForm.fiscalPeriod}
-                      onChange={(e) => setAccountForm({ ...accountForm, fiscalPeriod: e.target.value })}
-                    />
+                    <label className="form-label fw-semibold">Fiscal Year</label>
+                    <input type="text" className="form-control" value={accountForm.fiscalPeriod} onChange={(e) => setAccountForm({ ...accountForm, fiscalPeriod: e.target.value })} />
                   </div>
                   {!accountForm.id && (
                     <>
                       <div className="col-6">
                         <label className="form-label fw-semibold">Opening Credit (৳)</label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          className="form-control"
-                          value={accountForm.openingCredit}
-                          onChange={(e) => setAccountForm({ ...accountForm, openingCredit: e.target.value })}
-                        />
+                        <input type="number" step="0.01" min="0" className="form-control" value={accountForm.openingCredit} onChange={(e) => setAccountForm({ ...accountForm, openingCredit: e.target.value })} />
                       </div>
                       <div className="col-6">
-                        <label className="form-label fw-semibold">Opening Debit / Paid (৳)</label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          className="form-control"
-                          value={accountForm.openingDebit}
-                          onChange={(e) => setAccountForm({ ...accountForm, openingDebit: e.target.value })}
-                        />
+                        <label className="form-label fw-semibold">Opening Debit (৳)</label>
+                        <input type="number" step="0.01" min="0" className="form-control" value={accountForm.openingDebit} onChange={(e) => setAccountForm({ ...accountForm, openingDebit: e.target.value })} />
                       </div>
                     </>
                   )}
-                  <div className="col-12">
-                    <label className="form-label fw-semibold">Notes</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={accountForm.notes}
-                      onChange={(e) => setAccountForm({ ...accountForm, notes: e.target.value })}
-                    />
-                  </div>
                 </div>
               </div>
               <div className="modal-footer border-top">
                 <button type="button" className="btn btn-outline-secondary rounded-pill px-4" onClick={() => setShowAccountModal(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary rounded-pill px-4 fw-semibold" disabled={savingAccount}>
-                  {savingAccount ? 'Saving...' : 'Save Account'}
+                <button type="submit" className="btn btn-success rounded-pill px-4 fw-semibold" style={{ backgroundColor: '#217346', borderColor: '#185c37' }} disabled={savingAccount}>
+                  {savingAccount ? 'Saving...' : 'Save Sheet'}
                 </button>
               </div>
             </form>
@@ -1695,7 +1726,7 @@ export default function FinancePanel({ buildings = [], showToast }) {
         </div>
       )}
 
-      {/* Quick Voucher Modal (+Cr / -Dr from register row) */}
+      {/* Quick Entry Modal (+Cr / -Dr from Summary Row) */}
       {showVoucherModal && (
         <div className="modal d-block" style={{ backgroundColor: 'rgba(10, 14, 24, 0.72)' }} role="dialog" aria-modal="true">
           <div className="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
@@ -1705,68 +1736,39 @@ export default function FinancePanel({ buildings = [], showToast }) {
               onSubmit={handleSaveVoucherModal}
             >
               <div className="modal-header border-bottom">
-                <h5 className="modal-title fw-bold">Record Voucher Row</h5>
+                <h5 className="modal-title fw-bold">Insert Excel Ledger Entry</h5>
                 <button type="button" className="btn-close" onClick={() => setShowVoucherModal(false)} aria-label="Close" />
               </div>
               <div className="modal-body">
                 <div className="row g-3">
-                  <div className="col-12 col-sm-6">
-                    <label className="form-label fw-semibold">Date</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      value={voucherForm.entryDate}
-                      onChange={(e) => setVoucherForm({ ...voucherForm, entryDate: e.target.value })}
-                    />
+                  <div className="col-6">
+                    <label className="form-label fw-semibold">Date (Tarikh)</label>
+                    <input type="date" className="form-control" value={voucherForm.entryDate} onChange={(e) => setVoucherForm({ ...voucherForm, entryDate: e.target.value })} />
                   </div>
-                  <div className="col-12 col-sm-6">
+                  <div className="col-6">
                     <label className="form-label fw-semibold">Memo / Voucher #</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="e.g. Memo-4205"
-                      value={voucherForm.voucherNo}
-                      onChange={(e) => setVoucherForm({ ...voucherForm, voucherNo: e.target.value })}
-                    />
+                    <input type="text" className="form-control" value={voucherForm.voucherNo} onChange={(e) => setVoucherForm({ ...voucherForm, voucherNo: e.target.value })} />
                   </div>
                   <div className="col-12">
                     <label className="form-label fw-semibold">Particulars / Description *</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      required
-                      value={voucherForm.description}
-                      onChange={(e) => setVoucherForm({ ...voucherForm, description: e.target.value })}
-                    />
+                    <input type="text" className="form-control" required value={voucherForm.description} onChange={(e) => setVoucherForm({ ...voucherForm, description: e.target.value })} />
                   </div>
                   <div className="col-6 col-sm-4">
-                    <label className="form-label fw-semibold">Entry Kind</label>
-                    <select
-                      className="form-select"
-                      value={voucherForm.entryKind}
-                      onChange={(e) => setVoucherForm({ ...voucherForm, entryKind: e.target.value })}
-                    >
+                    <label className="form-label fw-semibold">Kind</label>
+                    <select className="form-select" value={voucherForm.entryKind} onChange={(e) => setVoucherForm({ ...voucherForm, entryKind: e.target.value })}>
                       {ENTRY_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
                     </select>
                   </div>
                   <div className="col-6 col-sm-4">
-                    <label className="form-label fw-semibold">Period Month</label>
-                    <select
-                      className="form-select"
-                      value={voucherForm.periodMonth}
-                      onChange={(e) => setVoucherForm({ ...voucherForm, periodMonth: e.target.value })}
-                    >
+                    <label className="form-label fw-semibold">Month</label>
+                    <select className="form-select" value={voucherForm.periodMonth} onChange={(e) => setVoucherForm({ ...voucherForm, periodMonth: e.target.value })}>
                       <option value="">None</option>
                       {MONTHS.map((m) => <option key={m} value={m}>{m}</option>)}
                     </select>
                   </div>
                   <div className="col-12 col-sm-4">
-                    <label className="form-label fw-semibold">Payment Method</label>
-                    <select
-                      className="form-select"
-                      value={voucherForm.paymentMethod}
-                      onChange={(e) => setVoucherForm({ ...voucherForm, paymentMethod: e.target.value })}
-                    >
+                    <label className="form-label fw-semibold">Method</label>
+                    <select className="form-select" value={voucherForm.paymentMethod} onChange={(e) => setVoucherForm({ ...voucherForm, paymentMethod: e.target.value })}>
                       {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
                     </select>
                   </div>
@@ -1778,15 +1780,7 @@ export default function FinancePanel({ buildings = [], showToast }) {
                       min="0"
                       className="form-control"
                       value={voucherForm.unitQty}
-                      onChange={(e) => {
-                        const q = e.target.value;
-                        const r = Number(voucherForm.unitRate || 0);
-                        setVoucherForm({
-                          ...voucherForm,
-                          unitQty: q,
-                          creditAmount: q && r ? String(Math.round(Number(q) * r * 100) / 100) : voucherForm.creditAmount,
-                        });
-                      }}
+                      onChange={(e) => setVoucherForm((prev) => applyQtyRateChange(prev, 'unitQty', e.target.value))}
                     />
                   </div>
                   <div className="col-6">
@@ -1797,44 +1791,22 @@ export default function FinancePanel({ buildings = [], showToast }) {
                       min="0"
                       className="form-control"
                       value={voucherForm.unitRate}
-                      onChange={(e) => {
-                        const r = e.target.value;
-                        const q = Number(voucherForm.unitQty || 0);
-                        setVoucherForm({
-                          ...voucherForm,
-                          unitRate: r,
-                          creditAmount: q && r ? String(Math.round(q * Number(r) * 100) / 100) : voucherForm.creditAmount,
-                        });
-                      }}
+                      onChange={(e) => setVoucherForm((prev) => applyQtyRateChange(prev, 'unitRate', e.target.value))}
                     />
                   </div>
                   <div className="col-6">
-                    <label className="form-label fw-semibold">Credit / Payable (৳)</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      className="form-control"
-                      value={voucherForm.creditAmount}
-                      onChange={(e) => setVoucherForm({ ...voucherForm, creditAmount: e.target.value })}
-                    />
+                    <label className="form-label fw-semibold">Credit (৳)</label>
+                    <input type="number" step="0.01" min="0" className="form-control" value={voucherForm.creditAmount} onChange={(e) => setVoucherForm({ ...voucherForm, creditAmount: e.target.value })} />
                   </div>
                   <div className="col-6">
-                    <label className="form-label fw-semibold">Debit / Cash Paid (৳)</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      className="form-control"
-                      value={voucherForm.debitAmount}
-                      onChange={(e) => setVoucherForm({ ...voucherForm, debitAmount: e.target.value })}
-                    />
+                    <label className="form-label fw-semibold">Debit (৳)</label>
+                    <input type="number" step="0.01" min="0" className="form-control" value={voucherForm.debitAmount} onChange={(e) => setVoucherForm({ ...voucherForm, debitAmount: e.target.value })} />
                   </div>
                 </div>
               </div>
               <div className="modal-footer border-top">
                 <button type="button" className="btn btn-outline-secondary rounded-pill px-4" onClick={() => setShowVoucherModal(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary rounded-pill px-4 fw-semibold" disabled={savingVoucher}>
+                <button type="submit" className="btn btn-success rounded-pill px-4 fw-semibold" style={{ backgroundColor: '#217346', borderColor: '#185c37' }} disabled={savingVoucher}>
                   {savingVoucher ? 'Saving...' : 'Save Row'}
                 </button>
               </div>
