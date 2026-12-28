@@ -56,7 +56,12 @@ namespace RealEstatePortfolio.Controllers.Api
                 model.Email.Trim(),
                 model.Password,
                 model.RememberMe,
-                lockoutOnFailure: false);
+                lockoutOnFailure: true);
+
+            if (result.IsLockedOut)
+            {
+                return StatusCode(StatusCodes.Status429TooManyRequests, new { success = false, message = "Too many failed login attempts. Please wait 5 minutes and try again." });
+            }
 
             if (!result.Succeeded)
             {

@@ -184,18 +184,25 @@ namespace RealEstatePortfolio.Controllers.Api
                 int order = 1;
                 foreach (var imgFile in model.NewImages)
                 {
-                    var imgPath = await _fileService.SaveImageAsync(imgFile);
-                    if (!string.IsNullOrEmpty(imgPath))
+                    try
                     {
-                        _db.BuildingImages.Add(new BuildingImage
+                        var imgPath = await _fileService.SaveImageAsync(imgFile);
+                        if (!string.IsNullOrEmpty(imgPath))
                         {
-                            BuildingId = building.Id,
-                            ImagePath = imgPath,
-                            IsPrimary = (order == 1),
-                            DisplayOrder = order,
-                            Caption = $"{building.Name} View {order}"
-                        });
-                        order++;
+                            _db.BuildingImages.Add(new BuildingImage
+                            {
+                                BuildingId = building.Id,
+                                ImagePath = imgPath,
+                                IsPrimary = (order == 1),
+                                DisplayOrder = order,
+                                Caption = $"{building.Name} View {order}"
+                            });
+                            order++;
+                        }
+                    }
+                    catch (InvalidOperationException ex)
+                    {
+                        return BadRequest(new { error = ex.Message });
                     }
                 }
             }
@@ -256,18 +263,25 @@ namespace RealEstatePortfolio.Controllers.Api
                 int maxOrder = building.Images.Any() ? building.Images.Max(i => i.DisplayOrder) : 0;
                 foreach (var imgFile in model.NewImages)
                 {
-                    var imgPath = await _fileService.SaveImageAsync(imgFile);
-                    if (!string.IsNullOrEmpty(imgPath))
+                    try
                     {
-                        maxOrder++;
-                        _db.BuildingImages.Add(new BuildingImage
+                        var imgPath = await _fileService.SaveImageAsync(imgFile);
+                        if (!string.IsNullOrEmpty(imgPath))
                         {
-                            BuildingId = building.Id,
-                            ImagePath = imgPath,
-                            IsPrimary = !building.Images.Any(),
-                            DisplayOrder = maxOrder,
-                            Caption = $"{building.Name} Gallery {maxOrder}"
-                        });
+                            maxOrder++;
+                            _db.BuildingImages.Add(new BuildingImage
+                            {
+                                BuildingId = building.Id,
+                                ImagePath = imgPath,
+                                IsPrimary = !building.Images.Any(),
+                                DisplayOrder = maxOrder,
+                                Caption = $"{building.Name} Gallery {maxOrder}"
+                            });
+                        }
+                    }
+                    catch (InvalidOperationException ex)
+                    {
+                        return BadRequest(new { error = ex.Message });
                     }
                 }
             }

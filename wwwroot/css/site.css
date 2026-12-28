@@ -367,10 +367,19 @@ select.form-select::picker-icon {
   box-shadow: 0 4px 12px -2px rgba(2, 132, 199, 0.4);
 }
 
-#themeToggleBtn {
+#themeToggleBtn,
+#themeToggleBtn:hover,
+#themeToggleBtn:focus,
+#themeToggleBtn:active {
   color: var(--text-main) !important;
   border-color: var(--border-input) !important;
   background-color: var(--bg-input) !important;
+}
+
+#themeToggleBtn:hover,
+#themeToggleBtn:focus-visible {
+  border-color: var(--border-focus) !important;
+  background-color: var(--bg-card-hover) !important;
 }
 
 [data-bs-theme="dark"] .site-footer,

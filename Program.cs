@@ -69,12 +69,15 @@ static string ToNpgsqlConnectionString(string raw)
 
 var builder = WebApplication.CreateBuilder(args);
 
-LoadEnvFile(Path.Combine(builder.Environment.ContentRootPath, ".env"));
-LoadEnvFile(Path.Combine(builder.Environment.ContentRootPath, ".env.local"));
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    LoadEnvFile(Path.Combine(builder.Environment.ContentRootPath, ".env"));
+    LoadEnvFile(Path.Combine(builder.Environment.ContentRootPath, ".env.local"));
+}
 
 var neonPooledRaw = Environment.GetEnvironmentVariable("DATABASE_URL");
 var neonDirectRaw = Environment.GetEnvironmentVariable("DATABASE_URL_UNPOOLED") ?? neonPooledRaw;
-var useNeonPostgres = !string.IsNullOrWhiteSpace(neonPooledRaw);
+var useNeonPostgres = !builder.Environment.IsEnvironment("Testing") && !string.IsNullOrWhiteSpace(neonPooledRaw);
 
 var npgsqlPooledConn = useNeonPostgres ? ToNpgsqlConnectionString(neonPooledRaw!) : null;
 var npgsqlDirectConn = useNeonPostgres ? ToNpgsqlConnectionString(neonDirectRaw!) : null;
@@ -100,6 +103,9 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.Password.RequireUppercase = false;
     options.Password.RequireLowercase = false;
     options.User.RequireUniqueEmail = true;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.AllowedForNewUsers = true;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
@@ -112,6 +118,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
     options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     options.Events.OnRedirectToLogin = ctx =>
     {
         if (ctx.Request.Path.StartsWithSegments("/api"))
@@ -189,11 +196,48 @@ using (var scope = app.Services.CreateScope())
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            context.Response.ContentType = "application/json";
+            await context.Response.WriteAsJsonAsync(new { error = "An unexpected server error occurred." });
+            return;
+        }
+        context.Response.Redirect("/");
+    });
+});
+
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.TryAdd("X-Content-Type-Options", "nosniff");
+    context.Response.Headers.TryAdd("X-Frame-Options", "SAMEORIGIN");
+    context.Response.Headers.TryAdd("Referrer-Policy", "strict-origin-when-cross-origin");
+    context.Response.Headers.TryAdd("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    await next();
+});
+
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        if (ctx.File.Name.Equals("index.html", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Context.Response.Headers.CacheControl = "no-cache, no-store, must-revalidate";
+        }
+        else if (ctx.Context.Request.Path.StartsWithSegments("/react-assets"))
+        {
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        }
+    }
+});
 
 app.UseRouting();
 app.UseCors("ReactFrontend");
@@ -207,7 +251,13 @@ app.MapControllers();
 var spaIndexPath = Path.Combine(app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"), "index.html");
 if (File.Exists(spaIndexPath))
 {
-    app.MapFallbackToFile("index.html");
+    app.MapFallbackToFile("index.html", new StaticFileOptions
+    {
+        OnPrepareResponse = ctx =>
+        {
+            ctx.Context.Response.Headers.CacheControl = "no-cache, no-store, must-revalidate";
+        }
+    });
 }
 else
 {
@@ -217,3 +267,5 @@ else
 }
 
 app.Run();
+
+public partial class Program { }

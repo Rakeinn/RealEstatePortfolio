@@ -5,6 +5,27 @@ import { useApp } from '../context/AppContext';
 import ProjectCard from '../components/ProjectCard';
 import InteractiveMap, { getGoogleDirectionsUrl, getGoogleMapsUrl } from '../components/InteractiveMap';
 
+function sanitizeHtml(html) {
+  if (!html) return '';
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    doc.querySelectorAll('script, style, iframe, object, embed, form, input').forEach((el) => el.remove());
+    doc.querySelectorAll('*').forEach((el) => {
+      for (const attr of Array.from(el.attributes)) {
+        const name = attr.name.toLowerCase();
+        const val = attr.value.trim().toLowerCase();
+        if (name.startsWith('on') || val.startsWith('javascript:') || val.startsWith('data:text/html')) {
+          el.removeAttribute(attr.name);
+        }
+      }
+    });
+    return doc.body.innerHTML;
+  } catch {
+    return html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '');
+  }
+}
+
 export default function ProjectDetailsPage() {
   const { slug } = useParams();
   const { notify } = useApp();
@@ -336,7 +357,7 @@ export default function ProjectDetailsPage() {
               {b.longDescription && (
                 <div className="glass-card p-4 p-lg-5 mb-4">
                   <h4 className="fw-bold mb-4 font-serif">Overview &amp; Design Narrative</h4>
-                  <div className="text-muted lh-lg" dangerouslySetInnerHTML={{ __html: b.longDescription }} />
+                  <div className="text-muted lh-lg" dangerouslySetInnerHTML={{ __html: sanitizeHtml(b.longDescription) }} />
                 </div>
               )}
 

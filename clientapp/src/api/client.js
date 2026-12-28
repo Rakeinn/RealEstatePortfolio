@@ -10,7 +10,11 @@ async function request(path, options = {}) {
   const data = isJson ? await res.json() : null;
 
   if (!res.ok) {
-    throw new Error(data?.message || `Request failed (${res.status})`);
+    const firstModelError =
+      data?.errors && typeof data.errors === 'object'
+        ? Object.values(data.errors).flat().find(Boolean)
+        : null;
+    throw new Error(data?.error || data?.message || firstModelError || data?.title || `Request failed (${res.status})`);
   }
   return data;
 }

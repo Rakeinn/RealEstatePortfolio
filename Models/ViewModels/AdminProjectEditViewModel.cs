@@ -12,9 +12,8 @@ namespace RealEstatePortfolio.Models.ViewModels
         [StringLength(150)]
         public string Name { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "URL Slug is required")]
         [StringLength(150)]
-        [RegularExpression(@"^[a-z0-9-]+$", ErrorMessage = "Slug must contain lowercase alphanumeric characters and hyphens only")]
+        [RegularExpression(@"^[a-z0-9-]*$", ErrorMessage = "Slug must contain lowercase alphanumeric characters and hyphens only")]
         public string Slug { get; set; } = string.Empty;
 
         [Display(Name = "Full Address")]

@@ -5,9 +5,25 @@ import ProjectCard from '../components/ProjectCard';
 
 export default function LivingPage() {
   const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    api.getLiving().then((res) => setProjects(res.projects || [])).catch(console.error);
+    let active = true;
+    api
+      .getLiving()
+      .then((res) => {
+        if (active) setProjects(res.projects || []);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'Could not load projects.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
@@ -68,11 +84,19 @@ export default function LivingPage() {
             </div>
           </div>
 
-          <div className="row g-4">
-            {projects.map((p, idx) => (
-              <ProjectCard key={p.id} project={p} accent="success" delay={idx * 60} />
-            ))}
-          </div>
+          {loading ? (
+            <div className="glass-card p-5 text-center text-muted">Loading Recent Living Ltd projects...</div>
+          ) : error ? (
+            <div className="alert alert-danger">{error}</div>
+          ) : projects.length === 0 ? (
+            <div className="glass-card p-5 text-center text-muted">No projects available right now.</div>
+          ) : (
+            <div className="row g-4">
+              {projects.map((p, idx) => (
+                <ProjectCard key={p.id} project={p} accent="success" delay={idx * 60} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </>
