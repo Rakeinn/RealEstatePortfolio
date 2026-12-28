@@ -26,13 +26,13 @@ export default function AboutPage() {
             <div className="col-lg-6" data-aos="fade-right">
               <div className="glass-card p-4 p-lg-5 text-center shadow-lg">
                 <img
-                  src="/images/logo.png"
+                  src="/images/logo.png?v=3"
                   alt="Recent Living Ltd. — Better Lifestyle"
                   className="img-fluid brand-logo-img brand-logo-light mx-auto"
                   style={{ maxHeight: '110px', objectFit: 'contain' }}
                 />
                 <img
-                  src="/images/logo-dark.png"
+                  src="/images/logo-dark.png?v=3"
                   alt="Recent Living Ltd. — Better Lifestyle"
                   className="img-fluid brand-logo-img brand-logo-dark mx-auto"
                   style={{ maxHeight: '110px', objectFit: 'contain' }}

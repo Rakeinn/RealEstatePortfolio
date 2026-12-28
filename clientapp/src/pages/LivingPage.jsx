@@ -56,13 +56,13 @@ export default function LivingPage() {
             <div className="col-lg-5 text-center" data-aos="zoom-in">
               <div className="glass-card p-4 p-lg-5 shadow-lg">
                 <img
-                  src="/images/logo.png"
+                  src="/images/logo.png?v=3"
                   alt="Recent Living Ltd. — Better Lifestyle"
                   className="img-fluid brand-logo-img brand-logo-light mx-auto"
                   style={{ maxHeight: '110px', objectFit: 'contain' }}
                 />
                 <img
-                  src="/images/logo-dark.png"
+                  src="/images/logo-dark.png?v=3"
                   alt="Recent Living Ltd. — Better Lifestyle"
                   className="img-fluid brand-logo-img brand-logo-dark mx-auto"
                   style={{ maxHeight: '110px', objectFit: 'contain' }}

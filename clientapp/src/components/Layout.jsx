@@ -85,12 +85,12 @@ export default function Layout({ children }) {
         <div className="container">
           <Link className="navbar-brand d-flex align-items-center text-decoration-none text-body py-1" to="/">
             <img
-              src="/images/logo.png"
+              src="/images/logo.png?v=3"
               alt="Recent Living Ltd. — Better Lifestyle"
               className="brand-logo-img brand-logo-light brand-logo-navbar"
             />
             <img
-              src="/images/logo-dark.png"
+              src="/images/logo-dark.png?v=3"
               alt="Recent Living Ltd. — Better Lifestyle"
               className="brand-logo-img brand-logo-dark brand-logo-navbar"
             />
@@ -233,13 +233,13 @@ export default function Layout({ children }) {
             <div className="col-lg-5 col-md-6">
               <Link className="d-inline-flex align-items-center text-decoration-none text-body mb-3" to="/">
                 <img
-                  src="/images/logo.png"
+                  src="/images/logo.png?v=3"
                   alt="Recent Living Ltd. — Better Lifestyle"
                   style={{ height: '54px', width: 'auto', maxWidth: '100%', objectFit: 'contain' }}
                   className="brand-logo-img brand-logo-light"
                 />
                 <img
-                  src="/images/logo-dark.png"
+                  src="/images/logo-dark.png?v=3"
                   alt="Recent Living Ltd. — Better Lifestyle"
                   style={{ height: '54px', width: 'auto', maxWidth: '100%', objectFit: 'contain' }}
                   className="brand-logo-img brand-logo-dark"
