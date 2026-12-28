@@ -84,9 +84,8 @@ var useNeonPostgres = !builder.Environment.IsEnvironment("Testing") && !string.I
 
 var npgsqlPooledConn = useNeonPostgres ? ToNpgsqlConnectionString(neonPooledRaw!) : null;
 var npgsqlDirectConn = useNeonPostgres ? ToNpgsqlConnectionString(neonDirectRaw!) : null;
-var fallbackSqliteConn = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=RealEstatePortfolio.db";
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
 {
     if (useNeonPostgres)
     {
@@ -94,6 +93,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     }
     else
     {
+        var cfg = sp.GetRequiredService<IConfiguration>();
+        var fallbackSqliteConn = cfg.GetConnectionString("DefaultConnection") ?? "Data Source=RealEstatePortfolio.db";
         options.UseSqlite(fallbackSqliteConn);
     }
 });
