@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using QuestPDF.Infrastructure;
@@ -30,6 +31,12 @@ static void LoadEnvFile(string path)
     }
 }
 
+static bool IsPostgresConnectionString(string? raw) =>
+    !string.IsNullOrWhiteSpace(raw) &&
+    (raw.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) ||
+     raw.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase) ||
+     raw.Contains("Host=", StringComparison.OrdinalIgnoreCase));
+
 static string ToNpgsqlConnectionString(string raw)
 {
     if (string.IsNullOrWhiteSpace(raw)) return raw;
@@ -48,7 +55,9 @@ static string ToNpgsqlConnectionString(string raw)
         Database = uri.AbsolutePath.TrimStart('/'),
         Username = Uri.UnescapeDataString(userInfo[0]),
         Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty,
-        SslMode = SslMode.Require
+        SslMode = uri.Host.Contains("neon.tech", StringComparison.OrdinalIgnoreCase)
+            ? SslMode.Require
+            : SslMode.Prefer
     };
 
     var query = uri.Query.TrimStart('?');
@@ -78,23 +87,38 @@ if (!builder.Environment.IsEnvironment("Testing"))
     LoadEnvFile(Path.Combine(builder.Environment.ContentRootPath, ".env.local"));
 }
 
-var neonPooledRaw = Environment.GetEnvironmentVariable("DATABASE_URL");
-var neonDirectRaw = Environment.GetEnvironmentVariable("DATABASE_URL_UNPOOLED") ?? neonPooledRaw;
-var useNeonPostgres = !builder.Environment.IsEnvironment("Testing") && !string.IsNullOrWhiteSpace(neonPooledRaw);
+var isTestingEnv = builder.Environment.IsEnvironment("Testing");
+var configConn = builder.Configuration.GetConnectionString("DefaultConnection");
+var envDbRaw = Environment.GetEnvironmentVariable("DATABASE_URL");
+var effectivePgRaw = !isTestingEnv
+    ? (IsPostgresConnectionString(envDbRaw) ? envDbRaw : (IsPostgresConnectionString(configConn) ? configConn : null))
+    : null;
+var envDirectRaw = Environment.GetEnvironmentVariable("DATABASE_URL_UNPOOLED") ?? effectivePgRaw;
+var usePostgres = !isTestingEnv && !string.IsNullOrWhiteSpace(effectivePgRaw);
 
-var npgsqlPooledConn = useNeonPostgres ? ToNpgsqlConnectionString(neonPooledRaw!) : null;
-var npgsqlDirectConn = useNeonPostgres ? ToNpgsqlConnectionString(neonDirectRaw!) : null;
+var npgsqlPooledConn = usePostgres ? ToNpgsqlConnectionString(effectivePgRaw!) : null;
+var npgsqlDirectConn = usePostgres ? ToNpgsqlConnectionString(envDirectRaw!) : null;
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
 {
-    if (useNeonPostgres)
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var latestConn = cfg.GetConnectionString("DefaultConnection");
+    var connCandidate = !string.IsNullOrWhiteSpace(envDbRaw) ? envDbRaw : latestConn;
+    if (!isTestingEnv && IsPostgresConnectionString(connCandidate))
     {
-        options.UseNpgsql(npgsqlPooledConn!);
+        var pg = npgsqlPooledConn ?? ToNpgsqlConnectionString(connCandidate!);
+        options.UseNpgsql(pg);
     }
     else
     {
-        var cfg = sp.GetRequiredService<IConfiguration>();
-        var fallbackSqliteConn = cfg.GetConnectionString("DefaultConnection") ?? "Data Source=RealEstatePortfolio.db";
+        var fallbackSqliteConn = latestConn ?? "Data Source=RealEstatePortfolio.db";
         options.UseSqlite(fallbackSqliteConn);
     }
 });
@@ -167,7 +191,7 @@ builder.Services.AddScoped<IPdfReportService, PdfReportService>();
 
 var app = builder.Build();
 
-// Seed / Migrate Neon PostgreSQL Database using Direct (Unpooled) Connection for DDL Safety
+// Seed / Migrate PostgreSQL Database using Direct Connection for DDL Safety
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -177,7 +201,7 @@ using (var scope = app.Services.CreateScope())
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         var env = services.GetRequiredService<IWebHostEnvironment>();
 
-        if (useNeonPostgres && !string.IsNullOrWhiteSpace(npgsqlDirectConn))
+        if (usePostgres && !string.IsNullOrWhiteSpace(npgsqlDirectConn))
         {
             var directOptions = new DbContextOptionsBuilder<ApplicationDbContext>()
                 .UseNpgsql(npgsqlDirectConn)
@@ -197,6 +221,8 @@ using (var scope = app.Services.CreateScope())
         logger.LogError(ex, "An error occurred while initializing/seeding the database.");
     }
 }
+
+app.UseForwardedHeaders();
 
 if (!app.Environment.IsDevelopment())
 {

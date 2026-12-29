@@ -7,7 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Update="Data\Seed\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Update="Data\Seed\**\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update=".env*" CopyToPublishDirectory="Never" />
+    <None Update="*.db*" CopyToPublishDirectory="Never" />
+    <None Update="neon.ts" CopyToPublishDirectory="Never" />
+    <Content Remove="clientapp\**" />
+    <None Remove="clientapp\**" />
   </ItemGroup>
 
   <ItemGroup>
