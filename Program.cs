@@ -37,6 +37,15 @@ static bool IsPostgresConnectionString(string? raw) =>
      raw.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase) ||
      raw.Contains("Host=", StringComparison.OrdinalIgnoreCase));
 
+static bool IsSqlServerConnectionString(string? raw) =>
+    !string.IsNullOrWhiteSpace(raw) &&
+    !IsPostgresConnectionString(raw) &&
+    (raw.Contains("Server=", StringComparison.OrdinalIgnoreCase) ||
+     raw.Contains("Initial Catalog=", StringComparison.OrdinalIgnoreCase) ||
+     raw.Contains("MultipleActiveResultSets=", StringComparison.OrdinalIgnoreCase) ||
+     raw.Contains("Trusted_Connection=", StringComparison.OrdinalIgnoreCase) ||
+     raw.Contains("Integrated Security=", StringComparison.OrdinalIgnoreCase));
+
 static string ToNpgsqlConnectionString(string raw)
 {
     if (string.IsNullOrWhiteSpace(raw)) return raw;
@@ -115,6 +124,10 @@ builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
     {
         var pg = npgsqlPooledConn ?? ToNpgsqlConnectionString(connCandidate!);
         options.UseNpgsql(pg);
+    }
+    else if (!isTestingEnv && IsSqlServerConnectionString(connCandidate))
+    {
+        options.UseSqlServer(connCandidate!);
     }
     else
     {

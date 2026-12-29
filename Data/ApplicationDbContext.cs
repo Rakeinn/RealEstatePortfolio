@@ -116,7 +116,7 @@ namespace RealEstatePortfolio.Data
                 entity.HasOne(t => t.Building)
                       .WithMany()
                       .HasForeignKey(t => t.BuildingId)
-                      .OnDelete(DeleteBehavior.SetNull);
+                      .OnDelete(DeleteBehavior.NoAction);
             });
         }
     }

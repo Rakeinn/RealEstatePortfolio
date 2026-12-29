@@ -301,6 +301,14 @@ namespace RealEstatePortfolio.Controllers.Api
                 _fileService.DeleteFile(img.ImagePath);
             }
 
+            // Null optional references explicitly so SQL Server NO ACTION FKs never block delete
+            await _db.FinanceTransactions.Where(t => t.BuildingId == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.BuildingId, (int?)null));
+            await _db.FinanceAccounts.Where(a => a.BuildingId == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(a => a.BuildingId, (int?)null));
+            await _db.BuildingMaterials.Where(m => m.BuildingId == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(m => m.BuildingId, (int?)null));
+
             _db.Buildings.Remove(building);
             await _db.SaveChangesAsync();
             return Ok(new { success = true });

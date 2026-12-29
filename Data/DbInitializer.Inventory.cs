@@ -11,6 +11,7 @@ namespace RealEstatePortfolio.Data
                 return;
 
             var isNpgsql = context.Database.IsNpgsql();
+            var isSqlServer = context.Database.IsSqlServer();
             var conn = context.Database.GetDbConnection();
             if (conn.State != System.Data.ConnectionState.Open)
                 await conn.OpenAsync();
@@ -54,6 +55,50 @@ CREATE TABLE IF NOT EXISTS ""BuildingMaterials"" (
 );
 CREATE INDEX IF NOT EXISTS ""IX_BuildingMaterials_Category"" ON ""BuildingMaterials"" (""Category"");
 ";
+            }
+            else if (isSqlServer)
+            {
+                cmd.CommandText = @"
+IF OBJECT_ID(N'[dbo].[FlatUnits]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[FlatUnits] (
+        [Id] INT IDENTITY(1,1) PRIMARY KEY,
+        [BuildingId] INT NOT NULL CONSTRAINT [FK_FlatUnits_Buildings_BuildingId] FOREIGN KEY REFERENCES [dbo].[Buildings]([Id]) ON DELETE CASCADE,
+        [UnitNumber] NVARCHAR(40) NOT NULL,
+        [FloorLabel] NVARCHAR(40) NOT NULL,
+        [UnitType] NVARCHAR(40) NOT NULL CONSTRAINT [DF_FlatUnits_UnitType] DEFAULT N'Residential',
+        [AreaSqFt] INT NULL,
+        [Bedrooms] INT NULL,
+        [Bathrooms] INT NULL,
+        [Balconies] INT NULL,
+        [Facing] NVARCHAR(50) NULL,
+        [AvailabilityStatus] NVARCHAR(30) NOT NULL CONSTRAINT [DF_FlatUnits_Status] DEFAULT N'Available',
+        [AllotteeName] NVARCHAR(120) NULL,
+        [AllotteePhone] NVARCHAR(40) NULL,
+        [Notes] NVARCHAR(500) NULL,
+        [UpdatedAt] DATETIME2 NOT NULL CONSTRAINT [DF_FlatUnits_UpdatedAt] DEFAULT SYSUTCDATETIME()
+    );
+    CREATE INDEX [IX_FlatUnits_BuildingId_UnitNumber] ON [dbo].[FlatUnits] ([BuildingId], [UnitNumber]);
+    CREATE INDEX [IX_FlatUnits_AvailabilityStatus] ON [dbo].[FlatUnits] ([AvailabilityStatus]);
+END;
+
+IF OBJECT_ID(N'[dbo].[BuildingMaterials]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[BuildingMaterials] (
+        [Id] INT IDENTITY(1,1) PRIMARY KEY,
+        [BuildingId] INT NULL CONSTRAINT [FK_BuildingMaterials_Buildings_BuildingId] FOREIGN KEY REFERENCES [dbo].[Buildings]([Id]) ON DELETE SET NULL,
+        [MaterialName] NVARCHAR(120) NOT NULL,
+        [Category] NVARCHAR(60) NOT NULL CONSTRAINT [DF_BuildingMaterials_Cat] DEFAULT N'General',
+        [Unit] NVARCHAR(30) NOT NULL CONSTRAINT [DF_BuildingMaterials_Unit] DEFAULT N'Units',
+        [QuantityInStock] DECIMAL(18,2) NOT NULL CONSTRAINT [DF_BuildingMaterials_Qty] DEFAULT 0,
+        [ReorderLevel] DECIMAL(18,2) NOT NULL CONSTRAINT [DF_BuildingMaterials_Reorder] DEFAULT 0,
+        [SupplierName] NVARCHAR(120) NULL,
+        [StorageLocation] NVARCHAR(120) NULL,
+        [Notes] NVARCHAR(500) NULL,
+        [LastUpdatedAt] DATETIME2 NOT NULL CONSTRAINT [DF_BuildingMaterials_UpdatedAt] DEFAULT SYSUTCDATETIME()
+    );
+    CREATE INDEX [IX_BuildingMaterials_Category] ON [dbo].[BuildingMaterials] ([Category]);
+END;";
             }
             else
             {

@@ -119,7 +119,11 @@ namespace RealEstatePortfolio.Data
 
         private static async Task EnsureBuildingColumnsAsync(ApplicationDbContext context)
         {
+            if (!context.Database.IsRelational())
+                return;
+
             var isNpgsql = context.Database.IsNpgsql();
+            var isSqlServer = context.Database.IsSqlServer();
             var conn = context.Database.GetDbConnection();
             if (conn.State != System.Data.ConnectionState.Open)
                 await conn.OpenAsync();
@@ -130,6 +134,15 @@ namespace RealEstatePortfolio.Data
                 if (isNpgsql)
                 {
                     cmd.CommandText = "SELECT column_name FROM information_schema.columns WHERE table_name = 'Buildings';";
+                    using var reader = await cmd.ExecuteReaderAsync();
+                    while (await reader.ReadAsync())
+                    {
+                        existingCols.Add(reader.GetString(0));
+                    }
+                }
+                else if (isSqlServer)
+                {
+                    cmd.CommandText = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Buildings';";
                     using var reader = await cmd.ExecuteReaderAsync();
                     while (await reader.ReadAsync())
                     {
@@ -167,6 +180,8 @@ namespace RealEstatePortfolio.Data
                     using var alterCmd = conn.CreateCommand();
                     alterCmd.CommandText = isNpgsql
                         ? $"ALTER TABLE \"Buildings\" ADD COLUMN IF NOT EXISTS \"{col}\" TEXT NULL;"
+                        : isSqlServer
+                        ? $"IF COL_LENGTH('Buildings', '{col}') IS NULL ALTER TABLE [Buildings] ADD [{col}] NVARCHAR(MAX) NULL;"
                         : $"ALTER TABLE Buildings ADD COLUMN {col} TEXT NULL;";
                     await alterCmd.ExecuteNonQueryAsync();
                 }
