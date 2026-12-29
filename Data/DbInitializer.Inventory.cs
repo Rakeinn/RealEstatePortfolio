@@ -59,11 +59,11 @@ CREATE INDEX IF NOT EXISTS ""IX_BuildingMaterials_Category"" ON ""BuildingMateri
             else if (isSqlServer)
             {
                 cmd.CommandText = @"
-IF OBJECT_ID(N'[dbo].[FlatUnits]', N'U') IS NULL
+IF OBJECT_ID(N'FlatUnits', N'U') IS NULL
 BEGIN
-    CREATE TABLE [dbo].[FlatUnits] (
+    CREATE TABLE [FlatUnits] (
         [Id] INT IDENTITY(1,1) PRIMARY KEY,
-        [BuildingId] INT NOT NULL CONSTRAINT [FK_FlatUnits_Buildings_BuildingId] FOREIGN KEY REFERENCES [dbo].[Buildings]([Id]) ON DELETE CASCADE,
+        [BuildingId] INT NOT NULL CONSTRAINT [FK_FlatUnits_Buildings_BuildingId] FOREIGN KEY REFERENCES [Buildings]([Id]) ON DELETE CASCADE,
         [UnitNumber] NVARCHAR(40) NOT NULL,
         [FloorLabel] NVARCHAR(40) NOT NULL,
         [UnitType] NVARCHAR(40) NOT NULL CONSTRAINT [DF_FlatUnits_UnitType] DEFAULT N'Residential',
@@ -78,15 +78,15 @@ BEGIN
         [Notes] NVARCHAR(500) NULL,
         [UpdatedAt] DATETIME2 NOT NULL CONSTRAINT [DF_FlatUnits_UpdatedAt] DEFAULT SYSUTCDATETIME()
     );
-    CREATE INDEX [IX_FlatUnits_BuildingId_UnitNumber] ON [dbo].[FlatUnits] ([BuildingId], [UnitNumber]);
-    CREATE INDEX [IX_FlatUnits_AvailabilityStatus] ON [dbo].[FlatUnits] ([AvailabilityStatus]);
+    CREATE INDEX [IX_FlatUnits_BuildingId_UnitNumber] ON [FlatUnits] ([BuildingId], [UnitNumber]);
+    CREATE INDEX [IX_FlatUnits_AvailabilityStatus] ON [FlatUnits] ([AvailabilityStatus]);
 END;
 
-IF OBJECT_ID(N'[dbo].[BuildingMaterials]', N'U') IS NULL
+IF OBJECT_ID(N'BuildingMaterials', N'U') IS NULL
 BEGIN
-    CREATE TABLE [dbo].[BuildingMaterials] (
+    CREATE TABLE [BuildingMaterials] (
         [Id] INT IDENTITY(1,1) PRIMARY KEY,
-        [BuildingId] INT NULL CONSTRAINT [FK_BuildingMaterials_Buildings_BuildingId] FOREIGN KEY REFERENCES [dbo].[Buildings]([Id]) ON DELETE SET NULL,
+        [BuildingId] INT NULL CONSTRAINT [FK_BuildingMaterials_Buildings_BuildingId] FOREIGN KEY REFERENCES [Buildings]([Id]) ON DELETE SET NULL,
         [MaterialName] NVARCHAR(120) NOT NULL,
         [Category] NVARCHAR(60) NOT NULL CONSTRAINT [DF_BuildingMaterials_Cat] DEFAULT N'General',
         [Unit] NVARCHAR(30) NOT NULL CONSTRAINT [DF_BuildingMaterials_Unit] DEFAULT N'Units',
@@ -97,7 +97,7 @@ BEGIN
         [Notes] NVARCHAR(500) NULL,
         [LastUpdatedAt] DATETIME2 NOT NULL CONSTRAINT [DF_BuildingMaterials_UpdatedAt] DEFAULT SYSUTCDATETIME()
     );
-    CREATE INDEX [IX_BuildingMaterials_Category] ON [dbo].[BuildingMaterials] ([Category]);
+    CREATE INDEX [IX_BuildingMaterials_Category] ON [BuildingMaterials] ([Category]);
 END;";
             }
             else

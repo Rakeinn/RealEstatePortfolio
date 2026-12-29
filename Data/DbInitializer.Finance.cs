@@ -102,15 +102,15 @@ namespace RealEstatePortfolio.Data
             else if (context.Database.IsSqlServer())
             {
                 await context.Database.ExecuteSqlRawAsync(@"
-                    IF OBJECT_ID(N'[dbo].[FinanceAccounts]', N'U') IS NULL
+                    IF OBJECT_ID(N'FinanceAccounts', N'U') IS NULL
                     BEGIN
-                        CREATE TABLE [dbo].[FinanceAccounts] (
+                        CREATE TABLE [FinanceAccounts] (
                             [Id] INT IDENTITY(1,1) PRIMARY KEY,
                             [AccountCode] NVARCHAR(30) NOT NULL,
                             [AccountName] NVARCHAR(160) NOT NULL,
                             [Category] NVARCHAR(40) NOT NULL,
                             [Company] NVARCHAR(80) NOT NULL,
-                            [BuildingId] INT NULL CONSTRAINT [FK_FinanceAccounts_Buildings_BuildingId] FOREIGN KEY REFERENCES [dbo].[Buildings]([Id]) ON DELETE SET NULL,
+                            [BuildingId] INT NULL CONSTRAINT [FK_FinanceAccounts_Buildings_BuildingId] FOREIGN KEY REFERENCES [Buildings]([Id]) ON DELETE SET NULL,
                             [DesignationOrWork] NVARCHAR(140) NULL,
                             [Phone] NVARCHAR(40) NULL,
                             [FiscalPeriod] NVARCHAR(60) NOT NULL CONSTRAINT [DF_FinanceAccounts_FiscalPeriod] DEFAULT N'2024-2025',
@@ -118,17 +118,17 @@ namespace RealEstatePortfolio.Data
                             [IsActive] BIT NOT NULL CONSTRAINT [DF_FinanceAccounts_IsActive] DEFAULT 1,
                             [UpdatedAt] DATETIME2 NOT NULL CONSTRAINT [DF_FinanceAccounts_UpdatedAt] DEFAULT SYSUTCDATETIME()
                         );
-                        CREATE UNIQUE INDEX [IX_FinanceAccounts_Code_Cat_Comp] ON [dbo].[FinanceAccounts] ([AccountCode], [Category], [Company]);
-                        CREATE INDEX [IX_FinanceAccounts_Category] ON [dbo].[FinanceAccounts] ([Category]);
-                        CREATE INDEX [IX_FinanceAccounts_Company] ON [dbo].[FinanceAccounts] ([Company]);
+                        CREATE UNIQUE INDEX [IX_FinanceAccounts_Code_Cat_Comp] ON [FinanceAccounts] ([AccountCode], [Category], [Company]);
+                        CREATE INDEX [IX_FinanceAccounts_Category] ON [FinanceAccounts] ([Category]);
+                        CREATE INDEX [IX_FinanceAccounts_Company] ON [FinanceAccounts] ([Company]);
                     END;
 
-                    IF OBJECT_ID(N'[dbo].[FinanceTransactions]', N'U') IS NULL
+                    IF OBJECT_ID(N'FinanceTransactions', N'U') IS NULL
                     BEGIN
-                        CREATE TABLE [dbo].[FinanceTransactions] (
+                        CREATE TABLE [FinanceTransactions] (
                             [Id] INT IDENTITY(1,1) PRIMARY KEY,
-                            [AccountId] INT NOT NULL CONSTRAINT [FK_FinanceTransactions_FinanceAccounts_AccountId] FOREIGN KEY REFERENCES [dbo].[FinanceAccounts]([Id]) ON DELETE CASCADE,
-                            [BuildingId] INT NULL CONSTRAINT [FK_FinanceTransactions_Buildings_BuildingId] FOREIGN KEY REFERENCES [dbo].[Buildings]([Id]) ON DELETE NO ACTION,
+                            [AccountId] INT NOT NULL CONSTRAINT [FK_FinanceTransactions_FinanceAccounts_AccountId] FOREIGN KEY REFERENCES [FinanceAccounts]([Id]) ON DELETE CASCADE,
+                            [BuildingId] INT NULL CONSTRAINT [FK_FinanceTransactions_Buildings_BuildingId] FOREIGN KEY REFERENCES [Buildings]([Id]) ON DELETE NO ACTION,
                             [EntryDate] DATETIME2 NOT NULL CONSTRAINT [DF_FinanceTransactions_EntryDate] DEFAULT SYSUTCDATETIME(),
                             [VoucherNo] NVARCHAR(40) NOT NULL CONSTRAINT [DF_FinanceTransactions_VoucherNo] DEFAULT N'',
                             [Description] NVARCHAR(300) NOT NULL,
@@ -142,8 +142,8 @@ namespace RealEstatePortfolio.Data
                             [Notes] NVARCHAR(500) NULL,
                             [CreatedAt] DATETIME2 NOT NULL CONSTRAINT [DF_FinanceTransactions_CreatedAt] DEFAULT SYSUTCDATETIME()
                         );
-                        CREATE INDEX [IX_FinanceTransactions_EntryDate] ON [dbo].[FinanceTransactions] ([EntryDate]);
-                        CREATE INDEX [IX_FinanceTransactions_VoucherNo] ON [dbo].[FinanceTransactions] ([VoucherNo]);
+                        CREATE INDEX [IX_FinanceTransactions_EntryDate] ON [FinanceTransactions] ([EntryDate]);
+                        CREATE INDEX [IX_FinanceTransactions_VoucherNo] ON [FinanceTransactions] ([VoucherNo]);
                     END;
 
                     IF COL_LENGTH('FinanceTransactions', 'EntryKind') IS NULL ALTER TABLE [FinanceTransactions] ADD [EntryKind] NVARCHAR(40) NULL;
