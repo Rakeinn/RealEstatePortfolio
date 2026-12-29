@@ -1179,11 +1179,12 @@ export default function AdminPage() {
                   />
                 </div>
               </div>
-              <div className="col-6 col-md-4">
+              <div className="col-12 col-sm-6 col-md-4">
                 <select
                   className="form-select"
                   value={flatFilter.buildingId}
                   onChange={(e) => setFlatFilter({ ...flatFilter, buildingId: e.target.value })}
+                  aria-label="Filter by building"
                 >
                   <option value="">All Buildings</option>
                   {projects.map((p) => (
@@ -1193,13 +1194,14 @@ export default function AdminPage() {
                   ))}
                 </select>
               </div>
-              <div className="col-6 col-md-4">
+              <div className="col-12 col-sm-6 col-md-4">
                 <select
                   className="form-select"
                   value={flatFilter.status}
                   onChange={(e) => setFlatFilter({ ...flatFilter, status: e.target.value })}
+                  aria-label="Filter by availability status"
                 >
-                  <option value="">All Availability Statuses</option>
+                  <option value="">All Statuses</option>
                   <option value="Available">Available</option>
                   <option value="Reserved">Reserved</option>
                   <option value="Sold">Sold</option>
