@@ -931,7 +931,7 @@ export default function AdminPage() {
                             <span className={`badge badge-status-${b.statusText.toLowerCase()}`}>{b.statusText}</span>
                           </td>
                           <td>
-                            <span className="badge bg-success bg-opacity-15 text-success border border-success border-opacity-25">
+                            <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
                               {b.availableFlats} Open
                             </span>
                           </td>
@@ -1812,7 +1812,7 @@ export default function AdminPage() {
                           ) : m.isLowStock ? (
                             <span className="badge bg-warning text-dark">Low Stock (Min {m.reorderLevel})</span>
                           ) : (
-                            <span className="badge bg-success bg-opacity-15 text-success border border-success border-opacity-25">
+                            <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
                               In Stock
                             </span>
                           )}

@@ -158,7 +158,7 @@ export default function Layout({ children }) {
               <button
                 id="themeToggleBtn"
                 onClick={toggleTheme}
-                className="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center"
+                className="btn theme-toggle-btn rounded-circle d-flex align-items-center justify-content-center"
                 type="button"
                 title="Toggle Dark / Light Mode"
                 aria-label="Toggle Dark / Light Mode"

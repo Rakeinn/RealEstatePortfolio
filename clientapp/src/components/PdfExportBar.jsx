@@ -29,9 +29,11 @@ export default function PdfExportBar({ buildUrl, buildCsvUrl, label = 'PDF Repor
       }
       const blob = await res.blob();
       const cd = res.headers.get('content-disposition') || '';
-      const match = cd.match(/filename="?([^"]+)"?/i);
+      const utf8Match = cd.match(/filename\*=UTF-8''([^;\r\n]+)/i);
+      const plainMatch = cd.match(/filename=(?:"([^"]+)"|([^;\r\n]+))/i);
+      const parsedName = (utf8Match?.[1] ? decodeURIComponent(utf8Match[1].trim()) : (plainMatch?.[1] || plainMatch?.[2] || '')).trim();
       const ext = format === 'csv' ? 'csv' : 'pdf';
-      const filename = match?.[1] || `${label.toLowerCase().replace(/\s+/g, '-')}-${period}.${ext}`;
+      const filename = parsedName || `${label.toLowerCase().replace(/\s+/g, '-')}-${period}.${ext}`;
 
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');

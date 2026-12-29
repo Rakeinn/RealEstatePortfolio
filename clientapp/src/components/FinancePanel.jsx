@@ -9,6 +9,11 @@ const MONTHS = [
 
 const PAYMENT_METHODS = ['Cash', 'Bank Transfer', 'Cheque', 'Journal / Bill', 'Adjustment'];
 
+const ENTRY_KINDS = [
+  'Bill', 'Cash', 'Investment', 'Withdrawal', 'Profit',
+  'Capital', 'Bonus', 'Salary', 'Advance', 'Receivable', 'Collection',
+];
+
 const WORKBOOK_TABS = [
   { id: 'master', label: 'Overview & Dues', icon: 'bi-grid-1x2-fill', category: '' },
   { id: 'Payable', label: 'Contractors Payable', icon: 'bi-truck', category: 'Payable' },
@@ -1224,13 +1229,12 @@ export default function FinancePanel({ buildings = [], showToast }) {
           </div>
 
           <div className="finance-sheet-wrapper" tabIndex={0} role="region" aria-label={`${activeMeta.label} table`}>
-            <table className="table table-hover align-middle mb-0">
+            <table className="table table-hover align-middle mb-0 finance-register-table">
               <thead>
                 <tr>
                   <th>Code</th>
                   <th>Party / Person</th>
-                  <th>{activeMeta.workLabel}</th>
-                  <th>Site / Company</th>
+                  <th>{activeMeta.workLabel} / Site</th>
                   <th className="text-end">{activeMeta.creditLabel}</th>
                   <th className="text-end">{activeMeta.debitLabel}</th>
                   <th className="text-end">Balance</th>
@@ -1240,41 +1244,45 @@ export default function FinancePanel({ buildings = [], showToast }) {
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={9} className="text-center py-5 text-muted">Loading accounts...</td></tr>
+                  <tr><td colSpan={8} className="text-center py-5 text-muted">Loading accounts...</td></tr>
                 ) : accounts.length === 0 ? (
-                  <tr><td colSpan={9} className="text-center py-5 text-muted">No accounts yet. Click &quot;+ New Party Account&quot; to add one.</td></tr>
+                  <tr><td colSpan={8} className="text-center py-5 text-muted">No accounts yet. Click &quot;+ New Party Account&quot; to add one.</td></tr>
                 ) : (
                   accounts.map((acc) => {
                     const st = formatBalanceBadge(acc.category, acc.balance);
                     return (
                       <tr key={acc.id}>
-                        <td className="font-monospace fw-semibold small">{acc.accountCode}</td>
+                        <td className="font-monospace fw-semibold small text-nowrap">{acc.accountCode}</td>
                         <td>
                           <div className="fw-bold">{acc.accountName}</div>
                           {acc.phone && <div className="small text-muted">{acc.phone}</div>}
                         </td>
-                        <td className="small">{acc.designationOrWork || '—'}</td>
-                        <td className="small text-muted">{acc.buildingName || acc.company}</td>
+                        <td className="small">
+                          <div>{acc.designationOrWork || '—'}</div>
+                          <div className="text-muted" style={{ fontSize: '0.76rem' }}>{acc.buildingName || acc.company}</div>
+                        </td>
                         <td className="text-end fw-semibold text-nowrap">{formatBdt(acc.totalCredit)}</td>
                         <td className="text-end fw-semibold text-nowrap">{formatBdt(acc.totalDebit)}</td>
                         <td className={`text-end fw-bold text-nowrap ${acc.balance < 0 ? 'text-success' : ''}`}>{formatBdt(acc.balance)}</td>
                         <td><span className={`badge ${st.cls}`}>{st.text}</span></td>
-                        <td className="text-end text-nowrap">
-                          <button type="button" className="btn btn-sm btn-outline-primary me-1" onClick={() => openQuickVoucher(acc, 'credit')}>
-                            {activeMeta.crBtn}
-                          </button>
-                          <button type="button" className="btn btn-sm btn-outline-success me-1" onClick={() => openQuickVoucher(acc, 'debit')}>
-                            {activeMeta.drBtn}
-                          </button>
-                          <button type="button" className="btn btn-sm btn-primary me-1" onClick={() => openLedgerSheet(acc.id)}>
-                            Ledger ({acc.transactionCount})
-                          </button>
-                          <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => openEditAccountModal(acc)} title="Edit party info">
-                            <i className="bi bi-pencil" />
-                          </button>
-                          <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => handleDeleteAccount(acc)} title="Delete party">
-                            <i className="bi bi-trash" />
-                          </button>
+                        <td className="text-end">
+                          <div className="d-inline-flex flex-wrap justify-content-end gap-1">
+                            <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => openQuickVoucher(acc, 'credit')}>
+                              {activeMeta.crBtn}
+                            </button>
+                            <button type="button" className="btn btn-sm btn-outline-success" onClick={() => openQuickVoucher(acc, 'debit')}>
+                              {activeMeta.drBtn}
+                            </button>
+                            <button type="button" className="btn btn-sm btn-primary" onClick={() => openLedgerSheet(acc.id)}>
+                              Ledger ({acc.transactionCount})
+                            </button>
+                            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => openEditAccountModal(acc)} title="Edit party info" aria-label={`Edit ${acc.accountName}`}>
+                              <i className="bi bi-pencil" />
+                            </button>
+                            <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => handleDeleteAccount(acc)} title="Delete party" aria-label={`Delete ${acc.accountName}`}>
+                              <i className="bi bi-trash" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );

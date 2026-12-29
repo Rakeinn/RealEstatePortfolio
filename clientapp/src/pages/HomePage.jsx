@@ -283,7 +283,7 @@ export default function HomePage() {
 
         <div className="container hero-content-container py-5">
           <div className="row">
-            <div className="col-lg-9 col-xl-8" data-aos="fade-up" data-aos-duration="900">
+            <div className="col-lg-9 col-xl-8">
               <h1 className="display-3 fw-bold text-white lh-sm mb-3 font-serif text-shadow-lg">{heroTitle}</h1>
               <p
                 className="lead text-white text-opacity-90 mb-4 pe-lg-5 fs-5 text-shadow-sm"
@@ -319,7 +319,8 @@ export default function HomePage() {
             id="heroAudioToggleBtn"
             onClick={toggleSound}
             title={isMuted ? 'Turn Sound On' : 'Turn Sound Off'}
-            aria-label="Toggle Sound"
+            aria-label={isMuted ? 'Turn Sound On' : 'Turn Sound Off'}
+            aria-pressed={!isMuted}
           >
             <i className={`bi ${isMuted ? 'bi-volume-mute-fill' : 'bi-volume-up-fill'}`} id="heroAudioIcon" />
           </button>

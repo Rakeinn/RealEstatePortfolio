@@ -237,6 +237,7 @@ select.form-select {
   min-height: 44px;
   padding-top: 0.45rem;
   padding-bottom: 0.45rem;
+  padding-right: 2.5rem !important;
   line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
@@ -248,6 +249,7 @@ select.form-select.form-select-sm {
   min-height: 34px;
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
+  padding-right: 2.15rem !important;
   font-size: 0.825rem;
 }
 
@@ -370,16 +372,28 @@ select.form-select::picker-icon {
 #themeToggleBtn,
 #themeToggleBtn:hover,
 #themeToggleBtn:focus,
+#themeToggleBtn:focus-visible,
 #themeToggleBtn:active {
   color: var(--text-main) !important;
   border-color: var(--border-input) !important;
   background-color: var(--bg-input) !important;
+  box-shadow: none !important;
 }
 
 #themeToggleBtn:hover,
 #themeToggleBtn:focus-visible {
   border-color: var(--border-focus) !important;
   background-color: var(--bg-card-hover) !important;
+}
+
+[data-bs-theme="dark"] #themeToggleBtn,
+[data-bs-theme="dark"] #themeToggleBtn:hover,
+[data-bs-theme="dark"] #themeToggleBtn:focus,
+[data-bs-theme="dark"] #themeToggleBtn:focus-visible,
+[data-bs-theme="dark"] #themeToggleBtn:active {
+  background-color: #131f38 !important;
+  color: #fbbf24 !important;
+  border-color: rgba(148, 163, 184, 0.42) !important;
 }
 
 [data-bs-theme="dark"] .site-footer,
@@ -1572,25 +1586,21 @@ select.form-select::picker-icon {
 /* Excel-style Finance Tab Strip & Sticky Ledger Sheet Tables */
 .finance-tablist {
   display: flex;
-  flex-wrap: nowrap;
-  gap: 0.4rem;
-  overflow-x: auto;
-  scroll-snap-type: inline proximity;
-  padding-bottom: 0.35rem;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding-bottom: 0.45rem;
   border-bottom: 1px solid var(--border-subtle);
-  scrollbar-width: thin;
 }
 
 .finance-tab-btn {
   flex: none;
-  scroll-snap-align: start;
   position: relative;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
   font-weight: 600;
-  font-size: 0.85rem;
-  padding: 0.55rem 0.9rem;
+  font-size: 0.82rem;
+  padding: 0.45rem 0.72rem;
   border-radius: 0.6rem 0.6rem 0 0;
   transition: color 0.18s ease, background-color 0.18s ease;
   white-space: nowrap;
@@ -1617,6 +1627,16 @@ select.form-select::picker-icon {
   overflow: auto;
   max-inline-size: 100%;
   max-block-size: min(560px, 72vh);
+  -webkit-overflow-scrolling: touch;
+}
+
+.finance-sheet-wrapper table {
+  font-size: 0.86rem;
+}
+
+.finance-sheet-wrapper table th,
+.finance-sheet-wrapper table td {
+  padding: 0.55rem 0.6rem;
 }
 
 .finance-sheet-wrapper table thead th {
@@ -1625,6 +1645,36 @@ select.form-select::picker-icon {
   z-index: 2;
   background: var(--bg-body);
   border-bottom: 2px solid var(--border-subtle);
+}
+
+[data-bs-theme="dark"] .finance-sheet-wrapper .btn-outline-primary {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+[data-bs-theme="dark"] .finance-sheet-wrapper .btn-outline-primary:hover {
+  background-color: #0284c7;
+  color: #ffffff;
+}
+
+[data-bs-theme="dark"] .finance-sheet-wrapper .btn-outline-success {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.55);
+}
+
+[data-bs-theme="dark"] .finance-sheet-wrapper .btn-outline-success:hover {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+[data-bs-theme="dark"] .finance-sheet-wrapper .btn-outline-secondary {
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+[data-bs-theme="dark"] .finance-sheet-wrapper .btn-outline-danger {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.55);
 }
 
 .finance-inline-cell {

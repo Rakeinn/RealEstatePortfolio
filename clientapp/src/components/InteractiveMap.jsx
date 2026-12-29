@@ -190,8 +190,8 @@ export default function InteractiveMap({
       }
       marker.bindPopup(popupHtml, {
         maxWidth: 225,
-        autoPanPaddingTopLeft: [48, 16],
-        autoPanPaddingBottomRight: [16, 28],
+        autoPanPaddingTopLeft: [48, 36],
+        autoPanPaddingBottomRight: [16, 24],
       });
 
       if (openFirstPopup && idx === 0) {
@@ -199,6 +199,7 @@ export default function InteractiveMap({
           map.invalidateSize();
           map.setView([lat, lng], zoom);
           marker.openPopup();
+          map.panBy([0, -55], { animate: false });
         }, 350);
       }
     });
