@@ -5,11 +5,17 @@ using RealEstatePortfolio.Models.Entities;
 
 namespace RealEstatePortfolio.Services
 {
+    public static class PublicCacheKeys
+    {
+        public const string HomeSummary = "Public_HomeSummary_v1";
+        public const string ProjectsDefault = "Public_ProjectsDefault_v1";
+        public const string PageContentAll = "PageContent_ALL_GROUPED_v1";
+    }
+
     public class ContentService : IContentService
     {
         private readonly ApplicationDbContext _db;
         private readonly IMemoryCache _cache;
-        private const string CachePrefix = "PageContent_";
 
         public ContentService(ApplicationDbContext db, IMemoryCache cache)
         {
@@ -17,39 +23,44 @@ namespace RealEstatePortfolio.Services
             _cache = cache;
         }
 
-        public async Task<string> GetContentAsync(string pageName, string sectionKey, string defaultValue = "")
+        private async Task<Dictionary<string, Dictionary<string, string>>> GetGroupedContentsAsync()
         {
-            var cacheKey = $"{CachePrefix}{pageName}_{sectionKey}";
-            if (_cache.TryGetValue(cacheKey, out string? cached) && cached != null)
+            if (_cache.TryGetValue(PublicCacheKeys.PageContentAll, out Dictionary<string, Dictionary<string, string>>? grouped) && grouped != null)
             {
-                return cached;
-            }
-
-            var item = await _db.PageContents
-                .AsNoTracking()
-                .FirstOrDefaultAsync(c => c.PageName.ToLower() == pageName.ToLower() && c.SectionKey.ToLower() == sectionKey.ToLower());
-
-            var result = item?.ContentValue ?? defaultValue;
-            _cache.Set(cacheKey, result, TimeSpan.FromMinutes(10));
-            return result;
-        }
-
-        public async Task<Dictionary<string, string>> GetPageContentsAsync(string pageName)
-        {
-            var cacheKey = $"{CachePrefix}_ALL_{pageName}";
-            if (_cache.TryGetValue(cacheKey, out Dictionary<string, string>? cachedDict) && cachedDict != null)
-            {
-                return cachedDict;
+                return grouped;
             }
 
             var items = await _db.PageContents
                 .AsNoTracking()
-                .Where(c => c.PageName.ToLower() == pageName.ToLower())
                 .ToListAsync();
 
-            var dict = items.ToDictionary(k => k.SectionKey, v => v.ContentValue ?? string.Empty);
-            _cache.Set(cacheKey, dict, TimeSpan.FromMinutes(10));
-            return dict;
+            var map = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var item in items)
+            {
+                if (!map.TryGetValue(item.PageName, out var pageDict))
+                {
+                    pageDict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    map[item.PageName] = pageDict;
+                }
+                pageDict[item.SectionKey] = item.ContentValue ?? string.Empty;
+            }
+
+            _cache.Set(PublicCacheKeys.PageContentAll, map, TimeSpan.FromMinutes(10));
+            return map;
+        }
+
+        public async Task<string> GetContentAsync(string pageName, string sectionKey, string defaultValue = "")
+        {
+            var dict = await GetPageContentsAsync(pageName);
+            return dict.TryGetValue(sectionKey, out var value) ? value : defaultValue;
+        }
+
+        public async Task<Dictionary<string, string>> GetPageContentsAsync(string pageName)
+        {
+            var grouped = await GetGroupedContentsAsync();
+            return grouped.TryGetValue(pageName, out var pageDict)
+                ? new Dictionary<string, string>(pageDict, StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         }
 
         public async Task UpdateContentAsync(string pageName, string sectionKey, string contentValue)
@@ -73,9 +84,8 @@ namespace RealEstatePortfolio.Services
 
             await _db.SaveChangesAsync();
 
-            // Invalidate cache
-            _cache.Remove($"{CachePrefix}{pageName}_{sectionKey}");
-            _cache.Remove($"{CachePrefix}_ALL_{pageName}");
+            _cache.Remove(PublicCacheKeys.PageContentAll);
+            _cache.Remove(PublicCacheKeys.HomeSummary);
         }
     }
 }

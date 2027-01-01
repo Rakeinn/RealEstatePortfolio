@@ -21,8 +21,8 @@ export default function Layout({ children }) {
       else navCollapse.classList.remove('show');
     }
     if (window.AOS) {
-      window.AOS.init({ duration: 450, easing: 'ease-out-cubic', once: true, offset: 10 });
-      setTimeout(() => window.AOS.refreshHard?.() || window.AOS.refresh(), 100);
+      window.AOS.init({ duration: 320, easing: 'ease-out-cubic', once: true, offset: 10 });
+      setTimeout(() => window.AOS.refreshHard?.() || window.AOS.refresh(), 80);
     }
   }, [location.pathname, location.search]);
 

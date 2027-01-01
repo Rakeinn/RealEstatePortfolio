@@ -87,56 +87,36 @@ body {
 .aurora-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(85px);
-  opacity: 0.65;
-  will-change: transform;
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 [data-bs-theme="dark"] .aurora-orb {
-  opacity: 0.38;
-  filter: blur(110px);
+  opacity: 0.35;
 }
 
 .aurora-orb-1 {
-  width: 560px;
-  height: 560px;
-  top: -120px;
-  left: -100px;
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.42), rgba(2, 132, 199, 0.08) 70%);
-  animation: auroraDrift1 22s ease-in-out infinite alternate;
+  width: 680px;
+  height: 680px;
+  top: -160px;
+  left: -140px;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.28) 0%, rgba(2, 132, 199, 0.08) 45%, transparent 72%);
 }
 
 .aurora-orb-2 {
-  width: 520px;
-  height: 520px;
-  top: 32%;
-  right: -120px;
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.34), rgba(5, 150, 105, 0.05) 70%);
-  animation: auroraDrift2 26s ease-in-out infinite alternate;
+  width: 640px;
+  height: 640px;
+  top: 28%;
+  right: -160px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.06) 45%, transparent 72%);
 }
 
 .aurora-orb-3 {
-  width: 480px;
-  height: 480px;
-  bottom: -100px;
-  left: 22%;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.30), rgba(14, 165, 233, 0.06) 70%);
-  animation: auroraDrift3 24s ease-in-out infinite alternate;
-}
-
-@keyframes auroraDrift1 {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(110px, 80px) scale(1.16); }
-}
-
-@keyframes auroraDrift2 {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(-100px, 90px) scale(1.12); }
-}
-
-@keyframes auroraDrift3 {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(80px, -90px) scale(1.18); }
+  width: 600px;
+  height: 600px;
+  bottom: -140px;
+  left: 20%;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.20) 0%, rgba(14, 165, 233, 0.05) 45%, transparent 72%);
 }
 
 h1, h2, h3, .font-serif, .editorial-heading {
@@ -151,8 +131,8 @@ h1, h2, h3, .font-serif, .editorial-heading {
 /* Glassmorphism Navigation */
 .glass-nav {
   background: var(--bg-glass) !important;
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
   border-bottom: 1px solid var(--border-subtle);
   box-shadow: var(--glass-highlight);
   transition: var(--transition-smooth);
@@ -177,11 +157,9 @@ h1, h2, h3, .font-serif, .editorial-heading {
   background: rgba(2, 132, 199, 0.12);
 }
 
-/* Frosted Glass Cards & Surfaces */
+/* Frosted Glass Cards & Surfaces (GPU-lightweight without repeating backdrop blur) */
 .glass-card {
   background: var(--bg-card);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
   border: 1px solid var(--border-subtle);
   border-radius: var(--card-radius);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
@@ -610,7 +588,7 @@ select.form-select::picker-icon {
   font-size: 1.25rem;
   cursor: pointer;
   z-index: 5;
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.25s ease, border-color 0.25s ease;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
@@ -692,7 +670,7 @@ select.form-select::picker-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease, border-color 0.22s ease;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
   user-select: none;
 }
@@ -723,7 +701,7 @@ select.form-select::picker-icon {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease, border-color 0.22s ease;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
   user-select: none;
 }
@@ -1285,13 +1263,11 @@ select.form-select::picker-icon {
    ========================================================================== */
 .bg-body-tertiary {
   background-color: var(--bg-surface) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 
 .modal-content {
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
   border: 1px solid var(--border-subtle);
   box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.5);
 }
@@ -1345,7 +1321,7 @@ select.form-select::picker-icon {
   opacity: 0;
   visibility: hidden;
   transform: translateY(14px) scale(0.9);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s ease;
 }
 
 .back-to-top-glass.visible {
@@ -1399,8 +1375,6 @@ select.form-select::picker-icon {
   border: 1.5px solid rgba(255, 255, 255, 0.45);
   border-radius: 50rem;
   position: relative;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 
 .hero-scroll-dot::after {
@@ -1430,8 +1404,6 @@ select.form-select::picker-icon {
 
 /* Subtle Card Hover Shine */
 .project-card-image-wrap .badge {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
@@ -1508,25 +1480,14 @@ select.form-select::picker-icon {
   left: 145%;
 }
 
-/* Luminous Hero CTA Pulse */
+/* Luminous Hero CTA */
 .btn-glow-pulse {
-  animation: ctaGlowPulse 3s ease-in-out infinite;
-}
-
-@keyframes ctaGlowPulse {
-  0%, 100% {
-    box-shadow: 0 6px 20px -4px rgba(2, 132, 199, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  }
-  50% {
-    box-shadow: 0 8px 30px 2px rgba(14, 165, 233, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  }
+  box-shadow: 0 6px 20px -4px rgba(2, 132, 199, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 /* Homepage Interactive Category Pills & Smooth Card Filter Animation */
 .home-cat-pill {
   background: var(--bg-card);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
   transition: var(--transition-smooth);

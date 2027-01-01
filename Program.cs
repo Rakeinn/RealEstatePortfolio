@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using QuestPDF.Infrastructure;
 using RealEstatePortfolio.Data;
 using RealEstatePortfolio.Models.Entities;
 using RealEstatePortfolio.Services;
+using System.IO.Compression;
 
 QuestPDF.Settings.License = LicenseType.Community;
 
@@ -194,6 +196,21 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddMemoryCache();
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(new[]
+    {
+        "application/json",
+        "application/javascript",
+        "text/css",
+        "image/svg+xml"
+    });
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
+builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
 builder.Services.AddControllersWithViews();
 
 // Custom Domain Services
@@ -267,6 +284,7 @@ app.Use(async (context, next) =>
     await next();
 });
 
+app.UseResponseCompression();
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions
 {
@@ -279,6 +297,13 @@ app.UseStaticFiles(new StaticFileOptions
         else if (ctx.Context.Request.Path.StartsWithSegments("/react-assets"))
         {
             ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        }
+        else if (ctx.Context.Request.Path.StartsWithSegments("/images") ||
+                 ctx.Context.Request.Path.StartsWithSegments("/css") ||
+                 ctx.Context.Request.Path.StartsWithSegments("/lib") ||
+                 ctx.Context.Request.Path.StartsWithSegments("/videos"))
+        {
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=604800";
         }
     }
 });

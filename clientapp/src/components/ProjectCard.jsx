@@ -18,6 +18,7 @@ export default function ProjectCard({ project, accent = 'primary', delay = 0 }) 
             alt={project.name}
             className="w-100 h-100 project-card-img"
             loading="lazy"
+            decoding="async"
           />
           <div className="position-absolute top-0 start-0 m-3">
             <span className={`badge badge-status-${statusClass} shadow-sm`}>{project.statusText}</span>

@@ -52,15 +52,7 @@ const GALLERY_ITEMS = [
 ];
 
 export default function HomePage() {
-  const { notify, siteContent } = useApp();
-  const [homeData, setHomeData] = useState({
-    recentProjects: [],
-    totalProjectsCount: 0,
-    completedProjectsCount: 0,
-    ongoingProjectsCount: 0,
-    upcomingProjectsCount: 0,
-    content: {},
-  });
+  const { notify, siteContent, homeData } = useApp();
   const [catFilter, setCatFilter] = useState('all');
   const [isShowingVideo, setIsShowingVideo] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -80,10 +72,6 @@ export default function HomePage() {
   const videoRef = useRef(null);
   const swiperElRef = useRef(null);
   const swiperInstanceRef = useRef(null);
-
-  useEffect(() => {
-    api.getHome().then((data) => setHomeData(data)).catch(console.error);
-  }, []);
 
   // Initialize Hero Swiper + Auto-Music Video
   useEffect(() => {
@@ -230,7 +218,7 @@ export default function HomePage() {
             autoPlay
             playsInline
             poster="/images/hero/slide-1.jpg"
-            preload="auto"
+            preload="metadata"
             onEnded={() => showCarousel()}
           >
             <source src="/videos/hero-banner.mp4" type="video/mp4" />
@@ -241,13 +229,13 @@ export default function HomePage() {
           <div ref={swiperElRef} className="swiper hero-media-swiper" id="heroSwiper">
             <div className="swiper-wrapper">
               <div className="swiper-slide">
-                <img src="/images/hero/slide-1.jpg" alt="Recent Living Luxury Residential Entrance & Lobby" />
+                <img src="/images/hero/slide-1.jpg" alt="Recent Living Luxury Residential Entrance & Lobby" fetchPriority="high" decoding="async" />
               </div>
               <div className="swiper-slide">
-                <img src="/images/hero/slide-2.jpg" alt="Recent Living Eco-Condominium Architecture" />
+                <img src="/images/hero/slide-2.jpg" alt="Recent Living Eco-Condominium Architecture" loading="lazy" decoding="async" />
               </div>
               <div className="swiper-slide">
-                <img src="/images/hero/slide-3.jpg" alt="Recent Living Penthouse Interior & Better Lifestyle" />
+                <img src="/images/hero/slide-3.jpg" alt="Recent Living Penthouse Interior & Better Lifestyle" loading="lazy" decoding="async" />
               </div>
             </div>
             <div className="hero-swiper-pagination" id="heroPagination" />

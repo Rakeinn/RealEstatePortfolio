@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using RealEstatePortfolio.Data;
 using RealEstatePortfolio.Models.Entities;
 using RealEstatePortfolio.Models.ViewModels;
@@ -14,20 +15,27 @@ namespace RealEstatePortfolio.Controllers.Api
         private readonly ApplicationDbContext _db;
         private readonly IContentService _contentService;
         private readonly IEmailNotificationService _emailService;
+        private readonly IMemoryCache _cache;
 
         public HomeApiController(
             ApplicationDbContext db,
             IContentService contentService,
-            IEmailNotificationService emailService)
+            IEmailNotificationService emailService,
+            IMemoryCache cache)
         {
             _db = db;
             _contentService = contentService;
             _emailService = emailService;
+            _cache = cache;
         }
 
         [HttpGet("home")]
         public async Task<IActionResult> GetHome()
         {
+            if (_cache.TryGetValue(PublicCacheKeys.HomeSummary, out object? cachedPayload) && cachedPayload != null)
+            {
+                return Ok(cachedPayload);
+            }
             var recentProjects = await _db.Buildings
                 .AsNoTracking()
                 .OrderByDescending(b => b.CreatedAt)
@@ -77,7 +85,7 @@ namespace RealEstatePortfolio.Controllers.Api
             var livingContent = await _contentService.GetPageContentsAsync("Living");
             var footerContent = await _contentService.GetPageContentsAsync("Footer");
 
-            return Ok(new
+            var payload = new
             {
                 recentProjects,
                 totalProjectsCount = totalCount,
@@ -89,7 +97,10 @@ namespace RealEstatePortfolio.Controllers.Api
                 contactContent,
                 livingContent,
                 footerContent
-            });
+            };
+
+            _cache.Set(PublicCacheKeys.HomeSummary, payload, TimeSpan.FromMinutes(2));
+            return Ok(payload);
         }
 
         [HttpGet("living")]

@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using RealEstatePortfolio.Data;
 using RealEstatePortfolio.Models.Entities;
+using RealEstatePortfolio.Services;
 
 namespace RealEstatePortfolio.Controllers.Api
 {
@@ -10,10 +12,12 @@ namespace RealEstatePortfolio.Controllers.Api
     public class ProjectsApiController : ControllerBase
     {
         private readonly ApplicationDbContext _db;
+        private readonly IMemoryCache _cache;
 
-        public ProjectsApiController(ApplicationDbContext db)
+        public ProjectsApiController(ApplicationDbContext db, IMemoryCache cache)
         {
             _db = db;
+            _cache = cache;
         }
 
         [HttpGet]
@@ -24,6 +28,16 @@ namespace RealEstatePortfolio.Controllers.Api
             [FromQuery] string? sisterConcern,
             [FromQuery] string? sortBy)
         {
+            bool isDefaultQuery = !status.HasValue &&
+                string.IsNullOrWhiteSpace(propertyType) &&
+                string.IsNullOrWhiteSpace(sisterConcern) &&
+                string.IsNullOrWhiteSpace(searchTerm) &&
+                (string.IsNullOrWhiteSpace(sortBy) || sortBy == "newest");
+
+            if (isDefaultQuery && _cache.TryGetValue(PublicCacheKeys.ProjectsDefault, out object? cachedProjects) && cachedProjects != null)
+            {
+                return Ok(cachedProjects);
+            }
             var query = _db.Buildings.AsNoTracking().AsQueryable();
 
             if (status.HasValue)
@@ -98,13 +112,20 @@ namespace RealEstatePortfolio.Controllers.Api
 
             var totalCount = await _db.Buildings.AsNoTracking().CountAsync();
 
-            return Ok(new
+            var result = new
             {
                 count = projects.Count,
                 totalCount,
                 projects,
                 availableSisterConcerns = concerns
-            });
+            };
+
+            if (isDefaultQuery)
+            {
+                _cache.Set(PublicCacheKeys.ProjectsDefault, result, TimeSpan.FromMinutes(2));
+            }
+
+            return Ok(result);
         }
 
         [HttpGet("{slug}")]

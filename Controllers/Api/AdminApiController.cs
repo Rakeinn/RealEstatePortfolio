@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using RealEstatePortfolio.Data;
 using RealEstatePortfolio.Models.Entities;
 using RealEstatePortfolio.Models.ViewModels;
@@ -17,15 +18,25 @@ namespace RealEstatePortfolio.Controllers.Api
         private readonly ApplicationDbContext _db;
         private readonly IFileService _fileService;
         private readonly IContentService _contentService;
+        private readonly IMemoryCache _cache;
 
         public AdminApiController(
             ApplicationDbContext db,
             IFileService fileService,
-            IContentService contentService)
+            IContentService contentService,
+            IMemoryCache cache)
         {
             _db = db;
             _fileService = fileService;
             _contentService = contentService;
+            _cache = cache;
+        }
+
+        private void InvalidatePublicCaches()
+        {
+            _cache.Remove(PublicCacheKeys.HomeSummary);
+            _cache.Remove(PublicCacheKeys.ProjectsDefault);
+            _cache.Remove(PublicCacheKeys.PageContentAll);
         }
 
         [HttpGet("dashboard")]
@@ -219,6 +230,7 @@ namespace RealEstatePortfolio.Controllers.Api
             }
 
             await _db.SaveChangesAsync();
+            InvalidatePublicCaches();
             return Ok(new { success = true, id = building.Id, slug = building.Slug });
         }
 
@@ -287,6 +299,7 @@ namespace RealEstatePortfolio.Controllers.Api
             }
 
             await _db.SaveChangesAsync();
+            InvalidatePublicCaches();
             return Ok(new { success = true, id = building.Id, slug = building.Slug });
         }
 
@@ -311,6 +324,7 @@ namespace RealEstatePortfolio.Controllers.Api
 
             _db.Buildings.Remove(building);
             await _db.SaveChangesAsync();
+            InvalidatePublicCaches();
             return Ok(new { success = true });
         }
 
@@ -323,6 +337,7 @@ namespace RealEstatePortfolio.Controllers.Api
                 img.IsPrimary = (img.Id == imageId);
             }
             await _db.SaveChangesAsync();
+            InvalidatePublicCaches();
             return Ok(new { success = true });
         }
 
@@ -334,6 +349,7 @@ namespace RealEstatePortfolio.Controllers.Api
             _fileService.DeleteFile(img.ImagePath);
             _db.BuildingImages.Remove(img);
             await _db.SaveChangesAsync();
+            InvalidatePublicCaches();
             return Ok(new { success = true });
         }
 
@@ -406,6 +422,7 @@ namespace RealEstatePortfolio.Controllers.Api
             if (item == null) return NotFound();
             _db.PageContents.Remove(item);
             await _db.SaveChangesAsync();
+            InvalidatePublicCaches();
             return Ok(new { success = true });
         }
 

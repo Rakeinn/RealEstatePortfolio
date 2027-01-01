@@ -14,6 +14,14 @@ export function AppProvider({ children }) {
     living: {},
     footer: {},
   });
+  const [homeData, setHomeData] = useState({
+    recentProjects: [],
+    totalProjectsCount: 0,
+    completedProjectsCount: 0,
+    ongoingProjectsCount: 0,
+    upcomingProjectsCount: 0,
+    content: {},
+  });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-bs-theme', theme);
@@ -42,6 +50,7 @@ export function AppProvider({ children }) {
   const refreshSiteContent = useCallback(async () => {
     try {
       const res = await api.getHome();
+      setHomeData(res);
       setSiteContent({
         home: res.content || {},
         about: res.aboutContent || {},
@@ -80,6 +89,7 @@ export function AppProvider({ children }) {
         toasts,
         notify,
         siteContent,
+        homeData,
         refreshSiteContent,
       }}
     >
